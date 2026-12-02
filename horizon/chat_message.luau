@@ -63,7 +63,7 @@ function M.shows_actions(m: Message): boolean
 end
 
 local function small(text: string, color: string, font: string?): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		shrink = 0,
@@ -84,7 +84,7 @@ local function system(m: Message): Node
 			py = "$horizon.space.4",
 			rounded = "$radius.full",
 			bg = "$horizon.color.hover_2",
-			ui.text {
+			control.text {
 				m.content or "",
 				literal = true,
 				wrap = true,
@@ -134,7 +134,7 @@ local function user(m: Message): Node
 				corners = { tl = card, tr = card, br = "$horizon.radius.chip", bl = card },
 				bg = "$horizon.color.hover_2",
 				label = `You: {m.content}`,
-				ui.text {
+				control.text {
 					m.content,
 					literal = true,
 					wrap = true,
@@ -173,7 +173,7 @@ local function tool(m: Message): Node
 				ui.column {
 					px = "$horizon.space.12",
 					py = "$horizon.space.8",
-					ui.text {
+					control.text {
 						m.content,
 						literal = true,
 						wrap = true,
@@ -214,7 +214,7 @@ local function assistant(props: Props, msg: () -> Message): Node
 			h = "$horizon.chat.header",
 			gap = "$horizon.space.8",
 			items = "center",
-			ui.text {
+			control.text {
 				name,
 				literal = true,
 				truncate = true,
@@ -282,7 +282,7 @@ local function assistant(props: Props, msg: () -> Message): Node
 				flex_wrap = true,
 				items = "center",
 				gap = "$horizon.space.8",
-				ui.text {
+				control.text {
 					e,
 					literal = true,
 					wrap = true,

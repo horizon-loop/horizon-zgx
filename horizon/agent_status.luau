@@ -16,6 +16,7 @@
 -- corner, ringed 2 with the surface.
 
 local HzAvatar = require("@self/avatar").HzAvatar
+local control = require("@self/control")
 local icons = require("@self/icons")
 
 export type State = "idle" | "thinking" | "acting" | "waiting" | "error" | "done"
@@ -129,7 +130,7 @@ local function avatar(props: Props, state: State, size: number, still: boolean):
 end
 
 local function base(text: string, color: string, weight: string?): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		shrink = 0,
@@ -145,7 +146,7 @@ local function elapsed(ms: number?): Node?
 	if not ms then
 		return nil
 	end
-	return ui.text {
+	return control.text {
 		M.elapsed(ms),
 		literal = true,
 		shrink = 0,
@@ -176,7 +177,7 @@ local HzAgentStatus = ui.component(function(props: Props): Node
 			name,
 			label,
 			if props.detail
-				then ui.text {
+				then control.text {
 					props.detail,
 					literal = true,
 					truncate = true,
@@ -207,7 +208,7 @@ local HzAgentStatus = ui.component(function(props: Props): Node
 				name,
 				label,
 				if props.model
-					then ui.text {
+					then control.text {
 						props.model,
 						literal = true,
 						truncate = true,
@@ -222,7 +223,7 @@ local HzAgentStatus = ui.component(function(props: Props): Node
 				elapsed(props.elapsed_milliseconds),
 			},
 			if props.detail
-				then ui.text {
+				then control.text {
 					props.detail,
 					literal = true,
 					truncate = true,

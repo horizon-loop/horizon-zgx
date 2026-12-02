@@ -194,7 +194,9 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 - Props: `title: string`, `variant = "secondary"` (`primary accent secondary soft ghost danger ai`; desktop's default
   and list, a superset of the mobile's), `size = "md"`, `icon` (leading; desktop `leading`), `trailing` (icon),
-  `full_width = false`, `is_loading = false`, `disabled`, `action`.
+  `full_width = false`, `is_loading = false`, `disabled`, `action`, `label` (accessible name without a title), `id`;
+  for the agent cards' narrow buttons `tall` (the `control_lg` height and `text.base`, the size's padding and icon)
+  and `px` (a space token replacing the side padding).
 - Desktop: `Components/Actions/HzButton.swift:15`: heights 26/30/36, side padding 12/14/18 (`horizon.button.px.*`), a
   pill (as the web's `rounded-full`; square icon buttons take radius control); primary paints the ink fill, accent
   the accent fill, secondary the keycap (`hz-key`).
@@ -254,7 +256,9 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 ### HzField — `field.luau`
 
 - Props: `placeholder: string`, `text` (state; nil shows the placeholder only), `icon` (leading), `shape = "rounded"`
-  (`rounded pill`), `size = "md"`, `on_submit`, `disabled`.
+  (`rounded pill`), `size = "md"`, `on_submit`, `disabled`; the desktop's extras `validation` (a 2-point ring; inside
+  an `HzFormField` the form field's when not given), `clearable` with `on_clear` (a clear button while filled),
+  `mono`, `trailing` and `empty_trailing` (nodes after the text, the latter only while it is empty).
 - Desktop: `HzTextField` on `HzFieldWell` (`Components/Inputs/HzTextField.swift:80`): the `well` look (web `hz-field`:
   hover lightens, focus lifts to the surface with `shadow-hz-focus`), heights 26/34/40 (`size.control_sm`,
   `size.field`, `size.field_lg`), radius field (8), pill is `$radius.full`. Caret `$horizon.color.accent`,
@@ -929,3 +933,759 @@ HorizonDesktop's `Shell/` (and `Foundation/HzSurfaces.swift`'s `HzGroove`) at de
 - Web: `SettingsLayout` (`components/shell/SettingsLayout.tsx`). Story `settings-layout` (760×460 on canvas: the web's
   DEFAULT_TREE on Apollo › Models, three `HzSwitch` rows as the page, the same children on the web). GPUI:
   `SettingsLayout/ApolloModels`.
+
+### Display (ZgxDisplay)
+
+Badges, avatars, chips, metrics and the streaming caret, at desktop scale where HorizonDesktop has the component.
+Nothing animates on mount; remote pictures (avatar `src`, chip `avatarUrl`) are not drawn (docs/Gaps.md, Display).
+Tests: `tests/display.test.luau` (fixtures `tests/fixtures/display.luau`).
+
+### HzBadge — `badge.luau`
+
+- Props: `text: string`, `tone = "accent"` (a desktop tone: `neutral accent success warning danger info ai`),
+  `variant = "soft"` (`soft solid outline`), `size = "md"` (`sm md`), `icon` (leading).
+- Desktop (`Components/Data/HzBadge.swift:20`): a pill of xs medium text, heights and padding `horizon.badge.*` /
+  `horizon.badge_sm.*`, the icon 4 before the text; soft paints the tone's tint with its text, solid the tone's fill
+  (ai the AI gradient), outline a 1-point ring in the tone. The ai tone keeps body text, its hue on the icon only.
+  Not interactive.
+- Web: `Badge` (`components/data/Badge.tsx`). Story `badge` (560×160 on surface). GPUI: `Badge/Soft`.
+
+### HzAvatar, HzAvatarStack — `avatar.luau`
+
+- Props: HzAvatar `name: string`, `size = 24` (16, 20, 24, 32, 40; others take the nearest step's type), `status?`
+  (`online busy away offline`), `bot = false`. HzAvatarStack `people` (list of `{ name }`), `max = 3`, `size = 24`.
+  The module exports `initials(name)` (the web's; HzResourceChip's monogram).
+- Desktop (`Components/Data/HzAvatar.swift:10`): a circle with the initials (semibold, on-fill,
+  `horizon.avatar.<step>.text`) on a categorical colour hashed from the name, or the Bot glyph on the AI gradient; the
+  presence dot on the corner, ringed with `surface`. Role image named with the name. The stack (no desktop
+  counterpart) rings each avatar with `surface`, pulls each over the one before, and ends in a "+N" chip (role image
+  "N more").
+- Web: `Avatar`, `AvatarStack` (`components/data/Avatar.tsx`). Story `avatar` (520×80 on surface). GPUI:
+  `Avatar/Sizes`.
+
+### HzFileIcon — `file_icon.luau`
+
+- Props: `kind = "file"` (structural kinds: folders, module, image, file; language kinds, e.g. `kotlin`, `ts`), `size`
+  (the glyph's edge; a monogram badge is always 15 × 15). `HzFileIcon.kind_from_name(filename)` is the web's
+  `fileKindFromName` (desktop `HzFileKind.from(name:)`); unknown names are `"file"`.
+- Desktop (`Components/Data/HzFileIcon.swift:90`): structural kinds draw a Lucide glyph tinted in the kind's colour;
+  languages a 15 × 15 two-letter monogram, 7-point bold (`horizon.file_icon.text`) on the kind's categorical colour,
+  radius chip, with a lit top edge. Decorative: hidden from assistive technology.
+- Web: `FileIcon` (`icons/fileTypes.tsx`). Story `file-icon` (400×56 on surface). GPUI: `FileIcon/Languages`.
+
+### HzStatusPill — `status_pill.luau`
+
+- Props: `status = "ok"` (`ok syncing warning error ai idle`), `label`, `detail` (shown as "LABEL · DETAIL").
+- No desktop counterpart: a 34 tall keycap pill, a 16 status icon then mono caps text (`horizon.status_pill.text`)
+  in the status's tone (ok success, warning, error danger, ai the AI hue, idle muted). `syncing` turns its icon once
+  per 2.4 s, still under reduced motion. The ai label is `ai_text_2`, not the web's shimmer (docs/Gaps.md). Role
+  status named with the text.
+- Web: `StatusPill` (`components/data/StatusPill.tsx`). Story `status-pill` (600×136 on surface). GPUI:
+  `StatusPill/Statuses`.
+
+### HzResourceChip — `resource_chip.luau`
+
+- Props: `name: string`, `monogram` (default the name's initials), `color = "cat-2"` (`cat-1` … `cat-8`), `action?`,
+  `disabled`.
+- No desktop counterpart: a 24 tall keycap pill holding a coloured monogram (radius chip,
+  `horizon.resource_chip.mark_text`) and the name in `text.sm`. With `action` it is a button (role button, named
+  with the name): the keycap's hover tint and press, the focus ring, `disabled`.
+- Web: `ResourceChip` (`components/data/ResourceChip.tsx`). Story `resource-chip` (560×64 on surface). GPUI:
+  `ResourceChip/Colors`.
+
+### HzAttachmentChip — `attachment_chip.luau`
+
+- Props: `attachment` (native `HzAttachment`: `id`, `name`, `kind?` (an HzFileIcon kind; from the name when nil),
+  `size?` (a label), `tokens?` (a count, shown compact: 1.2k, 84.2k, 1.25M; wins over `size`)), `on_remove?`,
+  `disabled`.
+- Desktop (`Components/AI/HzAttachmentChip.swift:47`): a 24 tall keycap chip (radius key), at most 224 wide: the
+  file icon, the name (`text.sm`, truncated), the token count or size (subtle, tabular), 6 apart. With `on_remove`
+  it ends in a 16 round remove button (a 12 ×, subtle, ink on hover; role button "Remove <name>"). Role listitem
+  named "<name>, <detail>". Appears at once (no pop-in).
+- Web: `AttachmentChip` (`components/ai/AttachmentChip.tsx`). Story `attachment-chip` (600×104 on surface).
+
+### HzProgressBar, HzProgressRing — `progress_bar.luau`
+
+- Props: HzProgressBar `value?` (a number, state or function; nil: indeterminate), `total = 100`, `tone?` (a desktop
+  tone; `neutral` ink by default, `accent` when indeterminate; `success warning danger ai`), `size = "sm"`
+  (`xs sm md`), `label = "Progress"`. HzProgressRing `value?`, `total = 100`, `size = 32`, `stroke = 3`, `tone?` (as
+  the bar's), `label = "Progress"`, `center?` (nil: the rounded percentage, none while indeterminate; `false`:
+  nothing; a string or node replaces it).
+- Desktop (`Components/Feedback/HzProgressBar.swift:78`): a pill track in `hover_2` as wide as its parent, height
+  `horizon.progress.<size>`, the fill in the tone (ai the AI gradient); a determinate fill eases to a new value over
+  `horizon.duration.3` (never on mount); the indeterminate fill is 2/5 of the track and sweeps across it every 1.3 s,
+  resting at the start under reduced motion. The ring has no desktop counterpart (HorizonDesktop draws its ring
+  inside HzContextMeter as HzContextRing, `Components/AI/HzContextMeter.swift`): a `hover_2` track circle and a
+  round-capped arc from 12 o'clock clockwise, stroke `stroke`, radius (size − stroke)/2; ai the ai_1→ai_2→ai_3
+  diagonal gradient (tinted SVG layers, as HzSparkline's AI line); the centre text medium, tabular, `fg`, at the
+  web's computed max(9, min(13, size × 0.3)) points (a `ui.raw` size) on `text.base`'s line; the arc eases to a new
+  value over `horizon.duration.3` (never on mount; no arc at 0); indeterminate: a quarter arc turning once per 0.8 s
+  (hz-animate-spin) while shown, still under reduced motion or `horizon.static`. HzContextMeter's compact ring is an
+  HzProgressRing. Both: role image named "Progress, 72 percent" / "Progress, in progress" (zgx has no progressbar
+  role).
+- Web: `ProgressBar` (without its label row), `ProgressRing` (`components/feedback/Progress.tsx`). Stories
+  `progress-bar` (320×128 on surface), `progress-ring` (320×80 on surface). GPUI: `ProgressBar/Tones`,
+  `ProgressRing/Tones`.
+
+### HzStat — `stat.luau`
+
+- Props: `label`, `value` (a string; default "—"), `unit?`, `delta?` (percent: 12.4 shows 12.4%; nil hides the pill),
+  `spark?` (a list of numbers; fewer than two points shows no trend), `tone?` (a desktop tone), `icon?`.
+  `HzStat.spark_tone(tone, delta)` is the trend's tone: `tone`, else the change's sign (up or flat success, down
+  danger; web `sparkTone`).
+- Desktop (`Components/Data/HzStat.swift:9`): a caps label (`text.xs`, subtle, the icon 6 before it), the value in
+  `text.xxl` semibold tabular with the unit (`text.sm`, muted) and, at the trailing end, the change as an
+  HzDeltaPill, all on the value's baseline; under it a full-width decorative HzSparkline. Parts 8 apart.
+- Web: `Stat` (`components/data/Stat.tsx`). Story `stat` (680×128 on surface). GPUI: `Stat/WithSparkline`.
+
+### HzDeltaPill — `delta_pill.luau`
+
+- Props: `value?` (a string, mono `text.xs`), `delta = 0` (percent, not a fraction), `tone?` (a desktop tone; default
+  by sign: up success, down danger, zero neutral).
+- Desktop (`Components/Data/HzDeltaPill.swift:51`): a 20 tall pill on the hover tint: the value, then a 12 arrow (none
+  at zero) and `abs(delta)` to one decimal with % in `text.xs` medium tabular, in the tone; ai puts its hue on the
+  arrow and keeps the text ink. Role image named with the value and the change.
+- Web: `DeltaPill` (`components/data/DeltaPill.tsx`). Story `delta-pill` (520×60 on surface). GPUI:
+  `DeltaPill/BySign`.
+
+### HzSparkline — `sparkline.luau`
+
+- Props: `data` (a list, or a state or function of one), `width = 120` (points or `"fill"`), `height = 32`, `tone =
+  "accent"` (a desktop tone), `area = true`, `animate = true`, `label = "Trend"` (`false`: decorative).
+- Desktop (`Components/Data/HzSparkline.swift:61`): a 1.5 round-capped stroke in the tone's glyph colour (ai: ai_1,
+  ai_2 at 55%, ai_3 left to right), an area fading from 28% to nothing, a 5 wide dot on the last point; points inset
+  3, the minimum at the bottom, the maximum at the top, a flat series on the bottom line. `"fill"` lays out 160 wide
+  and stretches to the parent, the stroke kept 1.5. Drawn as SVG layers, each tinted with its theme colour
+  (docs/Gaps.md). `animate`: a fixed-width line draws in over 600 ms when its data changes (never on mount; not under
+  reduced motion). Role image named with `label`.
+- Web: `Sparkline` (`components/data/Sparkline.tsx`). Story `sparkline` (560×120 on surface). GPUI:
+  `Sparkline/Tones`.
+
+### HzCaret — `caret.luau`
+
+- Props: `idle = false`, `text = "md"` (the type step of the text it follows: `xs sm base md lg xl xxl`).
+- Desktop (`Components/AI/HzCaret.swift:8`): a 2-point AI-hue bar 16 tall, 2 after the text, its bottom 2 below the
+  baseline, placed in a line box of the `text` step (`horizon.caret.top.*`) so it lines up beside the text in a row
+  aligned at the start or the baseline. Solid while text arrives; `idle` blinks (on for the first half of every
+  1.05 s), solid under reduced motion. Decorative.
+- Web: `Caret` (`components/ai/Caret.tsx`). Story `caret` (320×60 on surface).
+
+
+### Feedback and data (ZgxFeedbackData)
+
+Callouts, a failure card, key/value and event lists, the status dot and the data grid. HzBanner and HzInlineAlert draw
+their tone through the internal `callout.luau` (the desktop tone's tint and ink, a `ring_*` hairline, the default
+glyph; `ok risk warn` alias `success danger warning`; danger is role alert, the rest role status); HzErrorCard and
+HzPropertyGrid draw their disclosures through the internal `disclosure.luau` (`link` and `caps` headers; the chevron
+turns over `horizon.duration.1`, at once under reduced motion; the content shows at once). Tests:
+`tests/feedback_data.test.luau` on `tests/fixtures/feedback_data.luau` (HzDataGridLogic's rules, sorting, selection,
+keyboard, resizing, virtualised rows; the banner's dismissal; the error card's trace and Copy; the property grid's
+groups and editing; the timeline's live list).
+
+### HzBanner — `banner.luau`
+
+- Props: `tone = "info"` (`neutral accent success warning danger info ai`, aliases `ok risk warn`), `title?`, `text?`,
+  `action` (a node or a list, before the dismiss button), `open` (state or value, default true; the banner keeps its
+  own), `on_dismiss`.
+- Desktop: no desktop counterpart. A full-width strip on the tone's `tint` in its `fg`, 16 × 8 padding, gap 12: the
+  tone's glyph, the title (semibold) and text run together in one `text.base` paragraph, the action slot (gap 8), and
+  a ghost `control_sm` dismiss button ("Dismiss", a 14 close glyph) in the banner's own colour. Dismissing calls
+  `on_dismiss`, then closes: the strip collapses to nothing over `horizon.duration.2` (at once under reduced motion);
+  nothing animates on mount, open or closed. Role alert for danger, status otherwise.
+- Web: `Banner` (`components/feedback/Banner.tsx`). Story `banner` (640×224 on canvas). GPUI: `Banner/Default`.
+
+### HzInlineAlert — `inline_alert.luau`
+
+- Props: `tone = "warning"` (as HzBanner's), `title?`, `text?`, `icon?` (replaces the tone's glyph), children (under
+  the text).
+- Desktop: no desktop counterpart. The tone's `tint` and `fg` with a 1-point ring in its hue (`depth.ring_*`, neutral
+  `line`), radius card, padding 12; the glyph 2 down, 10 before a column of the title (semibold) over the text (2
+  below), both `text.base`, wrapping. Role alert for danger, status otherwise. Static.
+- Web: `InlineAlert` (`components/feedback/InlineAlert.tsx`). Story `inline-alert` (480×222 on surface). GPUI:
+  `InlineAlert/Default`.
+
+### HzErrorCard — `error_card.luau`
+
+- Props: `title?`, `message?`, `stack?`, `on_retry`, `on_report` (adds Report), `open` (state or value, default closed:
+  whether the trace shows).
+- Desktop: no desktop counterpart. An `HzCard`: the `error` glyph and title in `danger_fg` (`text.md` semibold, one
+  line, role heading); the message (`text.md` `fg_muted`, wrapping); with a stack, a "Stack trace" `link` disclosure
+  over the trace (mono `text.xs` `fg_muted` on `inset`, radius field, padding 12, scrolling sideways). Footer, gap 8:
+  Retry (secondary sm, `refresh`), Copy (ghost sm; copies the stack, else the message; reads "Copied" with a check for
+  `horizon.code.copied` ms, label still "Copy"), Report (ghost sm). The trace shows at once (docs/Gaps.md).
+- Web: `ErrorCard` (`components/feedback/ErrorCard.tsx`). Story `error-card` (560×314 on canvas). GPUI:
+  `ErrorCard/Default`.
+
+### HzPropertyGrid — `property_grid.luau`
+
+- Props: `rows` (`{ key, value, mono?, editable?, group? }`, a list or a list state, keyed by `key`),
+  `collapsible_groups = false`, `open_groups` (state of a list of group names, or a value; nil is every group) or
+  `default_open_groups`, `on_value_change(key, value)`.
+- Desktop: no desktop counterpart. Role grid; rows `size.row` tall, 8 in, gap 12, `text.base`, a `line` hairline
+  below: the key 40% wide in `fg_muted`, the value in `fg` (mono, tabular for `mono`), one line ending in "…".
+  Ungrouped rows first, then groups in first-seen order (role group, labelled): a caps header (mono `text.xs`
+  `fg_subtle`) or, collapsible, a `caps` disclosure. An editable value is a chip button (`control_sm`, 6 in, `hover`
+  fill) that turns into a well field on click or Enter, text selected: Enter or blur commits (calling
+  `on_value_change` when changed, focus back on the button), Escape cancels. Groups open at once (docs/Gaps.md).
+- Web: `PropertyGrid` (`components/data/PropertyGrid.tsx`). Story `property-grid` (400×240 on surface).
+
+### HzTimeline — `timeline.luau`
+
+- Props: `items` (`{ id, title, time?, description?, status = "pending" (done active pending error), icon? }`, a list or
+  a list state, keyed by `id`; a changed item is rebuilt in place).
+- Desktop: no desktop counterpart. Role list; each event a listitem labelled "Completed/In progress/Pending/Failed:
+  title". A `timeline.node` node 2 down (done `success` + check, error `danger` + cross, both `on_fill`
+  `timeline.glyph` at stroke 2.4; active `accent`; pending `surface` with a `line_strong` ring; `icon` replaces the
+  glyph), 12 before the title (`text.md` medium, `fg_muted` while pending) with its time at the far end (mono
+  `text.xs`, tabular, `fg_subtle`) and the description (`text.sm` `fg_muted`); 20 between events; a 1-point `line`
+  rail from under each node to the next. The active node's pulse and the slide-up on mount are not drawn
+  (docs/Gaps.md).
+- Web: `Timeline` (`components/data/Timeline.tsx`). Story `timeline` (400×292 on surface: a five-step deploy).
+
+### HzStatusDot — `status_dot.luau`
+
+- Props: `status = "running"` (`idle running success warning error ai syncing`), `label?`, `pulse` (accepted, not
+  drawn).
+- Desktop (`Components/Feedback/HzProgressBar.swift:151`): a `horizon.status_dot` circle in the status's tone fill
+  (idle `fg_subtle`, running accent, syncing warning, error danger, ai the ai gradient); a label 6 after in `text.sm`
+  `fg_muted`; without one the dot is role image labelled with the status. The live ring pulse is not drawn
+  (docs/Gaps.md).
+- Web: `StatusDot` (`components/data/StatusDot.tsx`). Story `status-dot` (560×48 on surface: every status).
+
+### HzDataGrid — `data_grid.luau`
+
+- Props: `columns` (`{ key, header, width?, min_width?, align = "left" (left right center), sortable?, mono?,
+  value(row)?, text(row)?, cell(row)? }`), `rows` (a list or a list state, each with an `id`), `sort` (state of
+  `{ key, direction = "asc" | "desc" }` or nil) or `default_sort`, `selectable = false`, `selection` (state of a list
+  of ids) or `default_selection`, `resizable_columns = false`, `sticky_header = true`, `density = "comfortable"`
+  (`comfortable compact`), `max_height?`, `loading` (value or state), `empty_state` (string or node; default a small
+  "No results" HzEmptyState), `label?`, `on_row_activate(row)`, `fill = false`. `HzDataGrid.logic` is
+  HzDataGridLayout/HzDataGridLogic: `min_column`, `select_column`, `key_step`, `flex_min`, `minimum`,
+  `minimum_width`, `column_widths`, `resized`, `visible_rows`, `page_size`, `next_sort`, `compare`, `value`, `text`,
+  `sorted`, `select_all_state`, `toggled_all`, `toggled`.
+- Desktop (`Components/Data/HzDataGrid.swift:80`, `HzDataGridLogic.swift`): role grid; a card-radius box, hairline
+  border, on `surface`. Header `grid.header` tall on `depth.grid_header` with a hairline: caps labels (mono `text.xs`
+  `fg_subtle`); a sortable header is a button cycling asc → desc → unsorted, label `fg` and a 12 arrow while sorted.
+  Rows `size.list_row` (comfortable) or `size.row` (compact), hairline below, `hover` tint, `selected` fill; cells 12
+  in, one line, `text.base`, mono cells mono `text.sm`, right-aligned tabular. Sorting: numbers numerically, text
+  numeric-aware. Widths: fixed `width`, else `minmax(max(min_width, grid.min), 1fr)`; narrower grids scroll sideways.
+  Resize handles (`grid.handle`, "Resize Header") drag or step Left/Right by `grid.step`. `selectable` adds a
+  `grid.select` checkbox column ("Select all rows", mixed over a partial selection; "Select <name>"). Rows are a
+  virtualised `ui.list` keyed by `id` (only rows in view are built under `max_height`), role option (docs/Gaps.md);
+  one Tab stop: Up/Down, Home/End, Page Up/Down move, Space toggles selection, Return or click calls
+  `on_row_activate`. `loading` shows six flat `hover_2` skeleton rows. No fade-in on mount, no header blur.
+- Web: `DataGrid` (`components/data/DataGrid.tsx`). Story `data-grid` (720×282 on canvas: six test runs, sorted, with
+  selection). GPUI: `DataGrid/SortedWithSelection`.
+
+### HzResourceTable — `resource_table.luau`
+
+- Props: `rows` (`{ id, name, type, status (ok warning error syncing), updated, size? }`, a list or a list state),
+  `fill = false`.
+- Desktop: no desktop counterpart; an `HzDataGrid` (compact, "Resources") with the web's columns: Name (mono,
+  sortable, min 160), Type (110), Status (120: an `HzStatusDot` and label, ok Healthy, warning Degraded, error
+  Failing, syncing Syncing; sorts by the label), Updated (110), Size (90, mono, right, "-" when none). The syncing
+  row's shimmer is not drawn (docs/Gaps.md).
+- Web: `ResourceTable` (`components/data/ResourceTable.tsx`). Story `resource-table` (640×248 on canvas: seven
+  resources). GPUI: `ResourceTable/Resources`.
+
+
+### Agent: chat and agent state (ZgxAgent)
+
+The chat thread and its turns, the Markdown answer as it streams, the agent's working (thought trace, tool runs), the
+permission prompt, and the agent's state and spend. Tests: `tests/agent.test.luau` on `tests/fixtures/agent.luau` (the
+Markdown parser's rules, the streaming answer, the trace's and tool runs' disclosure, the prompt's keys and decisions,
+the thread's turns, the number formats). Known differences: docs/Gaps.md, "Agent: chat and agent state".
+
+### HzChatThread — `chat_thread.luau`
+
+- Props: `messages` (HzChatMessage's messages, a list or a state of one written in place: `push`, `remove`,
+  `set_key`), `typing` (value or state: an assistant placeholder after the last message), `auto_scroll`,
+  `assistant_name`, `suggestions: { string }`, `on_suggestion(prompt)`, `on_copy(text)`, `on_retry(id)`,
+  `on_feedback(id, "up" | "down")`, `empty_state` (node; default a sparkles tile, "Ask Apollo", a line of help and the
+  suggestions as small buttons), `footer` (node inside the scroll view after the log: a pending permission prompt, a
+  review button). Helpers `HzChatThread.is_near_bottom(content, offset, viewport)`, `HzChatThread.empty(name,
+  suggestions, on_suggestion)`.
+- Desktop (`Components/AI/HzChatThread.swift:77`): the turns in a centred column at most `horizon.chat.column` wide, 16
+  sideways, 24 above and below, 24 apart, on `surface`; turns are a keyed `ui.each` (`key = id`), each following its
+  message as a state, so a streaming answer rebuilds only its last Markdown block. With `auto_scroll` it follows new
+  content (the scroll view's `follow`) while at the bottom; scrolled up, "Jump to latest" sets the offset at once (the
+  web scrolls smoothly). The log is a group "Conversation" of "Messages".
+- Web: `ChatThread` (`components/ai/ChatThread.tsx`). Stories `chat-thread` (640×560 on surface: the demo messages),
+  `chat-thread-empty` (640×360 on surface). GPUI: `ChatThread/Conversation`, `ChatThread/EmptyState`.
+
+### HzChatMessage — `chat_message.luau`
+
+- Props: `message` (a table or a state of one: `{ id, role = "user" | "assistant" | "system" | "tool", content?,
+  streaming?, thinking?, tool_calls?, attachments?, created_at?, model?, error? }`, native `HzChatMessageData`;
+  `thinking` is HzThoughtTrace's props, `tool_calls` HzToolRun's calls, `attachments` HzAttachmentChip's),
+  `assistant_name`, `on_copy(text)`, `on_retry()`, `on_feedback("up" | "down")`. Helpers
+  `HzChatMessage.shows_answer(m)`, `HzChatMessage.shows_actions(m)`.
+- Desktop (`Components/AI/HzChatMessage.swift:60`): user: a right-aligned bubble at most 85% wide, attachments above
+  ("Attachments"), the time below, labelled "You: …". Assistant: a 24 bot avatar 12 before a column 8 apart: name /
+  model / time, the thought trace, the tool runs, the streamed Markdown answer, the error (HzInlineAlert), then Copy /
+  Retry / "Good response" / "Bad response" (sm icon buttons, group "Message actions") shown while the pointer is over
+  the turn (no focus-within: they stay focusable but don't appear for keyboard focus alone). System: a centred pill.
+  Tool: a turn indented under the avatar. Given as a state, each part follows it in place. Nothing animates on mount.
+- Web: `ChatMessage` (`components/ai/ChatMessage.tsx`). Story `chat-message` (560×470 on surface: a user turn with an
+  attachment, a system pill, an assistant turn with tool runs, an error turn). GPUI: `ChatMessage/ErrorWithRetry`.
+
+### HzMarkdown — `markdown.luau`
+
+- Props: `source` (string, state or function), `streaming` (value, state or function), `caret` (`true` blinking while
+  waiting, `false` solid, nil none; value, state or function), `on_copy_code(code)`. Helpers: `HzMarkdown.blocks(source)`
+  (`{ kind = "p" | "h" | "ul" | "ol" | "quote" | "code" | "table", … }`), `.spans(text)`, `.is_safe_url(url)`,
+  `.is_external_url(url)`, `.language(info)`, `.hide_dangling(source)`, `.prose(…)`.
+- Desktop (`Components/AI/HzMarkdown.swift:579`): paragraphs, bold, italic, inline code, safe links, bullet and numbered
+  lists, quotes, headings, fenced code (an HzCodeBlock with Copy) and tables, 12 apart in `text.md`; source text is
+  never interpreted as anything else. The parser is the web's, ported rule for rule (not `ui.markdown`). `streaming`
+  hides an unclosed opener on the last line (`**`, `*`, a backtick) and fades the last seven characters
+  (`horizon.depth.tail.*`) before the caret. Blocks are a keyed `ui.each` by place: a chunk rebuilds only the block it
+  lands in. Inline code and bold resolve their font, size and weight with `ui.theme.get` (spans take no tokens).
+- Web: `Markdown` (`components/ai/Markdown.tsx`). Story `markdown` (560×600 on surface). GPUI: `Markdown/Answer`.
+
+### HzStreamedAnswer — `streamed_answer.luau`
+
+- Props: `content` and `streaming` (value, state or function), `markdown = true` (false: plain text), `sources` (`{
+  id, title, url? }`), `follow_ups: { string }`, `on_follow_up(question)`, `on_copy_code(code)`. Helper
+  `HzStreamedAnswer.caret(content, streaming)` (nil done, true waiting, false arriving). The web's `simulate` is not
+  offered: the host drives the stream.
+- Desktop (`Components/AI/HzStreamedAnswer.swift:21`): the content as HzMarkdown with the AI caret after it while
+  streaming (HzCaret, blinking, until the first token; then a solid 2 × 16 bar), the tail fading; once done, numbered
+  source chips ("Sources") and follow-up buttons, 12 apart. Each chunk costs what it adds.
+- Web: `StreamedAnswer` (`components/ai/StreamedAnswer.tsx`). Story `streamed-answer` (560×248 on surface). GPUI:
+  `StreamedAnswer/ShortWithCitations`.
+
+### HzThoughtTrace — `thought_trace.luau`
+
+- Props: `variant = "steps"` (`steps reasoning search coding`), `steps` (`{ id, label, detail?, status = "pending" |
+  "active" | "done" }`), `reasoning`, `sources` (`{ title, url?, icon? }`), `code`, `elapsed_ms`, `collapsed` (boolean
+  state) or `default_collapsed`, `on_collapsed_change(collapsed)`. Helpers `HzThoughtTrace.is_settled(props)`,
+  `.format_elapsed(ms)`, `.label(props)`, `.shows_body(variant, collapsed)`, `.source_chip(title, url, lead, px)`.
+- Desktop (`Components/AI/HzThoughtTrace.swift:102`): a header button (the AI sparkle, "Thinking…" or "Thought for 8s",
+  a chevron turning over `horizon.duration.1` when open) over a status list on a hairline rail (steps labelled
+  "Completed: …", "In progress: …"), italic reasoning (in view collapsed, clamped to four lines), source chips or a code
+  box. Settled when every step is done or, for the other bodies, `elapsed_ms` is given; until then the sparkle turns
+  once each 3 s, the label and active step take the shimmer colour (`horizon.depth.shimmer`), and reasoning and code end
+  in the caret — all at rest under reduced motion or `horizon.static`. The body shows and hides at once.
+- Web: `ThoughtTrace` (`components/ai/ThoughtTrace.tsx`). Story `thought-trace` (560×460 on surface). GPUI:
+  `ThoughtTrace/StepsInProgress`.
+
+### HzToolRun, HzToolRunGroup — `tool_run.luau`
+
+- Props: HzToolRun `call`; HzToolRunGroup `calls`; both `open` (boolean state) or `default_open`,
+  `on_open_change(open)`. A call is `{ id, tool, title?, args?, result?, result_kind = "text" | "code" | "diff" |
+  "json", status = "pending" | "running" | "success" | "error" | "denied", duration_ms?, error? }` (native
+  `HzToolRunData`); `args` a list of `{ key, value }` (in order) or a table (sorted by key), a non-string value shown as
+  JSON. Helpers on the module: `icon(tool)`, `format_duration(ms)`, `active_count(calls)`, `failed_count(calls)`,
+  `group_label(calls)`, `arguments(args)`, `SPOKEN`.
+- Desktop (`Components/AI/HzToolRun.swift:123`, `HzToolRunGroup` `:285`): HzToolRun is a keycap row a large control
+  tall (the tool's glyph, the title, the status mark — spinner while running —, the duration, a chevron) that opens to
+  the arguments (a mono key / value grid, caps heading), the error and the result in an HzCodeBlock ("Output"); a
+  button labelled "title, Running". HzToolRunGroup: "Used N tools", a keycap pill with "N in progress" and "N failed"
+  badges beside it, opening to the rows ("Tool calls"); open by default while a call is in flight. Chevrons turn over
+  `horizon.duration.1`; the bodies show and hide at once.
+- Web: `ToolRun`, `ToolRunGroup` (`components/ai/ToolRun.tsx`). Story `tool-run` (560×520 on surface).
+
+### HzPermissionPrompt — `permission_prompt.luau`
+
+- Props: `action` (`{ tool, summary, command?, files?, risk = "low" | "medium" | "high" }`), `title`, `description`,
+  `assistant_name`, `on_decision(decision, note?)` (`"allow-once" | "allow-always" | "deny"`, heard once each),
+  `decided` (nil pending and deciding for itself; a value or a state), `decided_note`, `default_note_open`. Helper
+  `HzPermissionPrompt.key_action(key, mods, target, note_open)`.
+- Desktop (`Components/AI/HzPermissionPrompt.swift:107`): a tray (card radius, 18 in, 12 between parts) with the AI ring
+  while pending: an AI shield, the title (`text.md` medium, role heading) and the risk badge (success / warning /
+  danger); the description (`text.base`, `fg_muted`); the tool in caps before the summary; the command in a well (`$`
+  `fg_subtle`, mono `text.sm`, scrolling sideways); the files as mono chips ("Files"); Deny (Esc), Allow once (⏎) and
+  Always allow (⌘⏎, accent unless the risk is high) with HzKbd keys. With focus inside: Escape opens the note field
+  ("Tell Apollo what to do instead"), a second Escape (or Return or Send in the note) denies with the note; Return
+  allows once (a focused button takes Return itself); Cmd-Return (Ctrl elsewhere) always allows, and in the note sends
+  the denial. A decision collapses it to a one-line receipt (icon, outcome, command, note). A group labelled with the
+  title.
+- Web: `PermissionPrompt` (`components/ai/PermissionPrompt.tsx`). Story `permission-prompt` (560×336 on surface).
+
+### HzAgentStatus — `agent_status.luau`
+
+- Props: `name: string`, `state = "idle"` (`idle thinking acting waiting error done`), `detail`,
+  `elapsed_milliseconds`, `model`, `compact = false`. Helpers `HzAgentStatus.LABEL` ("Idle", "Thinking", "Working",
+  "Waiting for you", "Error", "Done"), `.is_live(state)`, `.elapsed(ms)`.
+- Desktop (`Components/AI/HzAgentStatus.swift:42`): full, a 32 bot avatar 12 before a column: name (medium), label
+  (shimmer colour while live, `fg_muted` otherwise), model (mono `text.xs` `fg_muted`), time (`text.sm` `fg_muted`,
+  tabular, "Elapsed …") pushed to the end, 8 apart in `text.base`; the detail (`text.sm` `fg_muted`, one line) under
+  it. `compact`: one 24-tall row, a 20 avatar, the detail filling the room. Thinking and acting glow (`ai_glow`) and
+  pulse an ai_2 ring (at rest under reduced motion or `horizon.static`); waiting, error and done put a 10 dot (done: 14
+  with a check) on the avatar's corner, ringed 2 with the surface. Role status.
+- Web: `AgentStatus` (`components/ai/AgentStatus.tsx`). Story `agent-status` (480×312 on surface).
+
+### HzContextMeter — `context_meter.luau`
+
+- Props: `used`, `limit` (0: the count alone), `breakdown` (`{ label, tokens, category = 1…6 }`; without it one "Used"
+  segment), `compact = false`. Helpers `HzContextMeter.format_tokens(n)` (840, 1.2k, 84.2k, 1.24M), `.level(percent)`
+  (`ok warn full`), `.percent(used, limit)`, `.label(used, limit)`, `.full(props)`, `.ring(percent, level)`.
+- Desktop (`Components/AI/HzContextMeter.swift:79`): "Context" and "used / limit tokens" (`text.sm`; the figure
+  `fg_muted`, warning from 80%, danger from 95%) over an 8-tall segmented bar by category (`cat_*`, 1 apart, on the
+  `hover_2` track, role img "Context window") and a legend ("Breakdown", `text.xs`: dot, label, `fg_subtle` count), 8
+  between rows. `compact`: a 24-tall pill (`horizon.chat.header`) with a 16 HzProgressRing (stroke 2, no centre: ink,
+  warning or danger) and the rounded percentage; a focusable button ("Context 42% used, 84.2k of 200k tokens") whose
+  hover (after `horizon.tooltip.delay`) or focus opens the full meter in a popover card above it (an interactive
+  tooltip; the native's `is_presented` isn't offered).
+- Web: `ContextMeter` (`components/ai/ContextMeter.tsx`). Story `context-meter` (360×216 on surface). GPUI:
+  `ContextMeter/Levels`.
+
+### HzTokenUsage — `token_usage.luau`
+
+- Props: `input`, `output`, `cached`, `cost`, `currency = "USD"`, `period`, `budget`, `history: { number }`. Helpers
+  `HzTokenUsage.format_tokens`, `.money(value, currency)`, `.budget_ratio(cost, budget)`, `.budget_caption(cost, budget,
+  currency)`.
+- Desktop (`Components/AI/HzTokenUsage.swift:38`): an HzCard at most `horizon.usage.width` wide titled "Token usage",
+  the period as its description: the cost (caps label over `text.xxl` semibold tabular, 4 apart); with a `budget` above
+  0, "Budget $50.00" (`text.sm` `fg_muted`) and the spent percent (`text.sm` `fg_subtle` tabular) over an HzProgressBar
+  (ink, warning from 80%), 6 apart; input / output / cached in three columns 8 apart (caps over `text.md` medium
+  tabular, 2 apart); a fluid 36-tall neutral HzSparkline of `history` with two or more days ("Token usage over the
+  last N days"). A missing value shows "—".
+- Web: `TokenUsage` (`components/ai/TokenUsage.tsx`). Story `token-usage` (416×340 on canvas). GPUI:
+  `TokenUsage/Today`.
+
+### HzPlanChecklist — `plan_checklist.luau`
+
+- Props: `items` (`{ id, label, status = "pending" | "active" | "done" | "skipped" | "failed", detail?, children? }`,
+  children one level deep), `title`, `variant = "list"` (`list capsules`), `on_toggle(id)` (makes each row a button;
+  the host decides what a toggle means). Helpers `HzPlanChecklist.SPOKEN`, `.resolved(items)`, `.is_live(items)`,
+  `.mark(status, size)`.
+- Desktop: no desktop counterpart (the web's names, Hz prefixed; A2UI `PlanChecklist`). A progress header (the list
+  glyph, the title as heading, "N of M" with done and skipped counting as resolved, an xs HzProgressBar in the AI hue
+  while a step is active, "Plan progress"), then rows (or tinted capsules) each with its status mark (spinner while
+  active), labelled "In progress: …".
+- Web: `PlanChecklist` (`components/ai/PlanChecklist.tsx`). Story `plan-checklist` (560×400 on surface).
+
+
+### Inputs (ZgxInputs)
+
+Choices, ranges and text inputs beyond `HzField`. The text inputs (HzField, HzSearchField, HzTextArea, HzNumberField,
+HzTagInput) draw in one sunken well, `well.luau` (internal; web `hz-field`/`WELL_BASE`, desktop `HzFieldWell`): the
+well fill and inner shadow, radius field, 12 at the sides, heights `control_sm`/`field`/`field_lg`, text `text.md`;
+darker under the pointer, lifted to `surface` with the focus glow when focused, a 2-point `danger`/`warning`/`success`
+ring for a validation. It also carries HzFormField's context (`horizon.form_field`): a field without its own
+`validation` takes its form field's, and the form field's label as its accessible name. Tests:
+`tests/inputs.test.luau` (fixture `tests/fixtures/inputs.luau`).
+
+### HzCheckbox — `checkbox.luau`
+
+- Props: `title?`, `checked` (`unchecked checked indeterminate`, native `HzCheckedState`; a state it writes or a value
+  it keeps) or `is_on` (a boolean state), `description?`, `disabled`, `label?` (accessible name without a title),
+  `focusable = true` (false: a parent manages focus). `HzCheckbox.Box { checked, hovered? }` is the bare box (native
+  `HzCheckboxBox`): not focusable, no label or handlers.
+- Desktop (`Components/Inputs/HzCheckbox.swift:21`): a 16 box, radius chip, 1 below the label's top, 8 from it; the
+  description 2 below, `text.sm` `fg_subtle`. Off: the well with a `line_strong` hairline, darker under the pointer;
+  on: the ink fill (110% bright under the pointer) with a 12 tick or dash; pressed 90%; keyboard focus draws the ring.
+  A click on the box or row, Space or Return toggles (indeterminate turns checked). Role checkbox. The mark fades in
+  over `horizon.duration.2` (no stroke animation); indeterminate reads as checked.
+- Web: `Checkbox` (`components/inputs/Checkbox.tsx`). Story `checkbox` (360×206 on surface). GPUI: `Checkbox/States`.
+
+### HzRadioGroup — `radio_group.luau`
+
+- Props: `options` (strings or `{ value?, label, description?, disabled? }`), `selection` (1-based index, a state it
+  writes or a value it keeps; 0 or nil for none), `orientation = "vertical"` (`vertical horizontal`: a wrapping
+  row), `disabled`, `label?`.
+- No desktop counterpart: 16 well circles beside the label (and description), turning to ink with a 6 dot when
+  chosen (the dot scales in with `horizon.ease.spring`; at once under reduced motion); pressed 90%, ink 110% under the
+  pointer. Role radiogroup of radios; one Tab stop (the chosen radio); arrows move and choose (as Radix); a click on
+  a radio or its label, or Space, chooses.
+- Web: `RadioGroup`, `Radio` (`components/inputs/Radio.tsx`). Story `radio-group` (400×220 on surface). GPUI:
+  `RadioGroup/Vertical`.
+
+### HzSlider — `slider.luau`
+
+- Props: `value` (number) or `values` (a list of one or two: a range), each a state it writes or a value it keeps;
+  `min = 0`, `max = 2`, `step = 0.1` (the desktop's defaults), `show_value`, `value_min_width = 32`, `format(v) ->
+  string` (default one decimal, or the step's decimals), `marks: { number }?`, `tone = "accent"` (`accent ai`: the AI
+  gradient), `label?`, `disabled`. `HzSlider.snap` is the value snapping helper.
+- Desktop (`Components/Inputs/HzSlider.swift:19`): at least 160 wide; a 4-point well track in a 16 hit row, filled
+  from the start (or between thumbs) in the tone; 4-point `line_strong` marks; 14 keycap thumbs kept inside the ends,
+  110% under the pointer and pressed (at once); the readout mono `text.sm` `fg_muted`, right-aligned, 12 after; a
+  value bubble while dragging or keyboard-focused. A press on the track moves the nearest thumb and drags it. Thumbs
+  role slider: arrows step (Shift 10), Page Up/Down 10, Home/End the ends; range thumbs never cross. Custom thumbs,
+  not `ui.slider`.
+- Web: `Slider` (`components/inputs/Slider.tsx`). Story `slider` (360×160 on surface). GPUI: `Slider/RangeAndMarks`.
+
+### HzSearchField — `search_field.luau`
+
+- Props: `placeholder?`, `text` (state), `shortcut: { string }?` (keycaps while empty), `loading`, `size = "md"`,
+  `on_submit(text)`, `on_clear()`, `on_open(query)`, `validation`, `disabled`.
+- Desktop (`Components/Inputs/HzSearchField.swift:36`): an `HzField` in the well with a 16 magnifier, a clear button
+  while filled, `HzKbd` keycaps while empty, a 14 `HzSpinner` (`fg_subtle`) while loading. With `on_open` and no
+  `text` it is read-only (desktop `readOnly`): a focusable role button labelled by the placeholder ("Search"); a click
+  or Return calls `on_open("")`, a printable key `on_open(key)` (not with ⌘/Ctrl/Alt); focus alone does nothing.
+- Web: `SearchField` (`components/inputs/SearchField.tsx`). Story `search-field` (360×206 on surface). GPUI:
+  `SearchField/Sizes`.
+
+### HzTextArea — `text_area.luau`
+
+- Props: `placeholder?`, `text` (state, or a value it keeps), `min_rows = 3`, `max_rows = 12`, `bare = false` (no
+  well, for hosts with their own surface: a prompt composer), `mono`, `validation`, `disabled`, `label?`,
+  `on_key(e) -> boolean?` (sees keys first; true keeps the text from taking them).
+- Desktop (`Components/Inputs/HzTextArea.swift:36`): text `text.md` (14/20), placeholder `fg_subtle`, 8 above and
+  below, 12 at the sides; grows with its wrapped lines from `min_rows` to `max_rows` lines, scrolling beyond; the
+  well's hover, focus and validation looks. Label: its own, the form field's, else the placeholder. A press on the
+  well's padding doesn't focus the text.
+- Web: `TextArea` (`components/inputs/TextArea.tsx`). Story `text-area` (360×300 on surface). GPUI: `TextArea/Default`.
+
+### HzNumberField — `number_field.luau`
+
+- Props: `value` (number state, or a value it keeps), `min = 0`, `max = 100`, `step = 1`, `unit?`, `size = "md"`,
+  `placeholder?`, `label?`, `validation`, `disabled`.
+- No desktop counterpart: the well (role spinbutton with value, min, max, step) holding a textbox and stacked 20×14
+  chevron keys (12 glyph, `fg_subtle`, the `hover` fill and `fg` under the pointer, radius chip, dimmed at their end,
+  not focusable). ArrowUp/ArrowDown and the chevrons step; typed text applies on Return or blur, clamped and rounded
+  to the step's decimals; non-numbers revert.
+- Web: `NumberField` (`components/inputs/NumberField.tsx`). Story `number-field` (240×214 on surface). GPUI:
+  `NumberField/States`.
+
+### HzTagInput — `tag_input.luau`
+
+- Props: `value` (list state of strings, or a list it keeps), `suggestions: { string }?`, `placeholder?`, `max?`,
+  `disabled`, `validation`, `label?`.
+- No desktop counterpart: 22 chips with a 14 × remove button (role button) and an inline input (at least 64) in the
+  well; chips are a keyed `ui.each`. Return or a comma adds the trimmed text (not a duplicate in any case, not past
+  `max`); Backspace in an empty input removes the last tag. While focused, matching untaken suggestions open in a
+  tray at the caret (role listbox of options): ArrowUp/Down move, Return adds the highlighted, Escape closes. New
+  chips don't pop in.
+- Web: `TagInput` (`components/inputs/TagInput.tsx`). Story `tag-input` (360×186 on surface). GPUI: `TagInput/Default`.
+
+### HzFormField — `form_field.luau`
+
+- Props: `label?`, `hint?`, `message?`, `validation = "none"` (`none error warning success`), `is_required = false`,
+  `orientation = "vertical"` (`vertical horizontal`), the input as content.
+- Desktop (`Components/Inputs/HzTextField.swift:194`): the label `text.sm` medium `fg` with a `danger` `*` when
+  required; the hint `text.xs` `fg_subtle`; the message `text.xs` in `danger_fg`/`warning_fg`/`success_fg` (`fg_muted`
+  for none) with its 12 icon; 6 between parts. Horizontal: the label (and hint) in a 144 column, 8 down, 12 from the
+  field. Provides the well context (validation, required, label) to the fields inside.
+- Web: `FormField` (`components/inputs/FormField.tsx`). Story `form-field` (420×284 on surface). GPUI:
+  `FormField/Validation`.
+
+### HzFileDrop — `file_drop.luau`
+
+- Props: `title?`, `hint?`, `accept?` (extensions; media types dropped), `multiple`, `on_files(files)` (zgx `File {
+  path, name, size, type }`), `status = "idle"` (`idle dragging uploading done error`; value, state or function, its
+  owner drives it), `progress` (0–100), `disabled`.
+- No desktop counterpart: a dashed (`border_dash = { 3, 3 }`) zone with a 20 glyph: idle `line_strong` and clear
+  (`line` under the pointer); dragging over an idle zone `accent` on `accent_tint`; uploading `inset` with a 2-point
+  progress bar (role status read as its percentage); done `success`/`success_tint`; error `danger`/`danger_tint`.
+  Takes drops via `on_file_drop`/`on_file_hover`; a click, Return or Space opens `ui.open_files` (role button).
+  Uploading or disabled, it takes no files. It uploads nothing itself.
+- Web: `FileDrop` (`components/inputs/FileDrop.tsx`). Story `file-drop` (400×404 on surface). GPUI: `FileDrop/Progress`.
+
+### HzParameterPanel — `parameter_panel.luau`
+
+- Props: `title?`, `fields` (`{ id, label, min, max, step, value, format?, hint? }`), `options` (`{ id, label, is_on
+  }`), `on_change(id, value)` (a number or boolean), `on_reset()`.
+- Desktop (`Components/AI/HzParameterPanel.swift:87`): an `HzCard` (elevation 1, padding 16) titled with the 16
+  sliders icon (`fg_muted`, 6 from the title) and a ghost sm Reset; an `HzSlider` per field, 16 apart, its label
+  `text.base` medium with the hint `text.sm` `fg_muted` at the right, 6 above, readout 80 wide; then `HzSwitch` sm rows
+  10 apart under a hairline, 14 below it. Edits show at once and report; Reset restores the given values.
+- Web: `ParameterPanel` (`components/ai/ParameterPanel.tsx`). Story `parameter-panel` (400×344 on canvas). GPUI:
+  `ParameterPanel/Generation`.
+
+### HzLink — `link.luau`
+
+- Props: `label: string`, `href?`, `action()`, `external = false` (adds the 14 external-link glyph), `muted = false`.
+- No desktop counterpart: a `ui.rich` link span, `text.base`, `accent_fg` (muted: `fg_muted`, `fg` under the pointer),
+  underlined 2 below the baseline under the pointer. A click or Return calls `action`, then opens a web or mail
+  `href` with the system handler; its context menu opens or copies it. Focus look is zgx's link focus.
+- Web: `Link` (`components/actions/Link.tsx`). Story `link` (520×60 on surface). GPUI: `Link/Variants`.
+
+
+### Overlays (ZgxOverlays)
+
+Small glyphs (keycaps, the toolbar key, the spinner, the live dot) and the overlays built on zgx's `tooltip`,
+`ui.popover` and `ui.modal`. Tests: `tests/overlays.test.luau` (menu keys, typeahead, submenus, focus back on the
+trigger, dialog dismissal, palette filtering and hotkey, select and model picker lists, fuzzy matching) on
+`tests/fixtures/overlays.luau`. Zgx differences (opening motion, pinned tooltips, submenu offset, context menus,
+⌘K, attached-group overlap, dialog initial focus, select height) are in docs/Gaps.md, Overlays.
+
+### HzKbd — `kbd.luau`
+
+- Props: `keys: { string }`, `size = "sm"` (`sm md`).
+- Desktop (`Foundation/HzSurfaces.swift:196`): one keycap (`key` depth recipe, radius chip) per key, `horizon.kbd.sm`
+  18 / `horizon.kbd.md` 26 tall, at least as wide, 4 / 6 in at the sides; mono `text.xs` `fg_muted`; keys 2 apart.
+  Read as one label (the keys joined by spaces); not interactive.
+- Web: `Kbd` (`components/foundations/Kbd.tsx`). Story `kbd` (300×66 on surface). GPUI: `Kbd/Sizes`.
+
+### HzKey — `key.luau`
+
+- Props: `icon`, `label: string` (accessible name and tooltip), `is_on` (state: a toggle), `live` (`live ai`: an
+  HzLiveDot top right), `size` (`sm md`), `shape` (`square round`), `look` (`raised ghost`), `tone = "default"`
+  (`default ai danger`: `fg`, `ai_2`, `danger`), `state` (`hover pressed focused`, a static look for mocks),
+  `disabled`, `action`, `id`.
+- Desktop (`Components/Actions/HzToolbar.swift:40`): `size.key_sm` (15 icon) or `size.key` (18 icon); square takes
+  `radius.key`, round a full radius; raised is a keycap that sinks while held or on, ghost has no surface at rest
+  (hover and press tint in place; on is raised). Inside a toolbar (`horizon.toolbar` context, as HzToolbar provides)
+  it defaults to round, ghost and the toolbar's size; outside to square, raised, md. Role button, class `hz-key`
+  (the toolbar moves focus between keys); `selected` while on; its HzTooltip shows below it.
+- Web: `Key` (`components/actions/Key.tsx`). Story `key` (380×80 on surface). GPUI: `Key/SizesAndShapes`.
+
+### HzSpinner — `spinner.luau`
+
+- Props: `size` (points; default `horizon.spinner`, 14), `tone = "current"` (`current accent ai`: the text colour,
+  `accent`, `ai_2`).
+- Desktop (`Components/Actions/HzButton.swift:277`): a 20% ring and a quarter arc, stroke 2 in a 16 box scaled to
+  `size`; one turn each 0.8 s while shown; at rest (the arc 12 to 3 o'clock) under reduced motion or static rendering
+  (`horizon.static`). Decorative (`aria_hidden`): the busy control names itself.
+- Web: `Spinner` (`components/actions/Spinner.tsx`). Story `spinner` (260×60 on surface). GPUI: `Spinner/Tones`.
+
+### HzLiveDot — `live_dot.luau`
+
+- Props: `kind = "live"` (`live ai`: `live`, `ai_2`).
+- Desktop (`Components/Actions/HzToolbar.swift:152`): `horizon.live_dot.size` (7) across, full radius, the
+  `depth.live_dot_*` halo and glow; pulses to half opacity and 80% scale and back every `horizon.live_dot.period`
+  (`ease.in_out`); at rest under reduced motion or `horizon.static`. Decorative.
+- Web: the `hz-live-dot` / `hz-live-dot-ai` classes (`styles/tactile.css`). No story of its own (HzKey's `key`).
+
+### HzTooltip — `tooltip.luau`
+
+- Props: `text: string`, `shortcut: { string }?`, `side = "top"` (`top bottom left right`), `is_enabled = true`
+  (false leaves it out, e.g. a trigger whose menu is open), the trigger as a child. `HzTooltip.props(text, { shortcut?,
+  side?, is_enabled? })` returns the props to merge into any node (no wrapper); `HzTooltip.Bubble { text, shortcut? }`
+  is the bubble alone (mocks); `HzTooltip.card(node, { side? })` the props of a hover card (an interactive tooltip,
+  the web's HoverCard), its content painted by the caller.
+- Desktop (`Components/Overlays/HzTooltip.swift:7`): the `tooltip` fill, radius control, 10 × 6 in, `text.sm` in
+  `tooltip_fg`, elevation 3; shortcut keys 8 after, mono, 2 apart, at 60%. Opens after the pointer rests
+  `horizon.tooltip.delay` (400 ms) or as keyboard focus arrives, 6 off, centred; leaves on pointer exit, press or
+  a key. Takes no focus, lets the pointer through. Cannot be pinned open (Gaps).
+- Web: `Tooltip` (`components/overlays/Tooltip.tsx`). Story `tooltip` (280×70 on surface). GPUI:
+  `Tooltip/WithShortcutBelow`.
+
+### HzPopover — `popover.luau`
+
+- Props: `is_presented` (state), `anchor: Node` (toggles `is_presented` itself), `side = "bottom"`, `align = "start"`
+  (`start center end`), `arrow = false`, `width` (points, a token, or false for the content's; default
+  `horizon.popover.width` 280), `padding = "$horizon.space.12"`, `label`, `autofocus = true`, `build` (content built
+  each time it opens, after the children), content children. `HzPopover.Panel { arrow?, width?, padding?, … }` is the
+  panel alone (mocks, stories).
+- Desktop (`Components/Overlays/HzPopover.swift:14`): the `popover` depth (overlay fill, radius card, elevation 3),
+  `text.md` `fg`; 6 from the anchor (8 with the arrow, pointing at its middle), flipping and kept in the window.
+  A click outside or Escape closes; opened, focus moves to its first control and stays inside; closed, it returns
+  to the anchor. No opening motion (Gaps).
+- Web: `Popover` (`components/overlays/Popover.tsx`). Story `popover` (320×150 on surface). GPUI: `Popover/Default`.
+
+### HzDialog — `dialog.luau`
+
+- Props: `is_presented` (state), `title`, `description`, `size = "md"` (`sm md lg xl`: `horizon.dialog.*`, 400 520
+  680 880), `is_dismissible = true`, `on_dismiss`, `footer: { Node }?`, body children. `HzDialog.Panel { title, size,
+  on_close, … }` is the panel alone.
+- Desktop (`Components/Overlays/HzDialog.swift:52`): HzSheet's floating panel (dialog fill, elevation 4, window
+  radius on every corner), at most `horizon.dialog.max` of the window tall, the body scrolling; header 20 in (title
+  `text.lg` semibold, description `text.md` `fg_muted`, a small ghost close button when dismissible), body 20 in,
+  the footer bar on `panel` with its actions at the end. On zgx's `ui.modal` over `scrim`: Escape, a scrim click and
+  the close button dismiss when dismissible (`on_dismiss` told), else only the footer's actions. Tab stays inside;
+  opens with the panel focused (Gaps), focus returns as it closes.
+- Web: `Dialog` (`components/overlays/Dialog.tsx`). Story `dialog` (600×340 on canvas). GPUI: `Dialog/RenameFile`.
+
+### HzMenu — `menu.luau`
+
+- Props: `items: { Item }`, `highlights_first = false` (opened from the keyboard), `takes_focus = true`,
+  `on_dismiss(by_keyboard)`, `on_close_submenu`, `id`. Items are plain tables (`kind` default `"item"`):
+  `{ id, label, icon?, shortcut?, disabled?, danger?, action? }`, `{ kind = "checkbox", id, label, is_on (state),
+  shortcut? }`, `{ kind = "radio", id, selection (state), options = { { value, label } } }`, `{ kind = "submenu", id,
+  label, icon?, items, is_initially_open? }`, `{ kind = "separator", id }`, `{ kind = "label", id, label }`;
+  constructors `HzMenu.item(id, label, opts?)`, `.checkbox(id, label, is_on, opts?)`, `.radio(id, selection,
+  options)`, `.submenu(id, label, items, opts?)`, `.separator(id)`, `.label(id, label)`.
+- Desktop (`Components/Overlays/HzMenu.swift:163`, HzMenuPanel): a tray (radius tray, 8 in, min 240); rows
+  `size.list_row`, 10 in, 8 between parts, `text.md`; a 16 lead slot on every row when any row has an icon (`fg_muted`),
+  check or 6-point dot; shortcut mono `text.sm` `fg_subtle` 24 after; submenu chevron; danger rows `danger_fg`;
+  disabled rows dimmed and skipped; separators a groove line 10 in an 18 block; labels caps `text.xs` `fg_subtle`.
+  One raised keycap highlight glides (`horizon.duration.2`) to the pointer's or keyboard's row. Keys: Up/Down (no
+  wrap), Home/End, PageUp/PageDown, Return/Space run, Right/Left open/close a submenu, Escape, typeahead (1 s; a
+  repeated key cycles). Running a row closes first, then acts; checkbox toggles `is_on`, radio sets `selection`.
+  Submenus open beside their row, 4 off (Gaps).
+- Web: `MenuPanel` (`components/overlays/Menu.tsx`). Story `menu` (300×310 on surface). GPUI: `DropdownMenu/Default`.
+
+### HzDropdownMenu, hzDropdownMenu, hzContextMenu — `dropdown_menu.luau`
+
+- Props: `HzDropdownMenu { items, is_presented?, side = "bottom", align = "start", trigger? }`; `trigger(toggle) ->
+  Node` (default a ghost "More actions" HzIconButton). `hzDropdownMenu(node, { items, is_presented (state), side?,
+  align? })` hangs the menu on any node the caller toggles; `hzContextMenu(node, { items, … })` opens it on secondary
+  click (Control-click), Shift-F10 or the Menu key.
+- Desktop (`Components/Overlays/HzDropdownMenu.swift:52`): an HzMenu in a clear `ui.popover`, 6 from the trigger,
+  flipping and kept in the window. Opened by Return, Space or Down the first row starts highlighted; by a click none.
+  Takes focus; Escape, a chosen row or a click outside close it, focus back on the trigger. The trigger's tooltip is
+  off while open. A context menu opens at the pointer, 2 to its right, its top there (its own HzMenu, Gaps).
+- Web: `DropdownMenu` (`components/overlays/DropdownMenu.tsx`), `ContextMenu` (`components/overlays/ContextMenu.tsx`).
+  Shown by story `menu`.
+
+### HzCommandPalette — `command_palette.luau`
+
+- Props: `is_presented` (state; omitted: the panel inline), `query` (state), `items` (`{ id, label, group?, kind?
+  (HzFileIcon kind), icon?, ai_icon?, detail?, shortcut? = { "⌘", "N" }, on_select? }`; default
+  `HzCommandPalette.defaults`, the web's twenty), `tabs` (default `HzCommandPalette.default_tabs`: All Files Symbols
+  Actions; `{}` hides the strip), `tab` (state; its own by default), `placeholder`, `hotkey = true` (shows the ⌘K
+  keycap), `footer` (string, or false for none). `HzCommandPalette.hotkey(open)` declares the ⌘K / Ctrl+K
+  `ui.command` (View ▸ Command palette) toggling `open`: the app must call it at its script's top level, the only
+  place zgx takes `ui.command`. `HzCommandPalette.model` is the filtering logic.
+- Desktop (`Components/Overlays/HzCommandPalette.swift:166`): a tray (radius tray, 8 in, `horizon.palette.width`): a
+  48-tall search well (17 magnifier, `text.lg`); 28-tall tab pills, the current one a raised key; results at most 420
+  tall, scrolling: per group a caps label with its count, `size.palette_row` rows (16 icon `fg_muted`, `ai_2` for
+  `ai_icon`; label 14.5 with matched letters semibold and underlined in `success`; the ↵ keycap on the active row,
+  else the shortcut mono, else the detail caps); "No results"; the footer. HzFuzzy matching, rows by score within
+  group order. The input keeps focus: Up/Down (wrapping), Return runs (`on_select`, then closes), Tab/Shift-Tab
+  cycle tabs, Escape closes; hover activates, click runs. Presented over the scrim 18% down, centred; a scrim click
+  closes; focus returns; the query is kept.
+- Web: `CommandPalette` (`components/overlays/CommandPalette.tsx`). Stories `command-palette` (600×588 on canvas,
+  empty query) and `command-palette-query` (600×400). GPUI: `CommandPalette/EmptyQueryGrouped`,
+  `CommandPalette/QueryWithMatches`.
+
+### HzFuzzy — `fuzzy.luau`
+
+- `HzFuzzy.match(query, text) -> { score, ranges }?`: case-insensitive subsequence; consecutive runs and word starts
+  score up, gaps and late starts lightly down, the best alignment wins; after the first character a match moves into
+  another word only at its first character ("rate" matches RateTable, not "Reformat Code"). `ranges` are 1-based
+  inclusive character (code point) spans; an empty query matches with score 0.
+- Desktop (`Foundation/HzFuzzy.swift:17`), line for line. Web: `lib/fuzzy.ts`. No story (the palette's).
+
+### HzModelPicker — `model_picker.luau`
+
+- Props: `selection` (state of a model id), `models` (`{ id, name, provider?, description?, context?, badge?, speed?,
+  intelligence? }`, 1 to 3; default `HzModelPicker.defaults`, the three Apollo tiers), `is_presented` (state),
+  `compact = false` (a small ghost trigger, the list above), `disabled`.
+- Desktop (`Components/AI/HzModelPicker.swift:77`): a keycap button naming the model with a chevron; an HzPopover
+  `horizon.model_picker.width` wide, 6 in, below (above when compact): name `text.md` medium with its HzBadge and a
+  check on the chosen one, description `text.sm` `fg_muted`, context and three-dot speed/depth meters `text.xs`
+  `fg_subtle`; rows 2 apart, 8 / 10 in, the active row a raised keycap. The list takes focus on the chosen row:
+  Up/Down (wrapping), Home/End, Return/Space choose and close, Escape closes; focus back on the trigger.
+- Web: `ModelPicker` (`components/ai/ModelPicker.tsx`). Story `model-picker` (360×330 on surface). GPUI:
+  `ModelPicker/Open`.
+
+### HzSelect — `select.luau`
+
+- Props: `options` (`{ value, label, icon?, description?, disabled?, group? }` or plain strings), `selection` (state
+  of a value), `placeholder`, `size = "md"`, `is_presented` (state), `label`, `disabled`, `validation`, `id`.
+- Desktop (`Components/Inputs/HzSelect.swift:37`): HzField's well (hover darkens, focus lifts to `surface` with the
+  focus glow) showing the label or the placeholder in `fg_subtle`, a 16 chevron. The list 6 below in a tray (radius
+  tray, 8 in) at least the trigger's width: `size.list_row` rows (10 in, 16 icon `fg_subtle`, label, description
+  `text.sm` `fg_subtle`, a 14 check on the chosen), the highlight a raised keycap; ungrouped first, then groups under
+  caps labels. Keys (Radix): Space, Return or arrows open (chosen highlighted), letters typeahead on the trigger; in
+  the list arrows (no wrap), Home/End over enabled rows, Return/Space choose, typeahead, Tab stays, Escape closes;
+  focus back on the trigger. Reads validation from an enclosing HzFormField. As tall as its options (Gaps).
+- Web: `Select` (`components/inputs/Select.tsx`). Stories `select` (520×74 on surface), `select-open` (300×250).
+  GPUI: `Select/Default`, `Select/Open`.
+
+### HzSplitButton — `split_button.luau`
+
+- Props: `title: string`, `variant = "primary"` (`primary secondary`), `size = "md"`, `menu: { HzMenu.Item }`,
+  `disabled` (both halves), `action`, `is_presented` (state; its own by default).
+- Desktop (`Components/Actions/HzSplitButton.swift:9`): two halves of one pill, square where they meet, a 1-point
+  divider (`depth.split_divider` on primary, the groove on secondary); the chevron half is square at the control
+  height and opens `menu` below, aligned to its end (hzDropdownMenu: Return, Space, Down; focus back on the
+  chevron). Role group labelled by the title.
+- Web: `SplitButton` (`components/actions/SplitButton.tsx`). Story `split-button` (300×70 on surface). GPUI:
+  `SplitButton/Variants`.
+
+### HzButtonGroup, HzToggleButton — `button_group.luau`
+
+- Props: `HzButtonGroup { attached = false, label?, buttons… }`; `HzToggleButton { title, is_on (state), size =
+  "md", icon?, disabled?, id? }`.
+- Desktop (`Components/Actions/HzButtonGroup.swift:51`, `:77`): buttons 8 apart, role group; `attached` joins them
+  into one bar: each overlaps the previous by a point, meeting corners square, every labelled button but the last
+  moves a point of padding from start to end. Buttons read their place from `horizon.button_group`. The toggle is a
+  ghost button sunk (key-down) while on, `selected`; a click toggles. Hovered/focused button not raised (Gaps).
+- Web: `ButtonGroup` (`components/actions/ButtonGroup.tsx`), `ToggleButton` (`components/actions/ToggleButton.tsx`).
+  Story `button-group` (300×162 on surface). GPUI: `ButtonGroup/Attached`.

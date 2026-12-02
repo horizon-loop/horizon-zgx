@@ -6,7 +6,7 @@ local horizon = require("@horizon")
 local HzCard = horizon.HzCard
 
 local function body(text: string): Node
-	return ui.text {
+	return horizon.control.text {
 		text,
 		font = "$horizon.font.sans",
 		text_size = "$horizon.text.md.size",

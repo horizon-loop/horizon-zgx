@@ -16,7 +16,7 @@ backticks in the first cell) with the cause.
 - **zgx:** `gradient` stops are literal colours only (`zgx-script` `node.rs`, `color_of`): a `"$token"` stop is an
   error, so a gradient can't follow the theme or a `theme =` scope.
 - **Here:** a two-line fill shader (`depth.luau`, `VERTICAL`) paints the gradient from `shader_params`, which do take
-  theme colours, interpolated premultiplied as CSS does. Exact (the `depth` story scores 0.00% dark, 0.06% light).
+  theme colours, interpolated premultiplied as CSS does. Exact (the `depth` story scores 0.00% in both themes).
   Static: no clock, nothing repaints while idle. Its pipeline compiles once, off the frame; until it is ready (70 to
   360 ms on macOS, once per run) the box shows its `bg`.
 - **Upstream:** let `gradient` stops be theme tokens, bound like `bg`.
@@ -71,18 +71,50 @@ backticks in the first cell) with the cause.
   bundles them (OFL) or calls `HzTheme.setup { fonts = "geist" }`, which binds the two tokens to Geist and Geist Mono
   and nothing else. Apollo today bundles only Geist; see README.
 - Font features: the web root asks for OpenType features its own bundled Inter subset lacks, so the web renders
-  without them; none are set here either.
+  without them; none are set here either. The web's `Inter Variable` has a weight axis only (no optical size), so its
+  advances are the static Inter's: "InvoiceService.kt" at `text.base` is 105.6 points in both (harfbuzz agrees).
 
-### Large type is wider than the web's (optical size)
+### macOS draws text heavier than the web (font smoothing)
 
-- **Web:** the bundled `Inter Variable` has an optical-size axis, which the browser sets from the font size: at
-  26px (`text-hz-2xl`) it draws Inter's display cut, set tighter.
-- **zgx:** the harness (and any host) installs Inter's static text cut; zgx sets no variation axes.
-- **Here:** `HzLargeTitle`'s title (`text.xxl`, tracked `text.xxl.tight` as the web's `tracking-tight`) runs about
-  5 points wider over "Projects" than the web's; smaller steps differ by a point or two per line. The layout is the
-  same; the `large-title` story is over the bar for it (below).
-- **Upstream:** a `font_variations` text property (`opsz`), or automatic optical size, as CSS's
-  `font-optical-sizing: auto`.
+- **Web:** Horizon's root sets `-webkit-font-smoothing: antialiased`, so Chromium on macOS draws glyphs without
+  stroke thickening.
+- **zgx:** on macOS its Core Text glyphs follow the system's font smoothing (`AppleFontSmoothing`, thickened unless
+  it is 0), with no per-text setting; elsewhere it draws with swash, which never thickens.
+- **Here:** the harness registers `AppleFontSmoothing = 0` for its own process (NSUserDefaults' registration domain:
+  never written to disk, and a value the user set wins), which took the shots' ink from 1.16–1.32× the web's to
+  about 1.0×. **An app on macOS draws heavier text than the web** unless it does the same; the library can't.
+- **Upstream:** a per-text smoothing setting (CSS's `-webkit-font-smoothing: antialiased`), or a window-level one.
+
+### Baselines: Chromium's rounding, applied by the library
+
+- **Web:** Blink rounds a font's ascent and descent to whole pixels and floors the half-leading, so a line's baseline
+  sits on a whole point.
+- **zgx:** cosmic-text centres the exact metrics in the line, so glyphs land up to a point off Chromium's (half a
+  point at most steps).
+- **Here:** `tools/generate.py` writes the faces' metrics (`horizon.font.metrics.*`, Inter and JetBrains Mono, or
+  Geist) and `control.text` / `control.rich` (`control.luau`) move each text's glyphs by the difference (`y`: the
+  glyphs move, the layout doesn't); every library text goes through them, and `caret.top` uses the same rounding.
+  Measured against Chromium for every text step of both faces, the model lands on the same device rows.
+- **Not applied:** `ui.input` and `ui.textarea` (zgx places their text; inputs keep its baseline), nodes with no line
+  height of their own (code gutters, review-finding's line numbers, "Tab to accept"), and review-finding's narrow
+  layout, which keeps the wide layout's shift.
+- **Upstream:** a line-box mode matching CSS's rounding, or the baseline offset exposed per text.
+
+### Chromium grows line boxes zgx doesn't
+
+- **Web:** a line holding an inline block (the streamed answer's caret, the caret story's bar) or a run in another
+  font grows its line box to fit that box's or font's metrics, pushing the lines below down.
+- **zgx:** a line is its text's line height; an inline node or a run in another face doesn't grow it.
+- **Here:** `streamed-answer` and `caret` sit two device pixels high from that line on (shifted down they score 1.3%
+  and 1.8%); their rows below. Not corrected: the growth depends on the line's content, not a token.
+
+### Flex children squeeze below their content
+
+- **Web:** a CSS flex item's automatic minimum size is its content, so a header or card doesn't shrink below it.
+- **zgx:** flex children shrink below their content when a column runs short (the open HzToolRun header, 36 points,
+  was squeezed to about 24; HzPermissionPrompt's card lost its bottom padding).
+- **Here:** the rule: a fixed-height part or a box that must keep its content sets `shrink = 0`.
+- **Upstream:** CSS's `min-height: auto` for flex items.
 
 ## Structure
 
@@ -119,9 +151,6 @@ backticks in the first cell) with the cause.
   fill shader's colours can't change with state. The key slides with `horizon.duration.3` and the web's spring
   easing (`horizon.ease.spring`), not a physical spring.
 - **Tooltip:** `HzIconButton`'s label is an `HzTooltip` below it, as the web's (Overlays, below).
-- **Text widths:** each label's width differs from the web's by a point or so (the static Inter cut and zgx's text
-  metrics; Type, above), so a row of many labelled controls drifts by a few points by its end: `button-variants`
-  and `tag` are over the bar for that alone (below).
 
 ## Composite
 
@@ -282,9 +311,9 @@ backticks in the first cell) with the cause.
   `horizon.ease.out` (a hidden highlight appears in place; reduced motion turns the move off).
 - **Deleted rows.** The web strikes the whole row (`line-through` on the row: label, meta, badge); here, as the
   native, only the label (a `ui.rich` of `strike` spans).
-- **The working session's dot.** HzStatusDot's live pulse is a `ui.loop` (ZgxFeedbackData), which would keep the
-  gallery from idling, so the `session-list` story renders static (`horizon.static`), as the reference is shot
-  with reduced motion; in an app the dot of a thinking or acting session pulses.
+- **The working session's dot.** HzStatusDot draws no pulse (Feedback and data, below: the web's ring is a loop,
+  and idle costs nothing here), so a thinking or acting session's dot is the steady tone dot, as the reference
+  (shot with reduced motion) shows it.
 
 ## Display: badges, avatars, chips, metrics, caret
 
@@ -522,61 +551,16 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
 
 ## Stories over the bar
 
-| Story | Score (dark / light) | Cause |
-| --- | --- | --- |
-| `large-title` | 4.06% / 4.04% | the title's glyphs: the web's Inter Variable draws its optical-size display cut at 26px, the static Inter text cut is wider (Type, above); layout, colours and sizes match |
-| `button-variants` | 5.23% / 5.55% | label widths: each pill is 0.5 to 1 point wider than the web's (text metrics, Controls above), so the seven buttons drift by up to 3 points by the row's end; fills, rings, sizes and colours match |
-| `tag` | 4.05% / 4.08% | label widths: each `text.xs` tag is about a point narrower than the web's (text metrics, Controls above), so the seven drift by up to 3 points; tints, inks, dots and sizes match |
-| `toast` | 3.77% / 3.78% | glyph edges of the three cards' text (14/13 px Inter): the diff is text only, boxes, icons, fills and shadows line up |
-| `code-block` | 4.25% / 4.24% | glyph edges of thirteen lines of 12 px JetBrains Mono (rasterization against Chromium's), and the `.kt` monogram drawn as the file glyph (Composite, above); rows, colours and the header line up |
-| `code-block-diff` | 4.57% / 4.58% | glyph edges of 12 px JetBrains Mono, as `code-block`, over tinted rows, and the header's file glyph; the reference is built from CodeBlock's markup (the native diff line has no web component) |
-| `accordion` | 3.15% / 3.16% | glyph edges of four headers and two lines of 14 px Inter body text; rows, hairlines, icons, chevrons and heights line up (no vertical or horizontal offset between the shots' ink) |
-| `accordion-card` | 3.13% / 3.14% | glyph edges, as `accordion`; the cards, shadows and the open card's height line up |
-| `stepper` | 3.43% / 3.44% | glyph edges of eight labels (12/11 px Inter) and the buttons' text; nodes, rings, connectors, the card and the buttons line up (text runs differ by under a point) |
-| `empty-state-sm` | 3.18% / 3.16% | the description's 13 px line: zgx's text metrics set it 6 px (2x) wider and half a point higher than Chromium's; tile, icon and title line up |
-| `tabs-pill` | 4.90% / 4.88% | glyph edges and widths of the labels and the panel's 14 px line (Inter): each label runs about a point wider than Chromium's, so "Files" ends 2.5 points right; the well, keycap, counter and panel place line up (Navigation: NavTabs) |
-| `tabs-underline` | 3.41% / 3.38% | glyph edges of three labels, the counter and the panel line; icons, the ink bar and the hairline line up |
-| `tabs-closable` | 3.12% / 3.23% | glyph edges of the `text.sm` labels: a point of drift per label moves the close glyphs a point; tabs, bar, hairline and the disabled tab line up |
-| `breadcrumbs` | 4.52% / 4.43% | glyph edges of ten crumb labels (13/12 px Inter), each about a point wider than Chromium's, so the chevrons drift by up to 3 points along the path; heights, icons and colours line up |
-| `breadcrumbs-collapsed` | 4.52% / 4.41% | glyph edges and widths of the labels, as `breadcrumbs`; the fold button, chevrons and icons line up |
-| `problems-list` | 4.35% / 4.07% | glyph edges of eleven rows of 13/12/11 px Inter text, set half a point higher than Chromium's (zgx text metrics, as `empty-state-sm`); rows, icons, chevrons, count bubbles, the hairline and every text run's x line up within a device pixel |
-| `problems-list-flat` | 5.26% / 4.97% | glyph edges, as `problems-list`, with each row's file name added (three text runs a row); the runs start and end within a device pixel of the web's |
-| `banner` | 3.12% / 3.09% | glyph edges of four strips of 13 px Inter text (zgx text metrics, as `problems-list`); fills, glyphs, the Upgrade key and the dismiss buttons line up |
-| `inline-alert` | 4.11% / 4.07% | glyph edges of five lines of 13 px Inter, set half a point off Chromium's; tints, rings, corners and glyphs line up |
-| `timeline` | 3.21% / 3.12% | glyph edges of the titles, times (mono) and descriptions; nodes, glyphs and the rail line up (the active node's pulse ring is not drawn and is at rest in the reference) |
-| `status-dot` | 4.50% / 4.46% | glyph edges of seven 12 px labels in a 48-point strip, where text is most of the picture; the dots line up |
-| `data-grid` | 3.09% / 3.25% | glyph edges of six rows of mono and sans text, the badges' and the caps headers'; columns, hairlines, checkboxes, the sort arrow and avatars line up |
-| `resource-table` | 3.29% / 3.41% | glyph edges of seven compact rows of mono and sans text; columns, dots and hairlines line up |
-| `diff-review` | 3.19% / 2.79% | glyph edges of 25 rows of 12 px JetBrains Mono (as `code-block`) and the struck removals drawn in their text colour rather than the web's danger/60 (Agent: Review, above); rows, tints, numbers, the tray and header line up |
-| `code-editor` | 2.92% / 3.02% | glyph edges of twenty lines of 13 px JetBrains Mono, most on the italic ones (the comment, the ghost suggestion: the repository ships no JetBrains Mono Italic, so both sides slant the upright face, each its own way) and the chip's label; gutter, markers, guides, the caret row, the caret and the breakpoint line up |
-| `terminal` | 2.76% / 3.10% | glyph edges of eleven lines of 12 px JetBrains Mono, set half a point lower in their 20-point lines than Chromium sets them (2.40% light moved up a device pixel); prompt, cwd, tones and spacing line up |
-| `badge` | 6.74% / 6.77% | label widths: each `text.xs` label is about a point narrower than the web's (text metrics, as `tag`), so 28 badges drift by up to 4 points along a row; tints, fills, outlines, icons and sizes match |
-| `resource-chip` | 6.01% / 5.95% | label widths of five `text.sm` names (text metrics, Controls above) drifting the chips by a few points; keycaps, monograms and heights match |
-| `attachment-chip` | 3.68% / 3.84% | label widths of `text.sm` names and figures (text metrics), drifting the later chips; keycaps, file icons, the capped width and the remove glyph match |
-| `delta-pill` | 3.43% / 3.40% | glyph edges and widths of six `text.xs` tabular figures (text metrics); pills, arrows and tones match |
-| `caret` | 5.28% / 5.22% | the 14 px line of Inter runs about 5 points wider than the web's (Type, above), so the caret after it sits that much further right; its height and place on the baseline match |
-| `title-bar` | 4.26% / 3.95% | measured: every part sits within half a point of the web's along the bar (lights, chips, chevrons, run control, keys); the diff is the glyph edges of the chips' `text.base` medium labels (text metrics) |
-| `title-bar-windows` | 4.43% / 4.05% | as `title-bar`, plus the AI glow's soft edge around the working Ask Apollo key (zgx's 26-point blur against Chromium's); the building bar, the key's ring and live dot and the window buttons line up |
-| `run-control` | 5.92% / 5.60% | measured: the web's chips start 4 points further right: RunControl's first flex child is an empty polite live region (`role="status"`, its text visually hidden), and the row's `gap-1` follows it; HzRunControl has none, as the native. Then label glyphs (text metrics); tints, dots, the building bar and buttons match once shifted |
-| `editor-tabs` | 9.07% / 8.76% | measured: each `text.base` label runs 1 to 2.5 points wider than Chromium's ("InvoiceService.kt" 104 against 101.5), so every later tab, its icon, dot, pin and the selected keycap's edge shift by up to 4 points; the dirty dot, pin and slots are in place |
-| `path-bar` | 7.35% / 7.28% | measured: icons, chevrons and hairlines land on the web's pixels (x within half a point, rows identical); the diff is glyph edges of the `text.sm` labels (descenders a device pixel longer, "InvoiceService" a point wider) in a 28-point strip that is mostly text |
-| `status-bar` | 6.30% / 5.70% | measured: every item starts within half a point of the web's; the diff is glyph edges of eight `text.sm` labels (text metrics) in a 30-point strip that is mostly text |
-| `status-bar-progress` | 5.45% / 4.92% | as `status-bar`, with the progress label; the bar's track and fill match |
-| `checkbox` | 4.89% / 4.88% | glyph edges of five labels and a description (15/12 px Inter, text metrics) sitting about a point lower than Chromium's; boxes, ink, marks, ring and the disabled dimming line up |
-| `radio-group` | 4.93% / 4.94% | glyph edges and the same sub-point vertical text offset as `checkbox` over eight labels; circles, ink, dots and the horizontal row line up |
-| `tag-input` | 3.82% / 2.58% | dark: glyph edges of eight `text.sm` chip labels on the hover_2 fill, each a point wider than Chromium's, so the second field's chips wrap a point later; wells, chips and × glyphs line up |
-| `link` | 5.29% / 5.34% | glyph edges and widths of three `text.base` link labels in a 60-point strip that is mostly text (text metrics); colours and the external glyph line up |
-| `tree-flat` | 4.73% / 4.77% | glyph edges of five lines of `text.base` (semibold matches, their 2-point underlines, struck text), all drawn half a point higher than Chromium places them (shifted down a device pixel the story scores 2.3%); rows, fills, meta, badge and underline colours line up (Navigation: NavLists) |
-| `session-list` | 4.40% / 3.86% | glyph edges of eight lines of `text.base` and mono `text.xs` (titles, branches, counts, times) half a point higher than Chromium's, as `tree-flat`; the dots, chips, selection, highlight and header button line up |
-| `chat-thread` | 3.34% / 2.77% | glyph edges of the answer's 14 px lines and 12 px code (dark only over the bar): both threads rest at their end with the same content height (the web's scrollTop 324 of 884, measured; best vertical shift between the shots 0) |
-| `markdown` | 3.59% / 2.98% | glyph edges of the 14 px answer and the 12 px code (dark only over the bar) |
-| `streamed-answer` | 4.47% / 3.95% | the tail's seven stepped characters against the web's continuous mask, and glyph edges; caret, chips and follow-ups line up |
-| `thought-trace` | 5.09% / 4.81% | the AI shimmer drawn as one colour (Agent, above) on "Thinking…" and the active step, and glyph edges of the italic reasoning |
-| `tool-run` | 5.02% / 4.86% | glyph edges of the rows' titles and the result's 12 px mono, and the running title's shimmer as one colour |
-| `permission-prompt` | 4.79% / 4.50% | the AI ring as one colour (a 1-point ai_2 border at 80%, Composite above) and glyph edges of the title and text |
-| `plan-checklist` | 3.11% / 2.94% | glyph edges of the labels (dark only over the bar), and the count 0.6 point high: the web hangs it 4.6 below the heading's icon-foot baseline, here `space.4` and a 1-point foot keep the row's measured 21; rows (29 tall with the mark's `mt-px`), rail and capsules line up |
-| `popover` | 3.28% / 3.29% | glyph edges of the note's 14 px line and the two small buttons' labels (text metrics, Controls above); the panel, its shadow and the buttons' fills line up |
-| `button-group` | 3.43% / 3.32% | label widths: nine labelled buttons each about half a point off the web's (text metrics, Controls above), and the attached rows' one-point overlap drawn as a transform (Overlays above); fills, rings, corners and the toggled-on key-down look match |
-| `question` | 3.06% / 2.98% | glyph edges of the question's twenty-odd lines of 12 to 14 px Inter (dark only over, where zgx's glyphs read heavier); rows, marks, trade-offs box, star gradient, buttons and thread line up (Agent cards) |
-| `question-narrow` | 3.50% / 3.38% | glyph edges, as `question`, on a column where nearly every line wraps; the narrow layout (stacked gains and costs, the star alone, taller rows, the tall Send) lines up (Agent cards) |
-| `review-finding-narrow` | 4.62% / 3.92% | glyph edges of 11 px JetBrains Mono over tinted rows (as `code-block`), the code's right-edge fade not drawn (Agent cards above), and the three actions sized by their labels rather than equal thirds: zgx's labels run wider than Chromium's, so equal thirds would cut "Apply fix" (HzButton `tall`, Agent cards) |
+Every story over the 3% bar on macOS (Metal) or Linux (Mesa's llvmpipe, CI's second job), with its measured cause.
+A story is listed while it is over the bar on either platform; the rest of the suite is within it on both
+(docs/Fidelity.md).
+
+| Story | macOS (dark / light) | Linux llvmpipe (dark / light) | Cause |
+| --- | --- | --- | --- |
+| `run-control` | 5.45% / 5.29% | 5.30% / 5.29% | measured: the web's chips start 4 points further right: RunControl's first flex child is an empty polite live region (`role="status"`, its text visually hidden), and the row's `gap-1` follows it; HzRunControl has none, as the native. Shifted by those 4 points, tints, dots, the building bar, buttons and labels line up |
+| `status-bar` | 3.49% / 3.17% | 4.29% / 3.81% | measured: every item and text run lands within a device pixel of the web's on both axes; the diff is glyph rasterization (zgx's against Chromium's) in a 30-point strip that is mostly `text.sm` labels (more so on Linux) |
+| `status-bar-progress` | 2.99% / 2.73% | 3.69% / 3.28% | as `status-bar`, with the progress label; the bar's track and fill match. Under the bar on macOS, over on Linux |
+| `editor-tabs` | 3.04% / 3.10% | 3.02% / 3.11% | measured: labels, icons, dots, pins and the selected keycap line up to the device pixel; the diff is glyph rasterization of the `text.base` labels in a strip that is mostly text, and the preview tab's italic label (synthesized on both sides, each its own way) |
+| `streamed-answer` | 3.96% / 3.70% | 4.03% / 3.77% | measured: Chromium grows the line holding the caret (an inline block) and the code run (another font), so every later line sits 2 device pixels lower than zgx's (Type, above); shifted down 2 device pixels the story scores 1.3%. Also the tail's seven stepped characters against the web's continuous mask |
+| `caret` | 2.98% / 3.02% | 3.17% / 3.19% | measured: Chromium grows the caret's line for the inline bar (Type, above), so the text sits 2 device pixels lower than zgx's; shifted down 2 device pixels the story scores 1.8%. The caret's x, height and place on the baseline match |
+| `review-finding-narrow` | 2.88% / 2.94% | 3.62% / 3.68% | glyph edges of 11 px JetBrains Mono over tinted rows (as `code-block`), the code's right-edge fade not drawn (Agent cards above), the line numbers without the baseline correction (Type, above), and the three actions sized by their labels rather than equal thirds (HzButton `tall`, Agent cards). Under the bar on macOS, over on Linux |

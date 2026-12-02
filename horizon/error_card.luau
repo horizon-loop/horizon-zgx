@@ -33,7 +33,7 @@ export type Props = {
 local function trace(stack: string): Node
 	local lines: { Node } = {}
 	for line in string.gmatch(stack .. "\n", "(.-)\n") do
-		table.insert(lines, ui.text {
+		table.insert(lines, control.text {
 			line,
 			literal = true,
 			font = "$horizon.font.mono",
@@ -100,7 +100,7 @@ return ui.component(function(props: Props): Node
 			gap = "$horizon.space.8",
 			color = "$horizon.color.danger_fg",
 			icons.svg("error", { aria_hidden = true }),
-			ui.text {
+			control.text {
 				props.title or "",
 				literal = true,
 				truncate = true,
@@ -113,7 +113,7 @@ return ui.component(function(props: Props): Node
 		},
 	}
 	if props.message then
-		table.insert(card, ui.text {
+		table.insert(card, control.text {
 			props.message,
 			literal = true,
 			wrap = true,

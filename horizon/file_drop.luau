@@ -149,7 +149,7 @@ return ui.component(function(props: Props): Node
 		glyph,
 	}
 	if props.title then
-		table.insert(zone, ui.text {
+		table.insert(zone, control.text {
 			props.title,
 			literal = true,
 			align = "center",
@@ -161,7 +161,7 @@ return ui.component(function(props: Props): Node
 		})
 	end
 	if props.hint then
-		table.insert(zone, ui.text {
+		table.insert(zone, control.text {
 			props.hint,
 			literal = true,
 			align = "center",

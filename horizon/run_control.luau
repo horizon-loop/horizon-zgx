@@ -79,11 +79,15 @@ local HzRunControl = ui.component(function(props: Props): Node
 	end
 	table.insert(
 		chip_parts,
-		ui.text {
+		control.text {
 			function(): string
 				return current:get()
 			end,
 			wrap = false,
+			-- (ShellChip's type, on the text for its baseline.)
+			font = "$horizon.font.sans",
+			text_size = "$horizon.text.base.size",
+			line_height = "$horizon.text.base.line",
 		}
 	)
 	table.insert(

@@ -207,7 +207,7 @@ local List = ui.component(function(props: {
 		if g.name then
 			table.insert(
 				tray,
-				ui.text {
+				control.text {
 					string.upper(g.name),
 					literal = true,
 					label = g.name,
@@ -277,7 +277,7 @@ local List = ui.component(function(props: {
 				-- hz-literal: the web's 16 icon (`[&_svg]:size-4`).
 				table.insert(cells, icons.svg(o.icon, { size = 16, tint = "$horizon.color.fg_subtle" }))
 			end
-			table.insert(cells, ui.text {
+			table.insert(cells, control.text {
 				o.label,
 				literal = true,
 				truncate = true,
@@ -286,7 +286,7 @@ local List = ui.component(function(props: {
 				line_height = "$horizon.text.md.line",
 			})
 			if o.description then
-				table.insert(cells, ui.text {
+				table.insert(cells, control.text {
 					o.description,
 					literal = true,
 					truncate = true,
@@ -389,7 +389,7 @@ local HzSelect = ui.component(function(props: Props): Node
 			end
 			return false
 		end,
-		ui.text {
+		control.text {
 			function(): string
 				local c = current()
 				return if c then c.label else (props.placeholder or "")

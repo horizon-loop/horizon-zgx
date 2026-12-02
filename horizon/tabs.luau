@@ -87,7 +87,7 @@ local function counter(count: number): Node
 		justify = "center",
 		rounded = "$radius.full",
 		bg = "$horizon.color.hover_2",
-		ui.text {
+		control.text {
 			-- hz-literal: the web's `max = 99`.
 			if count > 99 then "99+" else tostring(count),
 			literal = true,
@@ -226,7 +226,7 @@ local HzTabs = ui.component(function(props: Props): Node
 		end
 		table.insert(
 			trigger,
-			ui.text {
+			control.text {
 				item.label,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -399,7 +399,7 @@ local HzTabPanel = ui.component(function(props: PanelProps): Node
 		color = "$horizon.color.fg_muted",
 	}
 	if props.text then
-		table.insert(content, ui.text {
+		table.insert(content, control.text {
 			props.text,
 			literal = true,
 			font = "$horizon.font.sans",

@@ -111,4 +111,76 @@ function M.motion(duration: string, ease: string): { duration: number, ease: str
 	}
 end
 
+-- Text on Chrome's baseline. Blink rounds a font's ascent and descent to
+-- whole pixels and floors the half-leading above the ascent, so a line's
+-- baseline sits on a whole point; zgx (cosmic-text) centres the exact
+-- ascent and descent in the line. For Inter at 2x that is half a point
+-- lower at text.sm and xl and higher at text.base, a device pixel either
+-- way (docs/Gaps.md, Type). The difference, from the faces' metrics
+-- (`horizon.font.metrics.*`, generated from the harness fonts), is laid on
+-- the text as `y`, which moves the glyphs and not the layout.
+
+-- A text size, line height or family as a value: a token or a number;
+-- nil for anything that follows state.
+local function resolved(v: any): any
+	if type(v) == "string" and string.sub(v, 1, 1) == "$" then
+		return ui.theme.get(string.sub(v, 2)) -- hz-literal: past the `$`
+	end
+	return if type(v) == "function" or M.is_state(v) then nil else v
+end
+
+-- Which of the two families `font` names ("sans" when unset), or nil.
+local function family(font: any): string?
+	if font == nil then
+		return "sans"
+	end
+	local name = resolved(font)
+	for _, role in { "sans", "mono" } do
+		if name == ui.theme.get(`horizon.font.{role}`) then
+			return role
+		end
+	end
+	return nil
+end
+
+-- How far down zgx's glyphs move to sit on Chrome's baseline for a line of
+-- `line` at `size` in `role`'s family (0: already there).
+function M.baseline_shift(role: string, size: number, line: number): number
+	local em = ui.theme.get(`horizon.font.metrics.{role}.em`) :: number?
+	if not em then
+		return 0
+	end
+	local a = (ui.theme.get(`horizon.font.metrics.{role}.ascent`) :: number) / em * size
+	local d = (ui.theme.get(`horizon.font.metrics.{role}.descent`) :: number) / em * size
+	-- hz-literal: Blink's rounding (half up) and halving of the leading.
+	local ra, rd = math.floor(a + 0.5), math.floor(d + 0.5)
+	local chrome = math.floor((line - ra - rd) / 2) + ra
+	local zgx = (line - a - d) / 2 + a -- hz-literal: the leading's half
+	return chrome - zgx
+end
+
+-- `props` for a text or rich node, its glyphs moved onto Chrome's baseline
+-- when its family, size and line height are known; returns `props`.
+function M.on_baseline(props: { [any]: any }): { [any]: any }
+	local role = family(props.font)
+	local size, line = resolved(props.text_size), resolved(props.line_height)
+	if not role or type(size) ~= "number" or type(line) ~= "number" then
+		return props
+	end
+	local shift = M.baseline_shift(role, size, line)
+	if shift ~= 0 and (props.y == nil or type(props.y) == "number") then
+		props.y = (props.y or 0) + shift
+	end
+	return props
+end
+
+-- `ui.text` and `ui.rich` on Chrome's baseline: the library's text.
+function M.text(props: any): Node
+	return ui.text(if type(props) == "table" then M.on_baseline(props) else props)
+end
+
+function M.rich(props: any): Node
+	return ui.rich(if type(props) == "table" then M.on_baseline(props) else props)
+end
+
 return M

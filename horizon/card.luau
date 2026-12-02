@@ -81,7 +81,7 @@ return ui.component(function(props: Props): Node
 	if props.title or props.description or #actions > 0 then
 		local heading: { [any]: any } = { grow = 1, min_w = 0, truncate = true }
 		if props.title then
-			table.insert(heading, ui.text {
+			table.insert(heading, control.text {
 				props.title,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -93,7 +93,7 @@ return ui.component(function(props: Props): Node
 			})
 		end
 		if props.description then
-			table.insert(heading, ui.text {
+			table.insert(heading, control.text {
 				props.description,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -147,7 +147,15 @@ return ui.component(function(props: Props): Node
 			text_size = "$horizon.text.sm.size",
 			line_height = "$horizon.text.sm.line",
 			color = "$horizon.color.fg_muted",
-			if type(content) == "string" then ui.text { content, literal = true } else content,
+			if type(content) == "string"
+				then control.text {
+					content,
+					literal = true,
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.sm.size",
+					line_height = "$horizon.text.sm.line",
+				}
+				else content,
 		})
 	end
 

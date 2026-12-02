@@ -156,12 +156,12 @@ function M.text(text: string, opts: TextOptions?): Node
 			)
 		end
 	end
-	return ui.rich(props)
+	return control.rich(props)
 end
 
 -- A mono caps caption (web `hz-caps text-hz-xs text-hz-fg-subtle`).
 function M.caps(text: string, color: string?): Node
-	return ui.text {
+	return control.text {
 		-- (zgx has no text-transform: the web's `uppercase`, applied here.)
 		string.upper(text),
 		literal = true,
@@ -300,7 +300,7 @@ local function avatar(reply: Reply): Node
 		rounded = "$radius.full",
 		bg = "$horizon.color.hover_2",
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			initial,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -328,7 +328,7 @@ function M.reply(reply: Reply): Node
 			ui.row {
 				gap = "$horizon.space.8",
 				items = "baseline",
-				ui.text {
+				control.text {
 					reply.author,
 					literal = true,
 					font = "$horizon.font.sans",
@@ -338,7 +338,7 @@ function M.reply(reply: Reply): Node
 					color = "$horizon.color.fg",
 				},
 				if reply.meta
-					then ui.text {
+					then control.text {
 						reply.meta,
 						literal = true,
 						font = "$horizon.font.sans",

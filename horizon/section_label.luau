@@ -2,6 +2,8 @@
 -- `HzSectionLabel`, Components/HzList.swift; web: none, the playground's
 -- specimen labels `hz-caps text-hz-xs text-hz-fg-muted`).
 
+local control = require("@self/control")
+
 export type Props = {
 	text: string,
 	-- Space above it: a space token, `"space.16"` or `"$horizon.space.16"`
@@ -19,7 +21,7 @@ return ui.component(function(props: Props): Node
 		role = "heading",
 		heading = 2, -- hz-literal: a heading level
 		label = props.text,
-		ui.text {
+		control.text {
 			-- (zgx has no text-transform: the web's `uppercase`, applied here.)
 			string.upper(props.text),
 			literal = true,

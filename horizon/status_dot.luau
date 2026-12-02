@@ -12,6 +12,7 @@
 -- 6 after in text.sm fg_muted; without one the dot names itself (role
 -- image, the status).
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local tone = require("@self/tone")
 
@@ -62,7 +63,7 @@ return ui.component(function(props: Props): Node
 		items = "center",
 		gap = "$horizon.space.6",
 		ui.div(dot),
-		ui.text {
+		control.text {
 			props.label,
 			literal = true,
 			font = "$horizon.font.sans",

@@ -11,6 +11,7 @@
 -- when it is a web or mail link, as a browser's `<a>` does; its context
 -- menu opens or copies it. Nothing is fetched.
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 
 export type Props = {
@@ -50,7 +51,7 @@ return ui.component(function(props: Props): Node
 		gap = "$horizon.space.4",
 		rounded = "$horizon.radius.chip",
 		shrink = 0,
-		ui.rich {
+		control.rich {
 			span,
 			font = "$horizon.font.sans",
 			-- (The web's link inherits the root's `text-hz-base`.)

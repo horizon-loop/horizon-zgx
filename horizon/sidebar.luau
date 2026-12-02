@@ -109,7 +109,7 @@ local function text(s: string, step: string, props: { [string]: any }?): Node
 	for k, v in props or {} do
 		t[k] = v
 	end
-	return ui.text(t)
+	return control.text(t)
 end
 
 local function badge(b: Badge): Node

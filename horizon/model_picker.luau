@@ -75,7 +75,7 @@ local DEFAULTS: { Model } = {
 }
 
 local function xs(text: string): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		font = "$horizon.font.sans",
@@ -116,7 +116,7 @@ local function row(model: Model, chosen: boolean, active: () -> boolean, on_ente
 		gap = "$horizon.space.8",
 		items = "center",
 		h = "$horizon.text.md.line",
-		ui.text {
+		control.text {
 			model.name,
 			literal = true,
 			truncate = true,
@@ -169,7 +169,7 @@ local function row(model: Model, chosen: boolean, active: () -> boolean, on_ente
 	if model.description then
 		table.insert(
 			body,
-			ui.text {
+			control.text {
 				model.description,
 				literal = true,
 				wrap = true,

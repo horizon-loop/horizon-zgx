@@ -178,7 +178,7 @@ local HzTitleBar = ui.component(function(props: Props): Node
 					rounded = "$horizon.radius.chip",
 					bg = "$horizon.color.cat_2",
 					aria_hidden = true,
-					ui.text {
+					control.text {
 						avatar.initials(props.project),
 						literal = true,
 						text_size = "$horizon.shell.titlebar.mark_text",
@@ -187,7 +187,15 @@ local HzTitleBar = ui.component(function(props: Props): Node
 						color = "$horizon.color.on_fill",
 					},
 				},
-				ui.text { props.project, literal = true, wrap = false },
+				control.text {
+					props.project,
+					literal = true,
+					wrap = false,
+					-- (ShellChip's type, on the text for its baseline.)
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.base.size",
+					line_height = "$horizon.text.base.line",
+				},
 				icons.svg("chevronsUpDown", { size = icon, tint = "$horizon.color.fg_subtle", aria_hidden = true }),
 			},
 		})
@@ -199,7 +207,14 @@ local HzTitleBar = ui.component(function(props: Props): Node
 			action = props.on_branch_click or noop,
 			content = {
 				icons.svg("gitBranch", { size = icon, aria_hidden = true }),
-				ui.text { props.branch, literal = true, wrap = false },
+				control.text {
+					props.branch,
+					literal = true,
+					wrap = false,
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.base.size",
+					line_height = "$horizon.text.base.line",
+				},
 			},
 		})
 	end

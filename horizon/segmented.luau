@@ -105,7 +105,7 @@ return ui.component(function(props: Props): Node
 		end
 		table.insert(
 			item,
-			ui.text {
+			control.text {
 				text,
 				truncate = fills or nil,
 				font = "$horizon.font.sans",

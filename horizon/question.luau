@@ -245,7 +245,7 @@ end
 
 -- A label in base medium, one line.
 local function label(text: string): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		shrink = 0,
@@ -269,7 +269,7 @@ local function small(text: any, color: string, extra: { [any]: any }?): Node
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 -- "★ Recommended" in the AI text gradient; narrow, the star alone.
@@ -280,7 +280,7 @@ local function recommended(): Node
 		shown.shrink = 0
 		table.insert(
 			shown,
-			ui.text(agent.ai_text {
+			control.text(agent.ai_text {
 				text,
 				literal = true,
 				shrink = 0,
@@ -476,7 +476,7 @@ function M.row(o: Option, ctx: RowContext, following: boolean): Node
 			head,
 			ui.show(function(): boolean
 				return on() and is_open()
-			end, ui.text(agent.only_wide {
+			end, control.text(agent.only_wide {
 				"Your pick",
 				literal = true,
 				shrink = 0,
@@ -676,7 +676,7 @@ local HzQuestion = ui.component(function(props: Props): Node
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			ui.text {
+			control.text {
 				props.title,
 				literal = true,
 				role = "heading",
@@ -716,7 +716,7 @@ local HzQuestion = ui.component(function(props: Props): Node
 				color = "$horizon.color.success_fg",
 				-- hz-literal: the web's `size-[11px]` check.
 				icons.svg("check", { size = 11, shrink = 0 }),
-				ui.text {
+				control.text {
 					function(): string
 						return M.logic.answer(options, value:get(), other:get())
 					end,
@@ -899,7 +899,7 @@ local HzQuestion = ui.component(function(props: Props): Node
 		w_full = true,
 		items = "center",
 		gap = "$horizon.space.8",
-		ui.text {
+		control.text {
 			function(): string
 				return M.logic.status_line(status(), value:get(), multiple)
 			end,

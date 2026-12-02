@@ -12,6 +12,7 @@
 -- row of your own (`row` the item as a state kept current, as `ui.each`
 -- gives it); the default is `HzRow(item)`.
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 local tone = require("@self/tone")
 local hzDepth = require("@self/depth")
@@ -69,7 +70,7 @@ local function text(props: RowProps): Node
 		grow = 1,
 		min_w = 0,
 		truncate = true,
-		ui.text {
+		control.text {
 			props.title or "",
 			literal = true,
 			font = "$horizon.font.sans",
@@ -80,7 +81,7 @@ local function text(props: RowProps): Node
 			truncate = true,
 		},
 		if props.subtitle
-			then ui.text {
+			then control.text {
 				props.subtitle,
 				literal = true,
 				font = "$horizon.font.sans",

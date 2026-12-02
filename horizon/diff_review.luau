@@ -183,7 +183,7 @@ local function code(line: CodeLine, language: syntax.Language, wrap: boolean): N
 			table.insert(runs, ui.span { string.sub(t.text, lead + 1), literal = true, color = color, strike = strike })
 		end
 	end
-	return ui.rich(runs)
+	return control.rich(runs)
 end
 
 -- A line number (web NUM: `w-10 px-2 text-right text-hz-xs leading-5
@@ -197,7 +197,7 @@ local function number(n: number?): Node
 		justify = "end",
 		items = "center",
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			if n then tostring(n) else "",
 			literal = true,
 			font = MONO,
@@ -227,7 +227,7 @@ local function unified(rows: { Row }, language: syntax.Language): ({ Node }, { N
 					shrink = 0,
 					justify = "center",
 					aria_hidden = true,
-					ui.text {
+					control.text {
 						if diff then SIGN[diff] else "",
 						literal = true,
 						font = MONO,
@@ -312,7 +312,7 @@ local function receipt(hunk: Hunk, status: Decision, refocus: { key: string? }, 
 			end
 		end,
 		icons.svg(if accepted then "check" else "x", { size = "$horizon.diff.receipt_icon" }),
-		ui.rich {
+		control.rich {
 			literal = true,
 			shrink = 0,
 			font = "$horizon.font.sans",
@@ -321,7 +321,7 @@ local function receipt(hunk: Hunk, status: Decision, refocus: { key: string? }, 
 			weight = "$horizon.weight.medium",
 			ui.span { if accepted then "Accepted" else "Rejected", literal = true, strike = strike },
 		},
-		ui.rich {
+		control.rich {
 			literal = true,
 			grow = 1,
 			min_w = 0,
@@ -370,7 +370,7 @@ local Pending = ui.component(function(props: { hunk: Hunk, file: number, path: s
 			px = "$horizon.space.12",
 			items = "center",
 			bg = "$horizon.color.hover_2",
-			ui.text {
+			control.text {
 				hunk.header,
 				literal = true,
 				truncate = true,
@@ -456,7 +456,7 @@ end
 
 local function counts_text(added: number, removed: number, size: string, line: string): { Node }
 	return {
-		ui.text {
+		control.text {
 			`+{added}`,
 			literal = true,
 			tabular = true,
@@ -464,7 +464,7 @@ local function counts_text(added: number, removed: number, size: string, line: s
 			line_height = line,
 			color = "$horizon.color.success_fg",
 		},
-		ui.text {
+		control.text {
 			SIGN.remove .. tostring(removed),
 			literal = true,
 			tabular = true,
@@ -523,7 +523,7 @@ local FileCard = ui.component(function(props: { file: File, index: number, ctx: 
 			gap = "$horizon.space.8",
 			items = "center",
 			HzFileIcon { kind = kind },
-			ui.text {
+			control.text {
 				file.path,
 				literal = true,
 				truncate = true,
@@ -667,7 +667,7 @@ local Review = ui.component(function(props: Props): Node
 				min_w = 0,
 				gap = "$horizon.space.8",
 				items = "baseline",
-				ui.text {
+				control.text {
 					M.summary(#list),
 					literal = true,
 					text_size = "$horizon.text.base.size",

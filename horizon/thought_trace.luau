@@ -84,7 +84,7 @@ end
 local BASE = { size = "$horizon.text.base.size", line = "$horizon.text.base.line" }
 
 local function label_text(text: string, color: string, weight: string?): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		wrap = true,
@@ -141,7 +141,7 @@ local function header(props: Props, collapsed: any, settled: boolean, still: boo
 			end
 		end,
 		icons.svg("spark", { size = ICON, tint = "$horizon.color.ai_2", rotate = spin }),
-		ui.text {
+		control.text {
 			M.label(props),
 			literal = true,
 			font = "$horizon.font.sans",
@@ -195,7 +195,7 @@ local function steps(list: { Step }): Node
 							else "$horizon.color.fg_muted"
 					),
 					if s.detail
-						then ui.text {
+						then control.text {
 							s.detail,
 							literal = true,
 							wrap = true,
@@ -250,7 +250,7 @@ function M.source_chip(title: string, url: string?, lead: Node, px: string): Nod
 		bg = "$horizon.color.hover_2",
 		hover = if link then { bg = "$horizon.color.hover" } else nil,
 		lead,
-		ui.rich {
+		control.rich {
 			min_w = 0,
 			truncate = true,
 			literal = true,
@@ -283,7 +283,7 @@ local function search(list: { Source }): Node
 	end
 	return ui.column {
 		gap = "$horizon.space.8",
-		ui.text {
+		control.text {
 			`{#list} {if #list == 1 then "source" else "sources"}`,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -320,7 +320,7 @@ local function coding(code: string, typing: boolean): Node
 			ui.row {
 				h = "$horizon.code.line",
 				items = "center",
-				ui.rich(props),
+				control.rich(props),
 				if last and typing then HzCaret { idle = code == "", text = "sm" } else nil,
 			}
 		)

@@ -161,7 +161,7 @@ return ui.component(function(props: Props): Node
 				justify = "end",
 				ui.show(
 					busy,
-					ui.text {
+					control.text {
 						`{props.assistant_name or "Apollo"} is working…`,
 						literal = true,
 						truncate = true,
@@ -170,7 +170,7 @@ return ui.component(function(props: Props): Node
 						line_height = "$horizon.text.sm.line",
 						color = "$horizon.color.fg_muted",
 					},
-					ui.text {
+					control.text {
 						"↵ send · ⇧↵ new line",
 						literal = true,
 						truncate = true,

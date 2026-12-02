@@ -102,7 +102,7 @@ return ui.component(function(props: Props): Node
 	if text == nil then
 		table.insert(
 			p,
-			ui.text {
+			control.text {
 				props.placeholder,
 				truncate = true,
 				font = if props.mono then "$horizon.font.mono" else well.TEXT.font,

@@ -10,6 +10,7 @@
 --
 -- `delta` is a change in percent, not a fraction: 12.4 shows 12.4%.
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 local tone = require("@self/tone")
 
@@ -61,7 +62,7 @@ local function render(props: Props): Node
 	end
 	table.insert(
 		change,
-		ui.text {
+		control.text {
 			percent(delta),
 			literal = true,
 			font = "$horizon.font.sans",
@@ -89,7 +90,7 @@ local function render(props: Props): Node
 		table.insert(spoken, 1, props.value)
 		table.insert(
 			p,
-			ui.text {
+			control.text {
 				props.value,
 				literal = true,
 				font = "$horizon.font.mono",

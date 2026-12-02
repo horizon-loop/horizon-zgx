@@ -14,7 +14,7 @@ return {
 			return ui.column {
 				px = "$horizon.space.20",
 				horizon.HzSectionLabel { text = "Recent projects" },
-				ui.text {
+				horizon.control.text {
 					"Horizon Desktop",
 					font = "$horizon.font.sans",
 					text_size = "$horizon.text.base.size",

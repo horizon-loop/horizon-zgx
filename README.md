@@ -11,31 +11,174 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 20 of v0.1.0. Props, behaviour and counterparts are in [CONTRACT.md](CONTRACT.md); what zgx draws differently is
-in [docs/Gaps.md](docs/Gaps.md), and how each scores against the web in [docs/Fidelity.md](docs/Fidelity.md).
+The 122 exports of v0.2.0 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+[CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
+against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
+`control` and `tokens`.
 
-| | Component | Module | Web counterpart |
-| --- | --- | --- | --- |
-| 1 | `HzTheme` | `theme.luau` | the `--color-hz-*` themes, dark and light |
-| 2 | `hzDepth` | `depth.luau` | `hz-key`, `hz-tray`, `hz-well`, `bg-hz-groove`, `shadow-hz-1…4` |
-| 3 | `HzButton` | `button.luau` | `Button` |
-| 4 | `HzIconButton` | `icon_button.luau` | `IconButton` |
-| 5 | `HzSegmented` | `segmented.luau` | `SegmentedControl` |
-| 6 | `HzChip` | `chip.luau` | none (`ToggleButton`'s look) |
-| 7 | `HzTag` | `tag.luau` | `Badge` (soft) |
-| 8 | `HzSwitch` | `switch.luau` | `Switch` |
-| 9 | `HzField` | `field.luau` | `TextField`, `SearchField` |
-| 10 | `HzListGroup` and `HzRow` | `list.luau` | none (`TrackList`'s look) |
-| 11 | `HzCard` | `card.luau` | `Card` |
-| 12 | `HzSectionLabel` | `section_label.luau` | `hz-caps` labels |
-| 13 | `HzLargeTitle` | `large_title.luau` | `text-hz-2xl` titles |
-| 14 | `HzNavBar` | `nav_bar.luau` | none (`TitleBar`'s parts) |
-| 15 | `HzTabBar` | `tab_bar.luau` | none (`Tabs` pill, `Tray`) |
-| 16 | `HzSheet` | `sheet.luau` | `Sheet` |
-| 17 | `HzToast` | `toast.luau` | `Toaster` / `toast` |
-| 18 | `HzComposer` | `composer.luau` | `PromptComposer` |
-| 19 | `HzActionBar` | `action_bar.luau` | `ActionBar` |
-| 20 | `HzCodeBlock` | `code_block.luau` | `CodeBlock` |
+### Foundation
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzTheme` | `theme.luau` | the `--color-hz-*` themes, dark and light |
+| `hzDepth` | `depth.luau` | `hz-key`, `hz-tray`, `hz-well`, `bg-hz-groove`, `shadow-hz-1…4` |
+
+### Controls
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzButton` | `button.luau` | `Button` |
+| `HzIconButton` | `icon_button.luau` | `IconButton` |
+| `HzSegmented` | `segmented.luau` | `SegmentedControl` |
+| `HzChip` | `chip.luau` | none (`ToggleButton`'s look) |
+| `HzTag` | `tag.luau` | `Badge` (soft) |
+| `HzSwitch` | `switch.luau` | `Switch` |
+| `HzField` | `field.luau` | `TextField` |
+
+### Structure
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzListGroup`, `HzRow` | `list.luau` | none (`TrackList`'s look) |
+| `HzCard` | `card.luau` | `Card` |
+| `HzSectionLabel` | `section_label.luau` | `hz-caps` labels |
+| `HzLargeTitle` | `large_title.luau` | `text-hz-2xl` titles |
+| `HzNavBar` | `nav_bar.luau` | none (`TitleBar`'s parts) |
+| `HzTabBar` | `tab_bar.luau` | none (`Tabs` pill, `Tray`) |
+
+### Composite
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzSheet` | `sheet.luau` | `Sheet` |
+| `HzToast` | `toast.luau` | `Toaster` / `toast` |
+| `HzComposer` | `composer.luau` | `PromptComposer` |
+| `HzActionBar` | `action_bar.luau` | `ActionBar` |
+| `HzCodeBlock` | `code_block.luau` | `CodeBlock` |
+
+### Display
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzBadge` | `badge.luau` | `Badge` |
+| `HzAvatar`, `HzAvatarStack` | `avatar.luau` | `Avatar`, `AvatarStack` |
+| `HzFileIcon` | `file_icon.luau` | `FileIcon` |
+| `HzStatusPill` | `status_pill.luau` | `StatusPill` |
+| `HzResourceChip` | `resource_chip.luau` | `ResourceChip` |
+| `HzAttachmentChip` | `attachment_chip.luau` | `AttachmentChip` |
+| `HzProgressBar`, `HzProgressRing` | `progress_bar.luau` | `ProgressBar`, `ProgressRing` |
+| `HzStat` | `stat.luau` | `Stat` |
+| `HzDeltaPill` | `delta_pill.luau` | `DeltaPill` |
+| `HzSparkline` | `sparkline.luau` | `Sparkline` |
+| `HzCaret` | `caret.luau` | `Caret` |
+
+### Navigation
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzTray` | `tray.luau` | `Tray` |
+| `HzToolbar`, `HzToolbarSeparator`, `HzToolbarSearch` | `toolbar.luau` | `Toolbar`, `ToolbarSeparator` |
+| `HzSidebar` | `sidebar.luau` | `Sidebar` |
+| `HzTabs`, `HzTabPanel` | `tabs.luau` | `Tabs`, `TabPanel` |
+| `HzBreadcrumbs` | `breadcrumbs.luau` | `Breadcrumbs` |
+| `HzAccordion` | `accordion.luau` | `Accordion` |
+| `HzStepper` | `stepper.luau` | `Stepper` |
+| `HzProgressSteps` | `progress_steps.luau` | `ProgressSteps` |
+| `HzEmptyState` | `empty_state.luau` | `EmptyState` |
+| `HzTree` | `tree.luau` | `Tree` |
+| `HzTrackList` | `track_list.luau` | `TrackList` |
+| `HzSessionList` | `session_list.luau` | `SessionList` |
+
+### Shell
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzAppFrame` | `app_frame.luau` | `AppFrame` |
+| `HzTitleBar` | `title_bar.luau` | `TitleBar` |
+| `HzRunControl` | `run_control.luau` | `RunControl` |
+| `HzSplitPane` | `split_pane.luau` | `SplitPane` |
+| `HzDockBar`, `HzDockPanel` | `dock.luau` | `DockBar`, `DockPanel` |
+| `HzEditorTabs` | `editor_tabs.luau` | `EditorTabs` |
+| `HzPathBar` | `path_bar.luau` | `PathBar` |
+| `HzStatusBar`, `HzStatusBarItem` | `status_bar.luau` | `StatusBar`, `StatusBarItem` |
+| `HzGroove` | `groove.luau` | `bg-hz-groove` (native `HzGroove`) |
+| `HzCodeEditor` | `code_editor.luau` | `CodeEditor` |
+| `HzTerminal` | `terminal.luau` | `Terminal` |
+| `HzProblemsList` | `problems_list.luau` | `ProblemsList` |
+| `HzSettingsLayout` | `settings_layout.luau` | `SettingsLayout` |
+
+### Feedback and data
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzBanner` | `banner.luau` | `Banner` |
+| `HzInlineAlert` | `inline_alert.luau` | `InlineAlert` |
+| `HzErrorCard` | `error_card.luau` | `ErrorCard` |
+| `HzPropertyGrid` | `property_grid.luau` | `PropertyGrid` |
+| `HzTimeline` | `timeline.luau` | `Timeline` |
+| `HzStatusDot` | `status_dot.luau` | `StatusDot` |
+| `HzDataGrid` | `data_grid.luau` | `DataGrid` |
+| `HzResourceTable` | `resource_table.luau` | `ResourceTable` |
+
+### Agent
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzChatThread` | `chat_thread.luau` | `ChatThread` |
+| `HzChatMessage` | `chat_message.luau` | `ChatMessage` |
+| `HzMarkdown` | `markdown.luau` | `Markdown` |
+| `HzStreamedAnswer` | `streamed_answer.luau` | `StreamedAnswer` |
+| `HzThoughtTrace` | `thought_trace.luau` | `ThoughtTrace` |
+| `HzToolRun`, `HzToolRunGroup` | `tool_run.luau` | `ToolRun`, `ToolRunGroup` |
+| `HzPermissionPrompt` | `permission_prompt.luau` | `PermissionPrompt` |
+| `HzAgentStatus` | `agent_status.luau` | `AgentStatus` |
+| `HzContextMeter` | `context_meter.luau` | `ContextMeter` |
+| `HzTokenUsage` | `token_usage.luau` | `TokenUsage` |
+| `HzPlanChecklist` | `plan_checklist.luau` | `PlanChecklist` |
+| `HzQuestion` | `question.luau` | `Question` |
+| `HzDecisionCard` | `decision_card.luau` | `DecisionCard` |
+| `HzReviewFinding` | `review_finding.luau` | `ReviewFinding` |
+| `HzThreadMessages`, `HzReplyField` | `agent_thread.luau` | `ThreadMessages`, `ReplyField` |
+| `HzBlueprint` | `blueprint.luau` | `Blueprint` |
+| `HzDiffReview` | `diff_review.luau` | `DiffReview` |
+| `HzWorkflowGraph` | `workflow_graph.luau` | `WorkflowGraph` |
+| `HzInsightCarousel` | `insight_carousel.luau` | `InsightCarousel` |
+
+### Inputs
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzCheckbox` | `checkbox.luau` | `Checkbox` |
+| `HzRadioGroup` | `radio_group.luau` | `RadioGroup`, `Radio` |
+| `HzSlider` | `slider.luau` | `Slider` |
+| `HzSearchField` | `search_field.luau` | `SearchField` |
+| `HzTextArea` | `text_area.luau` | `TextArea` |
+| `HzNumberField` | `number_field.luau` | `NumberField` |
+| `HzTagInput` | `tag_input.luau` | `TagInput` |
+| `HzFormField` | `form_field.luau` | `FormField` |
+| `HzFileDrop` | `file_drop.luau` | `FileDrop` |
+| `HzParameterPanel` | `parameter_panel.luau` | `ParameterPanel` |
+| `HzLink` | `link.luau` | `Link` |
+
+### Overlays
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzKbd` | `kbd.luau` | `Kbd` |
+| `HzKey` | `key.luau` | `Key` |
+| `HzSpinner` | `spinner.luau` | `Spinner` |
+| `HzLiveDot` | `live_dot.luau` | `hz-live-dot` |
+| `HzTooltip` | `tooltip.luau` | `Tooltip` |
+| `HzPopover` | `popover.luau` | `Popover` |
+| `HzDialog` | `dialog.luau` | `Dialog` |
+| `HzMenu` | `menu.luau` | `MenuPanel` |
+| `HzDropdownMenu`, `hzDropdownMenu`, `hzContextMenu` | `dropdown_menu.luau` | `DropdownMenu` |
+| `HzCommandPalette` | `command_palette.luau` | `CommandPalette` |
+| `HzFuzzy` | `fuzzy.luau` | `lib/fuzzy.ts` |
+| `HzModelPicker` | `model_picker.luau` | `ModelPicker` |
+| `HzSelect` | `select.luau` | `Select` |
+| `HzSplitButton` | `split_button.luau` | `SplitButton` |
+| `HzButtonGroup`, `HzToggleButton` | `button_group.luau` | `ButtonGroup` |
 
 ## Install
 
@@ -68,6 +211,22 @@ registers them. A host has two options:
    `JetBrainsMono-Regular.ttf` and `-Medium`, with their OFL texts (`harness/fonts/` has them).
 2. **Keep Geist:** `HzTheme.setup { fonts = "geist" }` binds `horizon.font.sans` and `horizon.font.mono` to Geist and
    Geist Mono, which Zeron's app bundles, and changes nothing else.
+
+On macOS zgx draws glyphs with the system's font smoothing, so an app's text reads heavier than the web's
+(`-webkit-font-smoothing: antialiased`). The harness turns it off for its own process (`AppleFontSmoothing = 0` in
+the registration domain; docs/Gaps.md, Type); an app wanting the web's weight does the same at startup.
+
+### App setup
+
+A few things only the host or the app's top-level script can do:
+
+- **Command palette hotkey:** `HzCommandPalette.hotkey(open)` declares the ⌘K / Ctrl+K `ui.command` that toggles
+  `open` (a state). Call it at the app script's top level: zgx takes `ui.command` nowhere else.
+- **Window chrome:** a script can't act on its window, so `HzTitleBar`'s drawn window buttons only call
+  `on_minimize`, `on_maximize` and `on_close`; the host wires them to the window. With `lights = "native"`,
+  `HzTitleBar.light_origin(index, size, height?, leading?)` gives where AppKit's close, minimise and zoom buttons go
+  (centred on the drawn dots) for the host's `traffic_lights` in `zgx.json`.
+- **Fonts:** bundle Inter and JetBrains Mono, or call `HzTheme.setup { fonts = "geist" }` (above).
 
 ## Use it
 

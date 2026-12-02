@@ -12,6 +12,7 @@
 -- body text and shows its hue on the icon only. Tones are the desktop's
 -- (tone.luau `desktop`); HzTag is the native's status label.
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 local tone = require("@self/tone")
@@ -76,7 +77,7 @@ return ui.component(function(props: Props): Node
 	end
 	table.insert(
 		p,
-		ui.text {
+		control.text {
 			props.text,
 			font = "$horizon.font.sans",
 			text_size = "$horizon.text.xs.size",

@@ -3,6 +3,8 @@
 -- `text-hz-2xl font-semibold tracking-tight` and `text-hz-md
 -- text-hz-fg-muted`). Desktop scale: the title is `text.xxl` semibold.
 
+local control = require("@self/control")
+
 export type Props = {
 	title: string,
 	subtitle: string?,
@@ -12,7 +14,7 @@ return ui.component(function(props: Props): Node
 	local column: { [any]: any } = {
 		w_full = true,
 		gap = "$horizon.space.4",
-		ui.text {
+		control.text {
 			props.title,
 			literal = true,
 			role = "heading",
@@ -27,7 +29,7 @@ return ui.component(function(props: Props): Node
 		},
 	}
 	if props.subtitle then
-		table.insert(column, ui.text {
+		table.insert(column, control.text {
 			props.subtitle,
 			literal = true,
 			font = "$horizon.font.sans",

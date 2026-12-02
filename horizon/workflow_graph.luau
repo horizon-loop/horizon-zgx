@@ -543,7 +543,7 @@ M.Graph = ui.component(function(props: Props): Node
 						outline = 1,
 						outline_offset = 0,
 						outline_color = "$horizon.color.line",
-						ui.text {
+						control.text {
 							e.edge.label,
 							literal = true,
 							font = "$horizon.font.sans",
@@ -625,7 +625,7 @@ M.Graph = ui.component(function(props: Props): Node
 					grow = 1,
 					min_w = 0,
 					font = "$horizon.font.sans",
-					ui.text {
+					control.text {
 						node.label,
 						literal = true,
 						truncate = true,
@@ -635,7 +635,7 @@ M.Graph = ui.component(function(props: Props): Node
 						color = "$horizon.color.fg",
 					},
 					if node.detail
-						then ui.text {
+						then control.text {
 							node.detail,
 							literal = true,
 							truncate = true,

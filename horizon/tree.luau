@@ -281,7 +281,7 @@ local function label_of(r: Row): Node
 		p[1] = r.label
 		p.literal = true
 		p.truncate = true
-		return ui.text(p)
+		return control.text(p)
 	end
 	local p = text_props(color)
 	p.truncate = true
@@ -311,7 +311,7 @@ local function label_of(r: Row): Node
 		end
 	end
 	run(string.sub(r.label, at), false)
-	return ui.rich(p)
+	return control.rich(p)
 end
 
 local HzTree = ui.component(function(props: Props): Node
@@ -489,7 +489,7 @@ local HzTree = ui.component(function(props: Props): Node
 					p.text_size = "$horizon.text.xs.size"
 					p.line_height = "$horizon.text.xs.line"
 					p.shrink = 0
-					table.insert(line, ui.text(p))
+					table.insert(line, control.text(p))
 				end
 				if now.badge then
 					table.insert(line, ui.row { shrink = 0, HzBadge { text = now.badge, tone = "neutral", size = "sm" } })

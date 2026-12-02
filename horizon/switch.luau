@@ -180,7 +180,7 @@ return ui.component(function(props: Props): Node
 		opacity = dimmed,
 		on_click = toggle,
 		track,
-		ui.text {
+		control.text {
 			props.title,
 			font = "$horizon.font.sans",
 			text_size = "$horizon.text.md.size",

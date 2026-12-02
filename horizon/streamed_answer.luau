@@ -54,7 +54,7 @@ local function number(id: string): Node
 		rounded = "$radius.full",
 		bg = "$horizon.color.inset",
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			id,
 			literal = true,
 			tabular = true,

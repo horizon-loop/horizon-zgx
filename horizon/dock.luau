@@ -282,7 +282,7 @@ local HzDockPanel = ui.component(function(props: PanelProps): Node
 		pr = "$horizon.space.8",
 		gap = "$horizon.space.4",
 		items = "center",
-		ui.text {
+		control.text {
 			props.title,
 			literal = true,
 			truncate = true,

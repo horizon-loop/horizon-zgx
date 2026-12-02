@@ -295,7 +295,7 @@ local HzSlider = ui.component(function(props: Props): Node
 				bg = "$horizon.color.ink",
 				shadow = "$horizon.shadow.elevation2",
 				inset_shadow = "$horizon.inset.elevation2",
-				ui.text {
+				control.text {
 					function(): string
 						return format(get()[i] or min)
 					end,
@@ -375,7 +375,7 @@ local HzSlider = ui.component(function(props: Props): Node
 		ui.row(track),
 	}
 	if props.show_value ~= false then
-		table.insert(row, ui.text {
+		table.insert(row, control.text {
 			function(): string
 				local parts = {}
 				for _, v in get() do

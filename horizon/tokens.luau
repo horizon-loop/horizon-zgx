@@ -2,7 +2,8 @@
 --
 -- Every `horizon.*` token, declared with Horizon's desktop values. HzTheme.setup (theme.luau) calls
 -- `declare_metrics` once and `declare(dark)` as the scheme changes; `fonts` holds the families
--- `horizon.font.sans` and `horizon.font.mono` can take. Groups:
+-- `horizon.font.sans` and `horizon.font.mono` can take, with their faces' vertical metrics
+-- (`horizon.font.metrics.<sans|mono>.ascent/.descent/.em`, font units). Groups:
 --   color.*            the web's --color-hz-* (86), per scheme
 --   shadow.*, inset.*  the web's --hz-shadow-* split into outer and inset layers (`none` where a
 --                      shadow has none), per scheme; elevation1-4 are --hz-shadow-1-4
@@ -18,10 +19,34 @@ M.fonts = {
 	horizon = {
 		sans = "Inter",
 		mono = "JetBrains Mono",
+		metrics = {
+			sans = {
+				ascent = 1984,
+				descent = 494,
+				em = 2048,
+			},
+			mono = {
+				ascent = 1020,
+				descent = 300,
+				em = 1000,
+			},
+		},
 	},
 	geist = {
 		sans = "Geist",
 		mono = "Geist Mono",
+		metrics = {
+			sans = {
+				ascent = 1005,
+				descent = 295,
+				em = 1000,
+			},
+			mono = {
+				ascent = 1005,
+				descent = 295,
+				em = 1000,
+			},
+		},
 	},
 }
 
@@ -609,9 +634,9 @@ function M.declare_metrics()
 				top = {
 					xs = -3,
 					sm = -2,
-					base = -0.5,
+					base = 0,
 					md = 1,
-					lg = 2.5,
+					lg = 3,
 					xl = 6,
 					xxl = 11,
 				},

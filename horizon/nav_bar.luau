@@ -4,6 +4,7 @@
 -- `IconButton` and text utilities). Desktop scale: `size.key` tall.
 
 local HzIconButton = require("@self/icon_button")
+local control = require("@self/control")
 
 export type Props = {
 	title: string?,
@@ -25,7 +26,7 @@ return ui.component(function(props: Props): Node
 	}
 	if props.title then
 		local step = if stacked then "base" else "md"
-		table.insert(middle, ui.text {
+		table.insert(middle, control.text {
 			props.title,
 			literal = true,
 			role = "heading",
@@ -39,7 +40,7 @@ return ui.component(function(props: Props): Node
 		})
 	end
 	if props.subtitle then
-		table.insert(middle, ui.text {
+		table.insert(middle, control.text {
 			props.subtitle,
 			literal = true,
 			font = "$horizon.font.sans",

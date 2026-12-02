@@ -64,6 +64,12 @@ STANDARD = {
 # The families HzTheme.setup can bind `horizon.font.*` to: Horizon's (the web tokens' bundled static families,
 # the default) or Geist, which Zeron's app bundles (`HzTheme.setup { fonts = "geist" }`).
 GEIST = {"sans": "Geist", "mono": "Geist Mono"}
+# Each choice's regular faces in harness/fonts/, whose vertical metrics go with the families
+# (`horizon.font.metrics.*`: control.text places a line's glyphs on Chrome's baseline from them).
+FACES = {
+    "horizon": {"sans": "Inter-Regular.ttf", "mono": "JetBrainsMono-Regular.ttf"},
+    "geist": {"sans": "Geist-Regular.ttf", "mono": "GeistMono-Regular.ttf"},
+}
 
 
 def load_native(native):
@@ -615,24 +621,34 @@ def display_metrics(d, web):
         # Caret: `h-4 w-0.5`, `translate-y-0.5`; `top.<step>`, where the bar's top sits in a line box of each text
         # step so its bottom is `translate-y` below the baseline (the inline-block on Chrome's baseline).
         "caret": {"w": tw_class(caret, "w"), "h": tw_class(caret, "h"), "y": tw_class(caret, "translate-y"),
-                  "top": {name(n): css_baseline(size, line) - tw_class(caret, "h") + tw_class(caret, "translate-y")
-                          for n, (size, line) in d["text"].items()}},
+                  "top": {name(n): css_baseline(size, line, FACES["horizon"]["sans"]) - tw_class(caret, "h")
+                          + tw_class(caret, "translate-y") for n, (size, line) in d["text"].items()}},
     }
 
 
-def css_baseline(size, line):
-    """Chrome's first baseline in a line box of `line` for Inter (the web's sans) at `size`, at 2x, as horizon-native's
-    HzCSSLineMetrics: ascent and descent rounded to device pixels, the half-leading floored above. Ascent and descent
-    are the hhea table's of harness/fonts/Inter-Regular.ttf (the face the harness installs)."""
-    import math
+def face_metrics(face):
+    """`{ascent, descent, em}` of a harness face (harness/fonts/<face>): its hhea ascender and descender (descent
+    positive) and units per em, what Core Text, Chrome and cosmic-text place a line by (every face there sets
+    USE_TYPO_METRICS with the same typo values)."""
     import struct
-    font = (ROOT / "harness/fonts/Inter-Regular.ttf").read_bytes()
+    font = (ROOT / "harness/fonts" / face).read_bytes()
     tables = {font[12 + 16 * i:16 + 16 * i].decode("latin-1"): struct.unpack(">I", font[20 + 16 * i:24 + 16 * i])[0]
               for i in range(struct.unpack(">H", font[4:6])[0])}
     upm = struct.unpack(">H", font[tables["head"] + 18:tables["head"] + 20])[0]
     asc, desc = struct.unpack(">hh", font[tables["hhea"] + 4:tables["hhea"] + 8])
-    a2, d2 = round(asc / upm * size * 2), round(-desc / upm * size * 2)
-    return (a2 + math.floor((line * 2 - a2 - d2) / 2)) / 2
+    return {"ascent": asc, "descent": -desc, "em": upm}
+
+
+def css_baseline(size, line, face):
+    """Chrome's first baseline in a line box of `line` at `size` in `face`, in points below the line's top: Blink
+    rounds the font's ascent and descent to whole CSS pixels (half up) and floors the half-leading above the ascent
+    (measured on the reference page, every text step of Inter and JetBrains Mono). `control.text` puts zgx's glyphs
+    there by the same sum."""
+    import math
+    m = face_metrics(face)
+    a = math.floor(m["ascent"] / m["em"] * size + 0.5)
+    d = math.floor(m["descent"] / m["em"] * size + 0.5)
+    return math.floor((line - a - d) / 2) + a
 # --- end Display step ---
 
 
@@ -785,12 +801,14 @@ def lua_table(value, indent):
 
 def tokens_luau(gen, d):
     dark, light = scheme_tokens(gen, d, "dark"), scheme_tokens(gen, d, "light")
-    fonts = {"horizon": d["font"], "geist": GEIST}
+    fonts = {k: {**fam, "metrics": {role: face_metrics(face) for role, face in FACES[k].items()}}
+             for k, fam in (("horizon", d["font"]), ("geist", GEIST))}
     L = [f"-- {HEADER}",
          "--",
          "-- Every `horizon.*` token, declared with Horizon's desktop values. HzTheme.setup (theme.luau) calls",
          "-- `declare_metrics` once and `declare(dark)` as the scheme changes; `fonts` holds the families",
-         "-- `horizon.font.sans` and `horizon.font.mono` can take. Groups:",
+         "-- `horizon.font.sans` and `horizon.font.mono` can take, with their faces' vertical metrics",
+         "-- (`horizon.font.metrics.<sans|mono>.ascent/.descent/.em`, font units). Groups:",
          "--   color.*            the web's --color-hz-* (86), per scheme",
          "--   shadow.*, inset.*  the web's --hz-shadow-* split into outer and inset layers (`none` where a",
          "--                      shadow has none), per scheme; elevation1-4 are --hz-shadow-1-4",

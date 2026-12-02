@@ -84,7 +84,7 @@ local function xs(s: string, color: string, extra: { [string]: any }?): Node
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 -- The branch chip (web `h-4.5 rounded-hz-chip bg-hz-hover-2 px-1.5`).
@@ -113,7 +113,7 @@ local function lines(s: Session): { Node }
 		items = "center",
 		gap = "$horizon.space.10",
 		ui.row { shrink = 0, aria_hidden = true, HzStatusDot { status = DOT[s.status] or "idle" } },
-		ui.text {
+		control.text {
 			s.title,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -255,7 +255,7 @@ return ui.component(function(props: Props): Node
 			justify = "between",
 			pl = "$horizon.space.10",
 			pr = "$horizon.space.4",
-			ui.text {
+			control.text {
 				"Sessions",
 				role = "heading",
 				font = "$horizon.font.sans",

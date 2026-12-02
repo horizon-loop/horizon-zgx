@@ -9,6 +9,7 @@
 -- 2.4 s, still under reduced motion), warning, error (danger), ai (the AI
 -- hue; the web's shimmering text is drawn still: docs/Gaps.md), idle.
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 
@@ -57,7 +58,7 @@ return ui.component(function(props: Props): Node
 		role = "status",
 		label = text,
 		icons.svg(icon.glyph, { size = EDGE, tint = icon.tint, rotate = spin, aria_hidden = true }),
-		ui.text {
+		control.text {
 			-- (zgx has no text-transform: the web's `hz-caps` upper-cases.)
 			string.upper(text),
 			literal = true,

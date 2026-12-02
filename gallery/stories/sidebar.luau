@@ -57,7 +57,7 @@ local function mark(): Node
 	tile.justify = "center"
 	table.insert(
 		tile,
-		ui.text {
+		horizon.control.text {
 			"H",
 			literal = true,
 			font = "$horizon.font.sans",
@@ -80,7 +80,7 @@ local function header(collapsed: boolean): Node
 		gap = "$horizon.space.8",
 		items = "center",
 		mark(),
-		ui.text {
+		horizon.control.text {
 			"Horizon Loop",
 			literal = true,
 			grow = 1,
@@ -107,7 +107,7 @@ local function avatar(): Node
 		bg = "$horizon.color.accent_tint",
 		items = "center",
 		justify = "center",
-		ui.text {
+		horizon.control.text {
 			"AL",
 			literal = true,
 			font = "$horizon.font.sans",
@@ -132,7 +132,7 @@ local function footer(collapsed: boolean): Node
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			ui.text {
+			horizon.control.text {
 				"Ada Lovelace",
 				literal = true,
 				truncate = true,
@@ -141,7 +141,7 @@ local function footer(collapsed: boolean): Node
 				line_height = "$horizon.text.base.line",
 				color = "$horizon.color.fg",
 			},
-			ui.text {
+			horizon.control.text {
 				"ada@example.com",
 				literal = true,
 				truncate = true,

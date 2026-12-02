@@ -92,7 +92,7 @@ local ReadOnly = ui.component(function(props: Props): Node
 			return true
 		end,
 		icons.svg("search", { size = ICON, tint = "$horizon.color.fg_subtle" }),
-		ui.text {
+		control.text {
 			props.placeholder or "Search",
 			grow = 1,
 			truncate = true,

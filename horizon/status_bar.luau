@@ -91,7 +91,7 @@ local Item = ui.component(function(props: ItemProps): Node
 	end
 	table.insert(
 		p,
-		ui.text {
+		control.text {
 			props.text,
 			literal = true,
 			wrap = false,
@@ -204,7 +204,14 @@ local HzStatusBar = ui.component(function(props: Props): Node
 					w = "$horizon.shell.status_bar.progress",
 					HzProgressBar { value = progress.value, size = "xs", label = progress.label },
 				},
-				ui.text { progress.label, literal = true, wrap = false },
+				control.text {
+					progress.label,
+					literal = true,
+					wrap = false,
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.sm.size",
+					line_height = "$horizon.text.sm.line",
+				},
 			}
 		)
 	end

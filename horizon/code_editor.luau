@@ -252,7 +252,7 @@ return ui.component(function(props: Props): Node
 				justify = "end",
 				items = "center",
 				aria_hidden = true,
-				ui.text {
+				control.text {
 					tostring(n),
 					literal = true,
 					font = "$horizon.font.mono",
@@ -284,7 +284,7 @@ return ui.component(function(props: Props): Node
 		for k, v in extra or {} do
 			p[k] = v
 		end
-		return ui.text(p)
+		return control.text(p)
 	end
 
 	-- A line of code: diff sign, indent guides, tokens, caret, ghost, chip
@@ -357,7 +357,7 @@ return ui.component(function(props: Props): Node
 			end
 		end
 		if #text > 0 then
-			table.insert(out, ui.rich(text))
+			table.insert(out, control.rich(text))
 		end
 		if n == caret_line then
 			-- 2 wide, 1.15em tall, 1 after the text (web `ml-px`: the box is
@@ -403,7 +403,7 @@ return ui.component(function(props: Props): Node
 					items = "center",
 					rounded = "$radius.full",
 					aria_hidden = true,
-					ui.text {
+					control.text {
 						"Tab to accept",
 						font = "$horizon.font.sans",
 						text_size = "$horizon.text.xs.size",

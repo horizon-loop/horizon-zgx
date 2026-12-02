@@ -12,6 +12,7 @@
 --   HzAvatar { name = "Claude", bot = true }
 --   HzAvatarStack { people = { { name = "Ada Lovelace" }, { name = "Grace Hopper" } }, max = 3 }
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 
@@ -124,7 +125,7 @@ local function render(props: Props): Node
 		local t = type_props(key, "$horizon.color.on_fill")
 		table.insert(t, initials(props.name))
 		t.literal = true
-		table.insert(face, ui.text(t))
+		table.insert(face, control.text(t))
 	end
 	local p: { [any]: any } = {
 		relative = true,
@@ -202,7 +203,7 @@ local function stack(props: StackProps): Node
 					bg = "$horizon.color.hover_2",
 					role = "img",
 					label = `{extra} more`,
-					ui.text(t),
+					control.text(t),
 				},
 				size,
 				#p > 0

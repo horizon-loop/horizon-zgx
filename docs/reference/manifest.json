@@ -437,6 +437,7 @@
         "height": 30
       },
       "background": "canvas",
+      "gpui": "StatusBar/Progress",
       "files": {
         "light": "status-bar-progress-light.png",
         "dark": "status-bar-progress-dark.png"
@@ -842,6 +843,19 @@
       "files": {
         "light": "progress-bar-light.png",
         "dark": "progress-bar-dark.png"
+      }
+    },
+    "progress-ring": {
+      "component": "HzProgressRing",
+      "css": {
+        "width": 320,
+        "height": 80
+      },
+      "background": "surface",
+      "gpui": "ProgressRing/Tones",
+      "files": {
+        "light": "progress-ring-light.png",
+        "dark": "progress-ring-dark.png"
       }
     },
     "stat": {

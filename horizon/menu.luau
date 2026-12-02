@@ -506,7 +506,7 @@ HzMenu = ui.component(function(props: Props): Node
 		elseif part.kind == "label" then
 			table.insert(
 				tray,
-				ui.text {
+				control.text {
 					string.upper(part.label),
 					literal = true,
 					role = "heading",
@@ -589,12 +589,13 @@ HzMenu = ui.component(function(props: Props): Node
 			end
 			table.insert(
 				cells,
-				ui.text {
+				control.text {
 					row.label,
 					literal = true,
 					grow = 1,
 					min_w = 0,
 					truncate = true,
+					font = "$horizon.font.sans",
 					text_size = "$horizon.text.md.size",
 					line_height = "$horizon.text.md.line",
 				}
@@ -602,7 +603,7 @@ HzMenu = ui.component(function(props: Props): Node
 			if row.shortcut then
 				table.insert(
 					cells,
-					ui.text {
+					control.text {
 						row.shortcut,
 						literal = true,
 						aria_hidden = true,

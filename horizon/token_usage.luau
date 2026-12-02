@@ -89,7 +89,7 @@ function M.budget_caption(cost: number?, budget: number, currency: string): (str
 end
 
 local function caps(text: string): Node
-	return ui.text {
+	return control.text {
 		string.upper(text),
 		literal = true,
 		font = "$horizon.font.mono",
@@ -102,7 +102,7 @@ local function caps(text: string): Node
 end
 
 local function figure(text: string, step: string, weight: string): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		tabular = true,
@@ -142,7 +142,7 @@ local HzTokenUsage = ui.component(function(props: Props): Node
 					w_full = true,
 					items = "baseline",
 					gap = "$horizon.space.12",
-					ui.text {
+					control.text {
 						label,
 						literal = true,
 						truncate = true,
@@ -152,7 +152,7 @@ local HzTokenUsage = ui.component(function(props: Props): Node
 						color = "$horizon.color.fg_muted",
 					},
 					ui.div { grow = 1 },
-					ui.text {
+					control.text {
 						percent,
 						literal = true,
 						tabular = true,

@@ -701,7 +701,7 @@ local function paragraph(text: string, style: Style, tail: boolean?, caret: bool
 		-- hz-literal: the caret's icon box (CARET's 18 viewBox), a literal as the web's bar is.
 		table.insert(props, ui.span { "", icon = { code = CARET, size = 18, gap = 0, tint = "$horizon.color.ai_2" } })
 	end
-	return ui.rich(props)
+	return control.rich(props)
 end
 
 -- Text as a paragraph, for the other streaming texts (HzStreamedAnswer's
@@ -740,7 +740,7 @@ local function list(b: Block, tail: boolean?, caret: boolean?): Node
 					shrink = 0,
 					justify = "end",
 					pr = "$horizon.space.4",
-					ui.text {
+					control.text {
 						if b.kind == "ul" then "\u{2022}" else `{j}.`,
 						literal = true,
 						font = "$horizon.font.sans",

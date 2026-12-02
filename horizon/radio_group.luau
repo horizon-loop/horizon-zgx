@@ -169,7 +169,7 @@ return ui.component(function(props: Props): Node
 			gap = "$horizon.space.2",
 			min_w = 0,
 			shrink = 1,
-			ui.text {
+			control.text {
 				text,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -179,7 +179,7 @@ return ui.component(function(props: Props): Node
 			},
 		}
 		if description then
-			table.insert(labels, ui.text {
+			table.insert(labels, control.text {
 				description,
 				literal = true,
 				wrap = true,

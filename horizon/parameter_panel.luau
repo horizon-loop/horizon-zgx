@@ -24,6 +24,7 @@
 local icons = require("@self/icons")
 local HzButton = require("@self/button")
 local HzCard = require("@self/card")
+local control = require("@self/control")
 local HzSlider = require("@self/slider")
 local HzSwitch = require("@self/switch")
 
@@ -92,7 +93,7 @@ return ui.component(function(props: Props): Node
 		icons.svg("sliders", { size = ICON, tint = "$horizon.color.fg_muted" }),
 	}
 	if props.title then
-		table.insert(title, ui.text {
+		table.insert(title, control.text {
 			props.title,
 			literal = true,
 			role = "heading",
@@ -120,7 +121,7 @@ return ui.component(function(props: Props): Node
 			items = "baseline",
 			justify = "between",
 			gap = "$horizon.space.12",
-			ui.text {
+			control.text {
 				f.label,
 				literal = true,
 				shrink = 0,
@@ -132,7 +133,7 @@ return ui.component(function(props: Props): Node
 			},
 		}
 		if f.hint then
-			table.insert(top, ui.text {
+			table.insert(top, control.text {
 				f.hint,
 				literal = true,
 				truncate = true,

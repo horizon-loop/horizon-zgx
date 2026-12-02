@@ -111,6 +111,7 @@ const GPUI = {
   "status-pill": "StatusPill/Statuses",
   "resource-chip": "ResourceChip/Colors",
   "progress-bar": "ProgressBar/Tones",
+  "progress-ring": "ProgressRing/Tones",
   stat: "Stat/WithSparkline",
   "delta-pill": "DeltaPill/BySign",
   sparkline: "Sparkline/Tones",

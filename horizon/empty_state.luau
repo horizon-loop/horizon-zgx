@@ -10,6 +10,7 @@
 -- The web slides it up as it mounts (`hz-animate-slide-up`); nothing here
 -- moves on mount (CONTRACT.md, Rules 5).
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 
 export type Props = {
@@ -67,7 +68,7 @@ return ui.component(function(props: Props): Node
 	if props.title then
 		table.insert(
 			box,
-			ui.text {
+			control.text {
 				props.title,
 				literal = true,
 				role = "heading",
@@ -83,7 +84,7 @@ return ui.component(function(props: Props): Node
 	if props.description then
 		table.insert(
 			box,
-			ui.text {
+			control.text {
 				props.description,
 				literal = true,
 				align = "center",

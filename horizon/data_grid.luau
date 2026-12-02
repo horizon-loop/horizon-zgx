@@ -356,7 +356,7 @@ local ARROW_HOVER = 0.6
 local HALF_TURN = 180
 
 local function caps(text: string): Node
-	return ui.text {
+	return control.text {
 		string.upper(text),
 		literal = true,
 		truncate = true,
@@ -563,7 +563,7 @@ local function GridRow(props: {
 				return build(it)
 			end)
 		else
-			content = ui.text {
+			content = control.text {
 				function(): string
 					return logic.text(column, row:get())
 				end,
@@ -854,7 +854,7 @@ local HzDataGrid = ui.component(function(props: Props): Node
 		if content == nil then
 			node = HzEmptyState { size = "sm", icon = "search", title = "No results" }
 		elseif type(content) == "string" then
-			node = ui.text {
+			node = control.text {
 				content,
 				literal = true,
 				wrap = true,

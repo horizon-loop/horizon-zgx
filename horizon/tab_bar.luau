@@ -43,7 +43,7 @@ local function badge(text: string): Node
 			rounded = "$radius.full",
 			bg = "$horizon.color.danger",
 			label = `{text} new`,
-			ui.text {
+			control.text {
 				text,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -157,7 +157,7 @@ return ui.component(function(props: Props): Node
 			-- Tinted `currentColor`: the tab's colour. hz-literal: the web's icon box is a
 			-- literal 16 too.
 			icons.svg(item.icon, { size = 16 }),
-			ui.text {
+			control.text {
 				item.title,
 				literal = true,
 				font = "$horizon.font.sans",

@@ -7,6 +7,8 @@
 --
 --   CountBubble { count = 3 }
 
+local control = require("@self/control")
+
 export type Props = { count: number, max: number?, small: boolean? }
 
 -- hz-literal: the web Counter's default `max`, a count.
@@ -25,7 +27,7 @@ return function(props: Props): Node
 		rounded = "$radius.full",
 		bg = "$horizon.color.hover_2",
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			if props.count > max then `{max}+` else tostring(props.count),
 			literal = true,
 			font = "$horizon.font.sans",

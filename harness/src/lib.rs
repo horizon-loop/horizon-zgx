@@ -92,8 +92,72 @@ pub struct Shot<'a> {
 /// the picture is then cropped to.
 const VIEW: (f32, f32) = (1200., 900.);
 
+/// Text drawn as the web references draw it: Horizon's root sets
+/// `-webkit-font-smoothing: antialiased`, so Chromium on macOS doesn't
+/// thicken glyph strokes. zgx's Core Text glyphs follow macOS's font
+/// smoothing (`AppleFontSmoothing`, thickened unless it is 0) and take no
+/// per-text setting, so the harness registers `AppleFontSmoothing = 0` as a
+/// default for its own process (NSUserDefaults' registration domain: never
+/// written to disk, and a value the user set still wins). Elsewhere zgx
+/// draws with swash, which never thickens.
+#[cfg(target_os = "macos")]
+fn antialiased_text() {
+    use std::ffi::{c_char, c_void};
+    type Id = *mut c_void;
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        static kCFTypeDictionaryKeyCallBacks: u8;
+        static kCFTypeDictionaryValueCallBacks: u8;
+        fn CFStringCreateWithBytes(alloc: Id, bytes: *const u8, len: isize, encoding: u32, bom: bool) -> Id;
+        fn CFNumberCreate(alloc: Id, kind: isize, value: *const c_void) -> Id;
+        fn CFDictionaryCreate(alloc: Id, keys: *const Id, values: *const Id, n: isize, kcb: *const u8, vcb: *const u8) -> Id;
+        fn CFRelease(object: Id);
+    }
+    #[link(name = "Foundation", kind = "framework")]
+    unsafe extern "C" {}
+    #[link(name = "objc")]
+    unsafe extern "C" {
+        fn objc_getClass(name: *const c_char) -> Id;
+        fn sel_registerName(name: *const c_char) -> Id;
+        fn objc_msgSend();
+    }
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        const UTF8: u32 = 0x0800_0100;
+        const SINT32: isize = 3;
+        let key = b"AppleFontSmoothing";
+        let off: i32 = 0;
+        // SAFETY: CoreFoundation objects made, handed to NSUserDefaults (which
+        // copies them) and released here; each message send takes and returns
+        // object pointers, called through `objc_msgSend` cast to that shape.
+        unsafe {
+            let k = CFStringCreateWithBytes(std::ptr::null_mut(), key.as_ptr(), key.len() as isize, UTF8, false);
+            let v = CFNumberCreate(std::ptr::null_mut(), SINT32, (&raw const off).cast());
+            let dict = CFDictionaryCreate(
+                std::ptr::null_mut(),
+                &k,
+                &v,
+                1,
+                &kCFTypeDictionaryKeyCallBacks,
+                &kCFTypeDictionaryValueCallBacks,
+            );
+            let send0: unsafe extern "C" fn(Id, Id) -> Id = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
+            let send1: unsafe extern "C" fn(Id, Id, Id) -> Id = std::mem::transmute(objc_msgSend as unsafe extern "C" fn());
+            let defaults = send0(objc_getClass(c"NSUserDefaults".as_ptr()), sel_registerName(c"standardUserDefaults".as_ptr()));
+            send1(defaults, sel_registerName(c"registerDefaults:".as_ptr()), dict);
+            CFRelease(dict);
+            CFRelease(v);
+            CFRelease(k);
+        }
+    });
+}
+
+#[cfg(not(target_os = "macos"))]
+fn antialiased_text() {}
+
 /// Draws `shot` and writes `<out>/<story>-<theme>.png`.
 pub fn take(shot: &Shot, out: &Path) -> Result<PathBuf, String> {
+    antialiased_text();
     let name = format!("{}-{}", shot.story, shot.theme);
     let script = gallery();
     let app = TestApp::try_new(|runtime| {

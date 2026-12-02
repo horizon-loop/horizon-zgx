@@ -98,7 +98,7 @@ M.STATUS_TEXT = STATUS_TEXT
 -- functions, so the node follows them in place.
 function M.node(status: () -> Status, index: () -> number, spinner: boolean): Node
 	local function number(): Node
-		return ui.text(function(): string
+		return control.text(function(): string
 			return tostring(index())
 		end)
 	end
@@ -134,13 +134,21 @@ function M.label(status: () -> Status, label: string, description: string?, box:
 	box.text_size = "$horizon.text.sm.size"
 	box.line_height = "$horizon.text.sm.line"
 	box.wrap = true
-	table.insert(box, ui.text { label, literal = true, variants = LABEL { status = status } })
+	table.insert(box, control.text {
+		label,
+		literal = true,
+		font = "$horizon.font.sans",
+		text_size = "$horizon.text.sm.size",
+		line_height = "$horizon.text.sm.line",
+		variants = LABEL { status = status },
+	})
 	if description then
 		table.insert(
 			box,
-			ui.text {
+			control.text {
 				description,
 				literal = true,
+				font = "$horizon.font.sans",
 				text_size = "$horizon.text.xs.size",
 				line_height = "$horizon.text.xs.line",
 				color = "$horizon.color.fg_subtle",

@@ -96,7 +96,7 @@ local function receipt(decision: Decision, command: string?, note: string?): Nod
 		)
 		else icons.svg("ban", { size = RECEIPT_ICON, tint = "$horizon.color.fg_muted" })
 	local function sm(text: string, mono: boolean, grow: boolean): Node
-		return ui.text {
+		return control.text {
 			text,
 			literal = true,
 			truncate = true,
@@ -115,7 +115,7 @@ local function receipt(decision: Decision, command: string?, note: string?): Nod
 		gap = "$horizon.space.8",
 		aria_hidden = true,
 		glyph,
-		ui.text {
+		control.text {
 			M.RECEIPT[decision],
 			literal = true,
 			shrink = 0,
@@ -131,7 +131,7 @@ local function receipt(decision: Decision, command: string?, note: string?): Nod
 end
 
 local function base(text: string, color: string): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		wrap = true,
@@ -201,7 +201,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 				aria_hidden = true,
 				icons.svg("shieldPlain", { size = SHIELD, tint = "$horizon.color.ai_2" }),
 			},
-			ui.text {
+			control.text {
 				title,
 				literal = true,
 				role = "heading",
@@ -221,7 +221,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 		ui.column {
 			w_full = true,
 			gap = "$horizon.space.6",
-			ui.rich {
+			control.rich {
 				wrap = true,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -248,7 +248,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 					py = "$horizon.space.8",
 					gap = "$horizon.space.8",
 					items = "baseline",
-					ui.text {
+					control.text {
 						"$",
 						literal = true,
 						aria_hidden = true,
@@ -258,7 +258,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 						line_height = "$horizon.text.sm.line",
 						color = "$horizon.color.fg_subtle",
 					},
-					ui.text {
+					control.text {
 						action.command,
 						literal = true,
 						shrink = 0,
@@ -281,7 +281,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 								items = "center",
 								rounded = "$horizon.radius.chip",
 								bg = "$horizon.color.hover_2",
-								ui.text {
+								control.text {
 									f,
 									literal = true,
 									truncate = true,
@@ -350,6 +350,9 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 
 	return ui.column(hzDepth("tray", {
 		w_full = true,
+		-- (Never squeezed under its content in a short column, as the web's
+		-- flex items aren't.)
+		shrink = 0,
 		role = "group",
 		label = title,
 		p = "$horizon.permission.pad",

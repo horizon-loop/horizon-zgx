@@ -13,6 +13,7 @@ local horizon = {
 	HzResourceChip = require("@horizon/resource_chip"),
 	HzAttachmentChip = require("@horizon/attachment_chip"),
 	HzProgressBar = require("@horizon/progress_bar"),
+	HzProgressRing = require("@horizon/progress_bar").Ring,
 	HzStat = require("@horizon/stat"),
 	HzDeltaPill = require("@horizon/delta_pill"),
 	HzSparkline = require("@horizon/sparkline"),
@@ -74,6 +75,14 @@ return ui.column {
 		horizon.HzProgressBar { id = "bar-busy", value = function()
 			return if busy:get() then nil else 1
 		end, size = "xs" },
+		ui.row {
+			gap = "$horizon.space.8",
+			horizon.HzProgressRing { id = "ring", value = done, total = 60, label = "Upload" },
+			horizon.HzProgressRing { id = "ring-small", value = 64, size = 16, stroke = 2, tone = "warning", center = false },
+			horizon.HzProgressRing { id = "ring-busy", value = function()
+				return if busy:get() then nil else 1
+			end, label = "Sync", tone = "ai" },
+		},
 		horizon.HzStat { id = "stat", label = "Tokens today", value = "184,203", delta = 8.1, spark = { 1, 3, 2, 5 } },
 		horizon.HzSparkline { id = "spark", data = series, label = "Requests" },
 		horizon.HzSparkline { id = "spark-fill", data = { 3, 1, 2 }, width = "fill", tone = "ai", label = false },

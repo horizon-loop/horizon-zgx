@@ -60,7 +60,7 @@ local function text(s: string, size: string, color: string, extra: { [string]: a
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 return ui.component(function(props: Props): Node

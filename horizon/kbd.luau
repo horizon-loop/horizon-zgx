@@ -8,6 +8,7 @@
 -- at least as wide as it is tall, 4 (sm) or 6 (md) in at the sides; keys 2
 -- apart. Read as one name (the keys joined by spaces); not interactive.
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 
 export type Size = "sm" | "md"
@@ -35,7 +36,7 @@ return ui.component(function(props: Props): Node
 				rounded = "$horizon.radius.chip",
 				items = "center",
 				justify = "center",
-				ui.text {
+				control.text {
 					key,
 					literal = true,
 					font = "$horizon.font.mono",

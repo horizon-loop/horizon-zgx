@@ -121,7 +121,7 @@ local Card = ui.component(function(props: Props): Node
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			ui.text {
+			control.text {
 				props.message,
 				literal = true,
 				wrap = true,
@@ -132,7 +132,7 @@ local Card = ui.component(function(props: Props): Node
 				color = "$horizon.color.fg",
 			},
 			if props.description
-				then ui.text {
+				then control.text {
 					props.description,
 					literal = true,
 					wrap = true,

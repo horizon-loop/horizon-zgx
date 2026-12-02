@@ -8,6 +8,7 @@
 -- Tones: neutral ok risk warn accent ai (native), success warning danger
 -- info (desktop); see tone.luau.
 
+local control = require("@self/control")
 local tone = require("@self/tone")
 
 export type Props = {
@@ -43,7 +44,7 @@ return ui.component(function(props: Props): Node
 	end
 	table.insert(
 		p,
-		ui.text {
+		control.text {
 			props.text,
 			font = "$horizon.font.sans",
 			text_size = "$horizon.text.xs.size",

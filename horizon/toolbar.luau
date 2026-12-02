@@ -105,7 +105,7 @@ local HzToolbarSearch = ui.component(function(props: SearchProps): Node
 			return false
 		end,
 		icons.svg("search", { aria_hidden = true }),
-		ui.text {
+		control.text {
 			placeholder,
 			literal = true,
 			grow = 1,

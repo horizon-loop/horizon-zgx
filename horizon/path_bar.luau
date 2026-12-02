@@ -12,6 +12,7 @@
 --   	{ label = "post()" },
 --   } }
 
+local control = require("@self/control")
 local HzFileIcon = require("@self/file_icon")
 local icons = require("@self/icons")
 
@@ -57,7 +58,17 @@ return ui.component(function(props: Props): Node
 		elseif s.kind then
 			table.insert(item, HzFileIcon { kind = s.kind :: any, size = ICON })
 		end
-		table.insert(item, ui.text { s.label, literal = true, truncate = true })
+		table.insert(
+			item,
+			control.text {
+				s.label,
+				literal = true,
+				truncate = true,
+				font = "$horizon.font.sans",
+				text_size = "$horizon.text.sm.size",
+				line_height = "$horizon.text.sm.line",
+			}
+		)
 		table.insert(row, ui.row(item))
 	end
 	return ui.row {

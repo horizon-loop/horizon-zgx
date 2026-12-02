@@ -126,7 +126,7 @@ local HzDecisionCard = ui.component(function(props: Props): Node
 				gap = "$horizon.space.6",
 				-- hz-literal: the web's `size-4` sparkle.
 				icons.svg("sparkles", { size = 16, tint = "$horizon.color.ai_2", shrink = 0 }),
-				ui.text {
+				control.text {
 					props.title,
 					literal = true,
 					role = "heading",

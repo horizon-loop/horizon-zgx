@@ -182,7 +182,7 @@ return ui.component(function(props: Props): Node
 		validation = well.validation(props.validation, ctx),
 	})
 	if props.unit then
-		table.insert(p, ui.text {
+		table.insert(p, control.text {
 			props.unit,
 			literal = true,
 			shrink = 0,

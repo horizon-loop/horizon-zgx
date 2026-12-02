@@ -123,7 +123,7 @@ return ui.component(function(props: Props): Node
 			pr = "$horizon.space.8",
 			rounded = "$radius.full",
 			bg = "$horizon.color.hover_2",
-			ui.text {
+			control.text {
 				t,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -196,7 +196,7 @@ return ui.component(function(props: Props): Node
 				bottom = 0,
 				pointer_events = "none",
 			}))),
-			ui.text {
+			control.text {
 				s,
 				literal = true,
 				font = "$horizon.font.sans",

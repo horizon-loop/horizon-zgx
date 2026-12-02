@@ -320,7 +320,7 @@ local function render(props: Props, options: Options?): Node
 	if props.title and props.title ~= "" then
 		table.insert(
 			children,
-			ui.text {
+			control.text {
 				props.title,
 				truncate = true,
 				font = "$horizon.font.sans",

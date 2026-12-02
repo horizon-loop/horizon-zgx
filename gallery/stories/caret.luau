@@ -16,7 +16,7 @@ return {
 			return ui.row {
 				p = "$horizon.space.20",
 				items = "baseline",
-				ui.text {
+				horizon.control.text {
 					"The build passes on main",
 					font = "$horizon.font.sans",
 					text_size = "$horizon.text.md.size",

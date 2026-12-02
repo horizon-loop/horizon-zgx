@@ -14,6 +14,7 @@
 
 local HzDeltaPill = require("@self/delta_pill")
 local HzSparkline = require("@self/sparkline")
+local control = require("@self/control")
 local icons = require("@self/icons")
 local tone = require("@self/tone")
 
@@ -48,7 +49,7 @@ local function render(props: Props): Node
 	end
 	table.insert(
 		head,
-		ui.text {
+		control.text {
 			-- (zgx has no text-transform: the web's `hz-caps` upper-cases.)
 			string.upper(props.label or ""),
 			literal = true,
@@ -63,7 +64,7 @@ local function render(props: Props): Node
 	local row: { [any]: any } = {
 		gap = "$horizon.space.8",
 		items = "baseline",
-		ui.text {
+		control.text {
 			props.value or "—",
 			literal = true,
 			font = "$horizon.font.sans",
@@ -77,7 +78,7 @@ local function render(props: Props): Node
 	if props.unit then
 		table.insert(
 			row,
-			ui.text {
+			control.text {
 				props.unit,
 				literal = true,
 				font = "$horizon.font.sans",

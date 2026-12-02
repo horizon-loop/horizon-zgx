@@ -129,7 +129,7 @@ local PILL = control.nest("$radius.full")
 local function text(props: { [any]: any }): Node
 	props.font = props.font or "$horizon.font.sans"
 	props.literal = true
-	return ui.text(props)
+	return control.text(props)
 end
 
 -- A round icon key (web `Button size="sm"` with `w-hz-control-sm px-0`):
@@ -853,7 +853,7 @@ Blueprint = ui.component(function(props: Props): Node
 					items = "center",
 					rounded = "$radius.full",
 					outline_color = "$horizon.color.line",
-					ui.text {
+					control.text {
 						function(): string
 							return L.percent(view:get().zoom)
 						end,
@@ -1139,7 +1139,7 @@ Blueprint = ui.component(function(props: Props): Node
 			end),
 			{ items = { HzMenu.radio("flows", picked, options) }, is_presented = menu_open, align = "end" }
 		)
-	local percent = ui.text {
+	local percent = control.text {
 		function(): string
 			return L.percent(view:get().zoom)
 		end,
@@ -1262,7 +1262,7 @@ Blueprint = ui.component(function(props: Props): Node
 		end
 		return ui.row(row)
 	end)
-	local count = ui.text {
+	local count = control.text {
 		function(): string
 			return `Step {index()} of {#steps()}`
 		end,
@@ -1283,7 +1283,7 @@ Blueprint = ui.component(function(props: Props): Node
 			items = "center",
 			rounded = "$radius.full",
 			bg = "$horizon.color.accent_tint",
-			ui.text {
+			control.text {
 				function(): string
 					return chip() or ""
 				end,
@@ -1305,7 +1305,7 @@ Blueprint = ui.component(function(props: Props): Node
 		props_.line_height = "$horizon.text.sm.line"
 		props_.color = "$horizon.color.fg"
 		props_.live = "polite"
-		return ui.text(props_)
+		return control.text(props_)
 	end
 	local function back_disabled(): boolean
 		return index() <= 1

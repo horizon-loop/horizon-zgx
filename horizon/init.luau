@@ -46,6 +46,7 @@ return {
 	HzResourceChip = require("@self/resource_chip"),
 	HzAttachmentChip = require("@self/attachment_chip"),
 	HzProgressBar = require("@self/progress_bar"),
+	HzProgressRing = require("@self/progress_bar").Ring,
 	HzStat = require("@self/stat"),
 	HzDeltaPill = require("@self/delta_pill"),
 	HzSparkline = require("@self/sparkline"),

@@ -72,7 +72,7 @@ local function code_text(tokens: { syntax.Token }): Node
 	props.text_size = "$horizon.text.sm.size"
 	props.line_height = "$horizon.code.line"
 	props.color = "$horizon.color.fg"
-	return ui.rich(props)
+	return control.rich(props)
 end
 
 -- The line-number gutter (web `w-9 pr-3 text-right text-hz-xs`).
@@ -84,7 +84,7 @@ local function gutter(n: number?): Node
 		shrink = 0,
 		justify = "end",
 		items = "center",
-		ui.text {
+		control.text {
 			if n then tostring(n) else "",
 			literal = true,
 			font = "$horizon.font.mono",
@@ -125,7 +125,7 @@ local function diff_row(line: DiffLine, language: string?, numbers: boolean): No
 			ui.row {
 				w = "$horizon.code.sign",
 				shrink = 0,
-				ui.text {
+				control.text {
 					SIGN[kind],
 					literal = true,
 					font = "$horizon.font.mono",
@@ -146,7 +146,7 @@ local function hunk_row(text: string, height: number): Node
 		h = height,
 		py = "$horizon.space.6",
 		px = "$horizon.space.12",
-		ui.text {
+		control.text {
 			text,
 			literal = true,
 			font = "$horizon.font.mono",
@@ -262,7 +262,7 @@ return ui.component(function(props: Props): Node
 			items = "center",
 			if props.title then icons.svg((props.icon or "file") :: any, { tint = "$horizon.color.fg_subtle" }) else nil,
 			if props.title
-				then ui.text {
+				then control.text {
 					props.title,
 					literal = true,
 					truncate = true,
@@ -274,7 +274,7 @@ return ui.component(function(props: Props): Node
 				}
 				else nil,
 			if language
-				then ui.text {
+				then control.text {
 					string.upper(if language == "plain" then "text" else language),
 					literal = true,
 					shrink = 0,

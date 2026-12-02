@@ -12,6 +12,7 @@
 -- an alert, the other tones as a status.
 
 local callout = require("@self/callout")
+local control = require("@self/control")
 local icons = require("@self/icons")
 
 export type Props = {
@@ -36,7 +37,7 @@ local function line(text: string, props: { [string]: any }?): Node
 	for k, v in props or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 return ui.component(function(props: Props): Node

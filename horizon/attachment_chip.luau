@@ -73,7 +73,7 @@ local function render(props: Props): Node
 		role = "listitem",
 		label = if detail then `{a.name}, {detail}` else a.name,
 		HzFileIcon { kind = a.kind or HzFileIcon.kind_from_name(a.name) },
-		ui.text {
+		control.text {
 			a.name,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -85,7 +85,7 @@ local function render(props: Props): Node
 	if detail then
 		table.insert(
 			p,
-			ui.text {
+			control.text {
 				detail,
 				literal = true,
 				shrink = 0,

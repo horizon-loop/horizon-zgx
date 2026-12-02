@@ -101,7 +101,7 @@ local function event(item: Item, last: any): Node
 		items = "baseline",
 		justify = "between",
 		gap = "$horizon.space.12",
-		ui.text {
+		control.text {
 			item.title,
 			literal = true,
 			min_w = 0,
@@ -113,7 +113,7 @@ local function event(item: Item, last: any): Node
 		},
 	}
 	if item.time then
-		table.insert(head, ui.text {
+		table.insert(head, control.text {
 			item.time,
 			literal = true,
 			shrink = 0,
@@ -157,7 +157,7 @@ local function event(item: Item, last: any): Node
 			min_w = 0,
 			ui.row(head),
 			if item.description
-				then ui.text {
+				then control.text {
 					item.description,
 					literal = true,
 					wrap = true,

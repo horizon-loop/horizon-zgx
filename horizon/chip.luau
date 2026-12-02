@@ -65,7 +65,7 @@ return ui.component(function(props: Props): Node
 				return if on() then 1 else 0
 			end,
 		})),
-		ui.text {
+		control.text {
 			props.title,
 			font = "$horizon.font.sans",
 			text_size = "$horizon.text.base.size",
@@ -76,7 +76,7 @@ return ui.component(function(props: Props): Node
 	if props.count then
 		table.insert(
 			p,
-			ui.text {
+			control.text {
 				props.count,
 				font = "$horizon.font.mono",
 				text_size = "$horizon.text.sm.size",

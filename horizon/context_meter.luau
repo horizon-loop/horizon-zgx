@@ -13,13 +13,15 @@
 -- `category` 1 to 6 (the `cat_*` colours); without `breakdown` the used
 -- tokens draw one "Used" segment. `limit` 0 shows the count alone.
 --
--- `compact`: a 24-tall pill with a 16 progress ring (stroke 2: ink,
+-- `compact`: a 24-tall pill with a 16 HzProgressRing (stroke 2: ink,
 -- warning or danger) and the rounded percentage; hovering it (after
 -- `horizon.tooltip.delay`) or focusing it opens the full meter in a card
 -- above it (zgx's interactive tooltip: docs/Gaps.md).
 
 local control = require("@self/control")
 local hzDepth = require("@self/depth")
+local HzProgressRing = require("@self/progress_bar").Ring
+local tone = require("@self/tone")
 
 export type Breakdown = { label: string, tokens: number, category: number }
 export type Level = "ok" | "warn" | "full"
@@ -67,7 +69,8 @@ local LEVEL_TEXT: { [Level]: string } = {
 	warn = "$horizon.color.warning_fg",
 	full = "$horizon.color.danger_fg",
 }
-local RING: { [Level]: string } = { ok = "$horizon.color.ink", warn = "$horizon.color.warning", full = "$horizon.color.danger" }
+-- The ring's tone per level (web ContextMeter RING_TONE).
+local RING: { [Level]: tone.DesktopTone } = { ok = "neutral", warn = "warning", full = "danger" }
 local NOTE: { [Level]: string? } = { ok = nil, warn = "Context is nearly full", full = "Almost out of context" }
 
 -- hz-literal: percent of the limit, as the web computes it.
@@ -167,34 +170,6 @@ function M.full(props: Props): Node
 	}
 end
 
--- hz-literal: the ring (web ProgressRing `size={16} stroke={2}`), drawn in
--- its 16 box: a circle of radius 7 round its middle, from 12 o'clock.
-local RING_SIZE = 16
-local TRACK =
-	[[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="2"/></svg>]]
-local CIRCUMFERENCE = 2 * math.pi * 7
-
--- The arc of `fraction` (0 to 1), round-capped, clockwise from 12 o'clock.
-local function arc(fraction: number): string
-	local len = math.clamp(fraction, 0, 1) * CIRCUMFERENCE
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="{len} {CIRCUMFERENCE}" transform="rotate(-90 8 8)"/></svg>`
-end
-
--- The compact meter's ring (web `ProgressRing`): the hover_2 track, the arc
--- in the level's colour.
-function M.ring(percent: number, level: Level): Node
-	return ui.overlay {
-		w = RING_SIZE,
-		h = RING_SIZE,
-		shrink = 0,
-		aria_hidden = true,
-		ui.svg { code = TRACK, w = RING_SIZE, h = RING_SIZE, tint = "$horizon.color.hover_2" },
-		if percent > 0
-			then ui.svg { code = arc(percent / PERCENT), w = RING_SIZE, h = RING_SIZE, tint = RING[level] }
-			else nil,
-	}
-end
-
 local HzContextMeter = ui.component(function(props: Props): Node
 	if not props.compact then
 		return M.full(props)
@@ -225,7 +200,8 @@ local HzContextMeter = ui.component(function(props: Props): Node
 		tooltip_interactive = true,
 		tooltip_delay = ui.theme.get("horizon.tooltip.delay") :: number,
 		tooltip_placement = { side = "top", align = "start", offset = control.points("$horizon.space.8") },
-		M.ring(percent, level),
+		-- hz-literal: the web's `size={16} stroke={2}`, its centre empty.
+		HzProgressRing { value = percent, size = 16, stroke = 2, tone = RING[level], label = "Context used", center = false },
 		text(`{shown}%`, "sm", LEVEL_TEXT[level], true),
 	}
 end)

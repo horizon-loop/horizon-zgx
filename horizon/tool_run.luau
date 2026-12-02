@@ -218,7 +218,7 @@ end
 
 -- A section's caps heading (web `hz-caps text-hz-xs text-hz-fg-subtle`).
 local function caps(text: string): Node
-	return ui.text {
+	return control.text {
 		string.upper(text),
 		literal = true,
 		role = "heading",
@@ -232,7 +232,7 @@ local function caps(text: string): Node
 end
 
 local function mono(text: string, color: string, wrap: boolean): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		wrap = wrap,
@@ -280,7 +280,7 @@ local function details(call: Call): Node
 				py = "$horizon.space.8",
 				bg = "$horizon.color.danger_tint",
 				rounded = "$horizon.radius.field",
-				ui.text {
+				control.text {
 					call.error,
 					literal = true,
 					wrap = true,
@@ -311,7 +311,7 @@ local function details(call: Call): Node
 	if #parts == 0 then
 		table.insert(
 			parts,
-			ui.text {
+			control.text {
 				"No details.",
 				font = "$horizon.font.sans",
 				text_size = "$horizon.text.sm.size",
@@ -336,6 +336,9 @@ local HzToolRun = ui.component(function(props: Props): Node
 		w_full = true,
 		min_w = 0,
 		h = "$horizon.size.control_lg",
+		-- (A column short of room squeezes what may shrink; the web's flex
+		-- items keep their content's height.)
+		shrink = 0,
 		px = "$horizon.space.10",
 		gap = "$horizon.space.8",
 		items = "center",
@@ -344,7 +347,7 @@ local HzToolRun = ui.component(function(props: Props): Node
 		color = "$horizon.color.fg",
 		on_click = toggle(open, props.on_open_change),
 		icons.svg(M.icon(call.tool), { size = GLYPH, tint = "$horizon.color.fg_muted" }),
-		ui.text {
+		control.text {
 			call.title or call.tool,
 			literal = true,
 			truncate = true,
@@ -358,7 +361,7 @@ local HzToolRun = ui.component(function(props: Props): Node
 		},
 		mark(call.status),
 		if call.duration_ms
-			then ui.text {
+			then control.text {
 				M.format_duration(call.duration_ms),
 				literal = true,
 				shrink = 0,
@@ -404,7 +407,7 @@ local HzToolRunGroup = ui.component(function(props: GroupProps): Node
 		color = "$horizon.color.fg",
 		on_click = toggle(open, props.on_open_change),
 		icons.svg("tool", { size = MARK, tint = "$horizon.color.fg_muted" }),
-		ui.text {
+		control.text {
 			M.group_label(calls),
 			literal = true,
 			font = "$horizon.font.sans",

@@ -234,7 +234,7 @@ local HzCheckbox = ui.component(function(props: Props): Node
 	if props.title or props.description then
 		local text: { [any]: any } = { gap = "$horizon.space.2", min_w = 0, shrink = 1 }
 		if props.title then
-			table.insert(text, ui.text {
+			table.insert(text, control.text {
 				props.title,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -244,7 +244,7 @@ local HzCheckbox = ui.component(function(props: Props): Node
 			})
 		end
 		if props.description then
-			table.insert(text, ui.text {
+			table.insert(text, control.text {
 				props.description,
 				literal = true,
 				wrap = true,

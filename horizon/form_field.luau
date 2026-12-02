@@ -18,6 +18,7 @@
 -- HzTextArea, HzNumberField, HzTagInput) take its validation ring when they
 -- have none of their own, and its label as their accessible name.
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 local well = require("@self/well")
 
@@ -45,7 +46,7 @@ local MESSAGE: { [string]: { color: string, icon: icons.Name? } } = {
 }
 
 local function small(text: string, color: string): Node
-	return ui.text {
+	return control.text {
 		text,
 		literal = true,
 		wrap = true,
@@ -72,7 +73,7 @@ return ui.component(function(props: Props): Node
 		local name: { [any]: any } = {
 			gap = "$horizon.space.2",
 			items = "start",
-			ui.text {
+			control.text {
 				props.label,
 				literal = true,
 				font = "$horizon.font.sans",
@@ -83,7 +84,7 @@ return ui.component(function(props: Props): Node
 			},
 		}
 		if props.is_required then
-			table.insert(name, ui.text {
+			table.insert(name, control.text {
 				"*",
 				aria_hidden = true,
 				font = "$horizon.font.sans",

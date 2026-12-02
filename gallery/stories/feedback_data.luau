@@ -187,7 +187,7 @@ return {
 									items = "center",
 									gap = "$horizon.space.8",
 									horizon.HzAvatar { name = r.owner, size = 20 }, -- hz-literal: the web's `size={20}`
-									ui.text {
+									horizon.control.text {
 										r.owner,
 										literal = true,
 										truncate = true,

@@ -205,7 +205,7 @@ local function highlighted(label: string, encoded: string): Node
 	if at <= n then
 		table.insert(spans, ui.span { sub(at, n) })
 	end
-	return ui.rich(spans)
+	return control.rich(spans)
 end
 
 local function caps(text: string, extra: { [string]: any }?): Node
@@ -223,7 +223,7 @@ local function caps(text: string, extra: { [string]: any }?): Node
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 local Panel = ui.component(function(props: Props & { on_close: () -> (), inline: boolean }): Node
@@ -441,7 +441,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 							pointer_events = "none",
 						}))
 					),
-					ui.text {
+					control.text {
 						t,
 						literal = true,
 						text_size = "$horizon.text.base.size",
@@ -522,7 +522,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 		)
 		local rest: Node? = nil
 		if item.shortcut then
-			rest = ui.text {
+			rest = control.text {
 				table.concat(item.shortcut),
 				literal = true,
 				aria_hidden = true,
@@ -585,7 +585,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 					rounded = "$horizon.radius.card",
 					icons.svg("search", { size = 20, tint = "$horizon.color.fg_muted" }),
 				},
-				ui.text {
+				control.text {
 					function(): string
 						return `No results for “{query:get()}”`
 					end,
@@ -603,7 +603,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 	if type(footer) == "string" then
 		table.insert(
 			tray,
-			ui.text {
+			control.text {
 				footer,
 				literal = true,
 				px = "$horizon.space.12",

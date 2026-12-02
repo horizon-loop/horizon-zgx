@@ -138,7 +138,7 @@ local function text(step: string, color: string, extra: { [any]: any }): Node
 	extra.text_size = `$horizon.text.{step}.size`
 	extra.line_height = `$horizon.text.{step}.line`
 	extra.color = color
-	return ui.text(extra)
+	return control.text(extra)
 end
 
 local HzSettingsLayout = ui.component(function(props: Props): Node
@@ -283,7 +283,7 @@ local HzSettingsLayout = ui.component(function(props: Props): Node
 			end
 			table.insert(p, ui.span { part, color = if i < #path then "$horizon.color.fg_muted" else nil })
 		end
-		return ui.rich(p)
+		return control.rich(p)
 	end
 
 	local page = ui.column {

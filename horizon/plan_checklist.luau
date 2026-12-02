@@ -145,7 +145,7 @@ local function row(item: Item, depth: number, on_toggle: ((string) -> ())?): Nod
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			ui.rich {
+			control.rich {
 				literal = true,
 				wrap = true,
 				font = "$horizon.font.sans",
@@ -155,7 +155,7 @@ local function row(item: Item, depth: number, on_toggle: ((string) -> ())?): Nod
 				ui.span { item.label, literal = true, strike = item.status == "skipped" },
 			},
 			if item.detail
-				then ui.text {
+				then control.text {
 					item.detail,
 					literal = true,
 					wrap = true,
@@ -230,7 +230,7 @@ local function capsule(item: Item, on_toggle: ((string) -> ())?): Node
 		bg = pill.bg,
 		label = `{M.SPOKEN[item.status]}: {item.label}`,
 		M.mark(item.status, "sm"),
-		ui.rich {
+		control.rich {
 			literal = true,
 			truncate = true,
 			min_w = 0,
@@ -280,7 +280,7 @@ local HzPlanChecklist = ui.component(function(props: Props): Node
 					gap = "$horizon.space.6",
 					role = "heading",
 					icons.svg("listChecks", { size = HEAD_ICON, tint = "$horizon.color.fg_muted" }),
-					ui.text {
+					control.text {
 						title or "",
 						literal = true,
 						font = "$horizon.font.sans",
@@ -294,7 +294,7 @@ local HzPlanChecklist = ui.component(function(props: Props): Node
 				ui.column {
 					shrink = 0,
 					pt = "$horizon.space.4",
-					ui.text {
+					control.text {
 						`{resolved} of {#items}`,
 						literal = true,
 						tabular = true,

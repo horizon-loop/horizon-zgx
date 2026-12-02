@@ -81,7 +81,7 @@ function M.header(props: HeaderProps): Node
 			end
 		end,
 		icons.svg("chevronRight", { size = CHEVRON[props.variant], rotate = turn }),
-		ui.text {
+		control.text {
 			if caps then string.upper(props.title) else props.title,
 			literal = true,
 			truncate = true,

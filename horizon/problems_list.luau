@@ -272,7 +272,7 @@ local function text(value: any, step: string, color: string, extra: { [string]: 
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 -- A problem's place: line:column (the column 1 when not given).

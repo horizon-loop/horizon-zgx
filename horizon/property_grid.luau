@@ -146,7 +146,13 @@ local Editable = ui.component(function(props: { row: Row, on_change: ((key: stri
 			active = { bg = "$horizon.color.pressed" },
 			focus = control.ring,
 			on_click = start,
-			ui.text { value, truncate = true },
+			control.text {
+				value,
+				truncate = true,
+				font = if row.mono then "$horizon.font.mono" else "$horizon.font.sans",
+				text_size = "$horizon.text.base.size",
+				line_height = "$horizon.text.base.line",
+			},
 		})
 	)
 end)
@@ -154,11 +160,14 @@ end)
 local function row_node(row: Row, on_change: ((key: string, value: string) -> ())?): Node
 	local value: Node = if row.editable
 		then Editable { row = row, on_change = on_change }
-		else ui.text {
+		else control.text {
 			row.value,
 			literal = true,
 			truncate = true,
 			color = "$horizon.color.fg",
+			font = if row.mono then "$horizon.font.mono" else "$horizon.font.sans",
+			text_size = "$horizon.text.base.size",
+			line_height = "$horizon.text.base.line",
 		}
 	local cell = text_props(row.mono)
 	cell.role = "cell"
@@ -175,7 +184,7 @@ local function row_node(row: Row, on_change: ((key: string, value: string) -> ()
 		gap = "$horizon.space.12",
 		px = "$horizon.space.8",
 		class = "hz-property-row",
-		ui.text {
+		control.text {
 			row.key,
 			literal = true,
 			role = "cell",
@@ -201,7 +210,7 @@ local function caps_header(name: string): Node
 		relative = true,
 		items = "center",
 		px = "$horizon.space.8",
-		ui.text {
+		control.text {
 			string.upper(name),
 			literal = true,
 			role = "columnheader",

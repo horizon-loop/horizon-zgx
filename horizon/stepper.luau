@@ -113,9 +113,10 @@ return ui.component(function(props: Props): Node
 		local child = children[i]
 		if child == nil then
 			local step = steps[i]
-			child = ui.text {
+			child = control.text {
 				if step and step.description then step.description else `Step {i} of {n}`,
 				literal = true,
+				font = "$horizon.font.sans",
 				text_size = "$horizon.text.md.size",
 				line_height = "$horizon.text.md.line",
 				color = "$horizon.color.fg_muted",

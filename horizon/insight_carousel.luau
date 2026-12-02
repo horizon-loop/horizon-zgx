@@ -61,7 +61,7 @@ local function card(insight: Insight): Node
 			spark = insight.series or {},
 		},
 		if insight.body
-			then ui.text {
+			then control.text {
 				insight.body,
 				literal = true,
 				wrap = true,
@@ -208,7 +208,7 @@ local Carousel = ui.component(function(props: Props): Node
 						go(at() + 1, true)
 					end,
 				},
-				ui.text {
+				control.text {
 					function(): string
 						return `Page {at()} of {pages}`
 					end,

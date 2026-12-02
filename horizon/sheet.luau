@@ -104,7 +104,7 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 				min_w = 0,
 				gap = "$horizon.space.4",
 				if props.title
-					then ui.text {
+					then control.text {
 						props.title,
 						literal = true,
 						wrap = true,
@@ -117,7 +117,7 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 					}
 					else nil,
 				if props.description
-					then ui.text {
+					then control.text {
 						props.description,
 						literal = true,
 						wrap = true,

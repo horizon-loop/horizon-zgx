@@ -8,6 +8,7 @@
 --   HzFileIcon { kind = "kotlin" }
 --   HzFileIcon { kind = HzFileIcon.kind_from_name("src/App.tsx"), size = 14 }
 
+local control = require("@self/control")
 local icons = require("@self/icons")
 
 export type Kind =
@@ -202,7 +203,7 @@ local function render(props: Props): Node
 			bg = color,
 			inset_shadow = "$horizon.inset.hi",
 			aria_hidden = true,
-			ui.text {
+			control.text {
 				mono,
 				literal = true,
 				font = "$horizon.font.sans",

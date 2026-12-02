@@ -98,7 +98,7 @@ function M.empty(name: string, suggestions: { string }, on_suggestion: ((string)
 			aria_hidden = true,
 			icons.svg("sparkles", { size = GLYPH, tint = "$horizon.color.fg_muted" }),
 		},
-		ui.text {
+		control.text {
 			`Ask {name}`,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -107,7 +107,7 @@ function M.empty(name: string, suggestions: { string }, on_suggestion: ((string)
 			weight = "$horizon.weight.semibold",
 			color = "$horizon.color.fg",
 		},
-		ui.text {
+		control.text {
 			"Describe a change, ask a question, or hand over a task.",
 			wrap = true,
 			align = "center",

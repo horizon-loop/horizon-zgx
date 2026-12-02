@@ -37,7 +37,7 @@ return ui.component(function(props: Props): Node
 		rounded = "$horizon.radius.chip",
 		bg = `$horizon.color.{(string.gsub(color, "-", "_"))}`,
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			props.monogram or avatar.initials(props.name),
 			literal = true,
 			font = "$horizon.font.sans",
@@ -57,7 +57,7 @@ return ui.component(function(props: Props): Node
 		rounded = "$radius.full",
 		color = "$horizon.color.fg",
 		mark,
-		ui.text {
+		control.text {
 			props.name,
 			literal = true,
 			font = "$horizon.font.sans",

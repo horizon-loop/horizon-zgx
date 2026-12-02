@@ -70,10 +70,12 @@ return ui.component(function(props: Props): Node
 		else entries(props.lines or {})
 
 	local function text(s: string, color: string?): Node
-		return ui.text {
+		return control.text {
 			s,
 			literal = true,
 			shrink = 0,
+			font = "$horizon.font.mono",
+			text_size = "$horizon.text.sm.size",
 			line_height = "$horizon.shell.terminal.line",
 			color = color,
 		}
@@ -95,11 +97,13 @@ return ui.component(function(props: Props): Node
 		end
 		-- An empty line is its 16-point minimum (web `min-h-4`).
 		if line.text ~= "" then
-			table.insert(out, ui.text {
+			table.insert(out, control.text {
 				line.text,
 				literal = true,
 				wrap = true,
 				min_w = 0,
+				font = "$horizon.font.mono",
+				text_size = "$horizon.text.sm.size",
 				line_height = "$horizon.shell.terminal.line",
 			})
 		end

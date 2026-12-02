@@ -277,7 +277,7 @@ local HzEditorTabs = ui.component(function(props: Props): Node
 				}))
 			),
 			HzFileIcon { kind = kind :: any, size = control.points("$horizon.shell.editor_tabs.icon") },
-			ui.text {
+			control.text {
 				tab.label,
 				literal = true,
 				truncate = true,

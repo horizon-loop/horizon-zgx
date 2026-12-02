@@ -252,7 +252,7 @@ function M.badge(severity: Severity, width: any?): Node
 		label = s.label,
 		class = "hz-severity",
 		icons.svg(s.icon, { size = BADGE_ICON, shrink = 0 }),
-		ui.text {
+		control.text {
 			s.label,
 			literal = true,
 			font = "$horizon.font.sans",
@@ -277,7 +277,7 @@ local function location(f: Finding, extra: { [any]: any }): Node
 		bg = "$horizon.color.hover_2",
 		color = "$horizon.color.accent_fg",
 		icons.svg("fileCode", { size = LOCATION_ICON, shrink = 0 }),
-		ui.text {
+		control.text {
 			`{f.file}:{M.logic.span(f)}`,
 			literal = true,
 			truncate = true,
@@ -305,7 +305,7 @@ local function caption(text: string, color: string, extra: { [any]: any }?): Nod
 	for k, v in extra or {} do
 		p[k] = v
 	end
-	return ui.text(p)
+	return control.text(p)
 end
 
 -- hz-literal: a narrow code row (web `@max-[32rem]:leading-[18px]`).
@@ -332,7 +332,7 @@ local function number(n: number?, width: number, pad: string, narrow_pad: string
 		items = "center",
 		justify = "end",
 		aria_hidden = true,
-		ui.text {
+		control.text {
 			if n then tostring(n) else "",
 			literal = true,
 			font = "$horizon.font.mono",
@@ -379,7 +379,7 @@ local function code_text(tokens: { syntax.Token }, strike: boolean): Node
 			)
 		end
 	end
-	return ui.rich(props)
+	return control.rich(props)
 end
 
 -- A row's backdrop: its tint (or nothing) the body's width.
@@ -467,7 +467,7 @@ local function excerpt(f: Finding): Node
 	end
 	local head: { Node } = {
 		icons.svg("fileCode", { size = HEAD_ICON, tint = "$horizon.color.fg_muted", shrink = 0 }),
-		ui.text {
+		control.text {
 			name,
 			literal = true,
 			truncate = true,
@@ -543,7 +543,7 @@ local function fix(f: Finding, copied: any, copy: (string) -> ()): Node
 					shrink = 0,
 					justify = "center",
 					aria_hidden = true,
-					ui.text {
+					control.text {
 						if r.sign == "-" then MINUS elseif r.sign == "+" then "+" else "",
 						literal = true,
 						font = "$horizon.font.mono",
@@ -569,7 +569,7 @@ local function fix(f: Finding, copied: any, copy: (string) -> ()): Node
 	local fixed = M.logic.fixed_text(rows_data)
 	local head: { Node } = {
 		icons.svg("wand", { size = HEAD_ICON, tint = "$horizon.color.ai_2", shrink = 0 }),
-		ui.text {
+		control.text {
 			"Suggested fix",
 			literal = true,
 			shrink = 0,
@@ -579,7 +579,7 @@ local function fix(f: Finding, copied: any, copy: (string) -> ()): Node
 			weight = "$horizon.weight.medium",
 			color = "$horizon.color.fg",
 		},
-		ui.rich {
+		control.rich {
 			literal = true,
 			shrink = 0,
 			font = "$horizon.font.mono",
@@ -636,7 +636,7 @@ local function settled(f: Finding, status: () -> Status, reopen: () -> (), disab
 			label = function(): string
 				return `{if dismissed() then "Dismissed" else "Resolved"}: {f.title}, {note()}`
 			end,
-			ui.rich {
+			control.rich {
 				literal = true,
 				grow = 1,
 				min_w = 0,
@@ -857,7 +857,7 @@ local HzReviewFinding = ui.component(function(props: Props): Node
 					grow = 1,
 					min_w = 0,
 					gap = "$horizon.space.2",
-					ui.text {
+					control.text {
 						f.title,
 						literal = true,
 						role = "heading",
@@ -995,7 +995,7 @@ local HzReviewFinding = ui.component(function(props: Props): Node
 		local open_row = frame({
 			ui.row(agent.only_wide { shrink = 0, M.badge(x.severity, 72) }),
 			ui.row(agent.only_narrow { shrink = 0, M.badge(x.severity) }),
-			ui.text {
+			control.text {
 				x.title,
 				literal = true,
 				grow = 1,
@@ -1043,7 +1043,7 @@ local HzReviewFinding = ui.component(function(props: Props): Node
 			px = "$horizon.space.16",
 			py = "$horizon.space.8",
 			queries = agent.narrow { px = "$horizon.agent.narrow_p" },
-			ui.text {
+			control.text {
 				function(): string
 					return M.logic.others_title(others:get())
 				end,

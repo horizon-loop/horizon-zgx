@@ -93,7 +93,7 @@ return ui.component(function(props: Props): Node
 		end
 		table.insert(
 			box,
-			ui.text {
+			control.text {
 				item.label,
 				literal = true,
 				truncate = true,

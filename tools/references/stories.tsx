@@ -1546,6 +1546,23 @@ const DISPLAY: ReferenceStory[] = [
     ),
   },
   {
+    id: "progress-ring",
+    component: "HzProgressRing",
+    w: 320,
+    h: 80,
+    bg: "surface",
+    render: () => (
+      <div className="flex items-center gap-4 p-5">
+        <HzD.ProgressRing value={72} />
+        <HzD.ProgressRing value={40} size={40} tone="accent" />
+        <HzD.ProgressRing value={85} tone="success" />
+        <HzD.ProgressRing value={92} tone="danger" />
+        <HzD.ProgressRing value={30} tone="ai" />
+        <HzD.ProgressRing value={64} size={16} stroke={2} tone="warning">{null}</HzD.ProgressRing>
+      </div>
+    ),
+  },
+  {
     id: "stat",
     component: "HzStat",
     w: 680,

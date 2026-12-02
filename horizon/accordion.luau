@@ -158,11 +158,20 @@ return ui.component(function(props: Props): Node
 				}
 			)
 		end
-		table.insert(header, ui.text { item.title, literal = true, grow = 1, min_w = 0, truncate = true })
+		table.insert(header, control.text {
+			item.title,
+			literal = true,
+			grow = 1,
+			min_w = 0,
+			truncate = true,
+			font = "$horizon.font.sans",
+			text_size = "$horizon.text.base.size",
+			line_height = "$horizon.text.base.line",
+		})
 		if item.meta then
 			table.insert(
 				header,
-				ui.text {
+				control.text {
 					item.meta,
 					literal = true,
 					shrink = 0,
@@ -200,7 +209,15 @@ return ui.component(function(props: Props): Node
 				line_height = "$horizon.text.md.line",
 				color = "$horizon.color.fg_muted",
 				wrap = true,
-				if type(content) == "string" then ui.text { content, literal = true } else content,
+				if type(content) == "string"
+					then control.text {
+						content,
+						literal = true,
+						font = "$horizon.font.sans",
+						text_size = "$horizon.text.md.size",
+						line_height = "$horizon.text.md.line",
+					}
+					else content,
 			}
 		end
 		-- The content's place: its space eases to the content's height as it

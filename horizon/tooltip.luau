@@ -45,7 +45,14 @@ local function bubble(text: string, shortcut: { string }?): Node
 		font = "$horizon.font.sans",
 		text_size = "$horizon.text.sm.size",
 		line_height = "$horizon.text.sm.line",
-		ui.text { text, literal = true, wrap = false },
+		control.text {
+			text,
+			literal = true,
+			wrap = false,
+			font = "$horizon.font.sans",
+			text_size = "$horizon.text.sm.size",
+			line_height = "$horizon.text.sm.line",
+		},
 	}
 	if shortcut and #shortcut > 0 then
 		local keys: { [any]: any } = {
@@ -56,7 +63,13 @@ local function bubble(text: string, shortcut: { string }?): Node
 			aria_hidden = true,
 		}
 		for _, key in shortcut do
-			table.insert(keys, ui.text { key, literal = true })
+			table.insert(keys, control.text {
+				key,
+				literal = true,
+				font = "$horizon.font.mono",
+				text_size = "$horizon.text.sm.size",
+				line_height = "$horizon.text.sm.line",
+			})
 		end
 		table.insert(row, ui.row(keys))
 	end

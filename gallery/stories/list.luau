@@ -30,7 +30,7 @@ return {
 					},
 					HzRow {
 						title = "Version",
-						trailing = ui.text {
+						trailing = horizon.control.text {
 							"1.4.2",
 							font = "$horizon.font.sans",
 							text_size = "$horizon.text.base.size",

@@ -126,7 +126,7 @@ return ui.component(function(props: Props): Node
 		bg = look.bg,
 		color = look.fg,
 		ui.row { shrink = 0, aria_hidden = true, icons.svg(look.glyph :: any, { tint = look.icon }) },
-		ui.row { grow = 1, min_w = 0, ui.rich(message) },
+		ui.row { grow = 1, min_w = 0, control.rich(message) },
 	}
 	local actions = list(props.action)
 	if #actions > 0 then
