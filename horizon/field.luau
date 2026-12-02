@@ -31,7 +31,7 @@ local HEIGHT = {
 	lg = "$horizon.size.field_lg",
 }
 
--- The leading icon's edge (web `[&_svg]:size-4`, a literal there too).
+-- hz-literal: the leading icon's edge (web `[&_svg]:size-4`, a literal there too).
 local ICON = 16
 
 return ui.component(function(props: Props): Node
@@ -119,8 +119,8 @@ return ui.component(function(props: Props): Node
 				line_height = type_.line_height,
 				color = "$horizon.color.fg",
 				-- (Fully transparent: the well is the field's.)
-				bg = "#00000000",
-				hover = { bg = "#00000000" },
+				bg = "transparent",
+				hover = { bg = "transparent" },
 				focus = { outline = 0, border = 0 },
 				px = 0,
 				py = 0,

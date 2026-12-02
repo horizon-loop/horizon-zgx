@@ -189,7 +189,7 @@ return ui.component(function(props: Props): Node
 				-- (Web `-translate-y-px`.)
 				y = -1,
 			}
-			card.active = { y = 0, opacity = 0.9 }
+			card.active = { y = 0, opacity = 0.9 } -- hz-literal: web PRESSED_LOOK `opacity-90`
 		end
 	end
 	return ui.column(card)

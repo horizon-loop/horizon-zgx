@@ -7,7 +7,7 @@
 -- `horizon.gallery.theme` to `dark` or `light`, and crops to `#story`. The
 -- gallery lists the story ids in `horizon.gallery.stories` for it.
 
-ui.theme.strict("warn")
+ui.theme.strict("error")
 local horizon = require("@horizon")
 local stories = require("./stories")
 

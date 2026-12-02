@@ -31,8 +31,8 @@ local function badge(text: string): Node
 		h = 0,
 		ui.row {
 			absolute = true,
-			-- (The native's 2-point offset; the web's badge box is a literal
-			-- `h-4 min-w-4` too.)
+			-- hz-literal: the native's 2-point offset; the web's badge box is a literal
+			-- `h-4 min-w-4` too.
 			left = 2,
 			bottom = 0,
 			h = 16,
@@ -72,12 +72,27 @@ return ui.component(function(props: Props): Node
 		items = "center",
 	}
 	-- The thumb, under the tabs: as wide as a tab (they share the width),
-	-- sliding to the selected one. It mounts once the tabs have a width, so
-	-- it never slides in from nothing; with reduced motion it moves at once.
-	local offset = ui.computed(function(): number
-		return (selection:get() - 1) * ((first.width or 0) + gap)
+	-- sliding to the selected one. `at` is where it stands in tabs from the
+	-- first (a fraction while it slides): only a change of selection moves
+	-- it, and the tabs' measured width scales it at once, so it never slides
+	-- as the tabs are first measured (on mount, or again after a reload).
+	-- With reduced motion it moves at once.
+	local at = ui.use_state(selection:peek() - 1)
+	ui.effect(function()
+		local target = selection:get() - 1
+		if at:peek() == target then
+			return
+		end
+		local motion = control.motion("horizon.duration.2", "horizon.ease.out")
+		if not motion then
+			at:set(target)
+			return
+		end
+		local moving = anime.animate(at, { value = target, duration = motion.duration, ease = motion.ease })
+		ui.on_cleanup(function()
+			moving:cancel()
+		end)
 	end)
-	local reduced = ui.prefers.reduced_motion:peek()
 	table.insert(
 		tray,
 		ui.show(
@@ -95,10 +110,9 @@ return ui.component(function(props: Props): Node
 				rounded = "$radius.full",
 				aria_hidden = true,
 				class = "hz-tab-thumb",
-				x = ui.tween(offset, {
-					duration = if reduced then 0 else ui.theme.get("horizon.duration.2") :: number,
-					ease = ui.theme.get("horizon.ease.out") :: string,
-				}),
+				x = function(): number
+					return at:get() * ((first.width or 0) + gap)
+				end,
 			}))
 		)
 	)
@@ -140,8 +154,8 @@ return ui.component(function(props: Props): Node
 				end
 				return false
 			end,
-			-- Tinted `currentColor`: the tab's colour. (The web's icon box is a
-			-- literal 16 too.)
+			-- Tinted `currentColor`: the tab's colour. hz-literal: the web's icon box is a
+			-- literal 16 too.
 			icons.svg(item.icon, { size = 16 }),
 			ui.text {
 				item.title,

@@ -238,7 +238,7 @@ function M.live_key(props: { [any]: any }, state: { [string]: any }?): { [any]: 
 					return "$horizon.color.hover"
 				end
 				-- (Fully transparent: the key gradient shows.)
-				return "#00000000"
+				return "transparent"
 			end,
 			inset_shadow = function(): string
 				return if sunk() then "$horizon.inset.key_down" else "$horizon.inset.key"

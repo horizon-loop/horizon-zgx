@@ -182,7 +182,7 @@ local seq = ui.shared("horizon.toasts.seq", 0)
 -- reload forgets them, and the button then only dismisses).
 local actions: { [string]: () -> () } = {}
 
--- Without a stack nothing trims the store: the newest this many are kept.
+-- hz-literal: a count. Without a stack nothing trims the store: the newest this many are kept.
 local STORE_CAP = 20
 local STICKY = -1
 
@@ -295,7 +295,7 @@ end)
 -- passes through but for the cards. `max`: the newest shown (older ones
 -- are dropped from the store, their timers with them).
 M.Stack = ui.component(function(props: { max: number? }): Node
-	local max = props.max or 5
+	local max = props.max or 5 -- hz-literal: a count (web Toaster `max = 5`)
 	ui.effect(function()
 		local over = #toasts:get() - max
 		if over > 0 then

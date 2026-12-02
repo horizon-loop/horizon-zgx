@@ -1,0 +1,231 @@
+name: CI
+
+# The library's checks (README, Develop): generated files fresh, the static lint, the Luau tests, the harness's rule
+# tests and shots, and the shots scored against the web references (sheets uploaded). macOS draws with Metal, as
+# Apollo does; Linux with Mesa's llvmpipe (software Vulkan), as zgx's own CI does.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # zgx at the revision Apollo pins (harness/Cargo.toml has the same).
+  ZGX_REV: b9e744dddf5f05affba571f0c69aa579c34e1e3a
+  # The sources tools/generate.py and tools/icons.py read, at the revisions horizon/ was generated from: horizon-ui
+  # (tokens, styles, lucide-react) and horizon-native v0.3.0 (its token maths).
+  HORIZON_UI_REV: ba40f411972fbf99086adea470360ad05dc791a1
+  HORIZON_NATIVE_REV: aef9ba2c233fbb4da6e9afc7d69aeebe5befab3b
+
+jobs:
+  macos:
+    name: macOS (Metal)
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: horizon-zgx
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: horizon-zgx
+          persist-credentials: false
+
+      # The tools read the sibling checkouts (../horizon-ui, ../horizon-native).
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: horizon-loop/horizon-ui
+          ref: ${{ env.HORIZON_UI_REV }}
+          path: horizon-ui
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: horizon-loop/horizon-native
+          ref: ${{ env.HORIZON_NATIVE_REV }}
+          path: horizon-native
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Pillow (tools/compare.py)
+        run: python3 -m pip install pillow==12.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: horizon-ui/package-lock.json
+
+      # tools/icons.py reads lucide-react from horizon-ui's node_modules.
+      - name: horizon-ui's packages
+        working-directory: horizon-ui
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Tokens and themes are fresh
+        run: python3 tools/generate.py --check
+
+      - name: Icons are fresh
+        run: python3 tools/icons.py --check
+
+      - name: Install the pinned Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: zgx-cli
+        with:
+          path: ~/.zgx-cli
+          key: zgx-cli-${{ runner.os }}-${{ runner.arch }}-${{ env.ZGX_REV }}-${{ hashFiles('horizon-zgx/rust-toolchain.toml') }}
+
+      - name: The zgx CLI at the pinned revision
+        if: steps.zgx-cli.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/zeronsh/zgx --rev "$ZGX_REV" zgx-script --bin zgx --locked --root ~/.zgx-cli
+
+      - name: zgx on the PATH
+        run: echo "$HOME/.zgx-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Lint (the library alone, then with the gallery and tests)
+        run: zgx lint horizon && zgx lint .
+
+      - name: Luau tests
+        run: zgx test .
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: horizon-zgx/harness
+          # Pull requests restore main's cache but do not save their own.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # rules (design lint, idle, reload, no typed-in values), composite (an empty toast stack is idle), shots.
+      - name: Harness tests and shots
+        run: cargo test --manifest-path harness/Cargo.toml --locked
+
+      - name: Scores against the web references
+        run: python3 tools/compare.py
+
+      - name: Upload the shots and report sheets
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-macos
+          path: horizon-zgx/shots/
+          if-no-files-found: ignore
+
+  linux:
+    name: Linux (llvmpipe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: horizon-zgx
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: horizon-zgx
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: horizon-loop/horizon-ui
+          ref: ${{ env.HORIZON_UI_REV }}
+          path: horizon-ui
+          persist-credentials: false
+
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: horizon-loop/horizon-native
+          ref: ${{ env.HORIZON_NATIVE_REV }}
+          path: horizon-native
+          persist-credentials: false
+
+      # zgx's build needs (fonts, Wayland/X11 keyboard, D-Bus, ALSA), and lavapipe (Mesa's software Vulkan) to draw.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libxcb1-dev libxrandr-dev libdbus-1-dev \
+            libasound2-dev libvulkan1 mesa-vulkan-drivers vulkan-tools
+
+      - name: The software Vulkan adapter
+        run: |
+          vulkaninfo --summary > "$RUNNER_TEMP/vulkaninfo.txt" 2>&1 || true
+          if ! grep -q llvmpipe "$RUNNER_TEMP/vulkaninfo.txt"; then
+            cat "$RUNNER_TEMP/vulkaninfo.txt"
+            echo "::error::the Vulkan loader finds no llvmpipe device"
+            exit 1
+          fi
+          grep -E 'deviceName|driverName|apiVersion' "$RUNNER_TEMP/vulkaninfo.txt" | head -3
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Pillow (tools/compare.py)
+        run: python3 -m pip install pillow==12.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: horizon-ui/package-lock.json
+
+      - name: horizon-ui's packages
+        working-directory: horizon-ui
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Tokens and themes are fresh
+        run: python3 tools/generate.py --check
+
+      - name: Icons are fresh
+        run: python3 tools/icons.py --check
+
+      - name: Install the pinned Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: zgx-cli
+        with:
+          path: ~/.zgx-cli
+          key: zgx-cli-${{ runner.os }}-${{ runner.arch }}-${{ env.ZGX_REV }}-${{ hashFiles('horizon-zgx/rust-toolchain.toml') }}
+
+      - name: The zgx CLI at the pinned revision
+        if: steps.zgx-cli.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/zeronsh/zgx --rev "$ZGX_REV" zgx-script --bin zgx --locked --root ~/.zgx-cli
+
+      - name: zgx on the PATH
+        run: echo "$HOME/.zgx-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Lint (the library alone, then with the gallery and tests)
+        run: zgx lint horizon && zgx lint .
+
+      - name: Luau tests
+        run: zgx test .
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: horizon-zgx/harness
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Harness tests and shots
+        run: cargo test --manifest-path harness/Cargo.toml --locked
+
+      - name: Scores against the web references
+        run: python3 tools/compare.py
+
+      - name: Upload the shots and report sheets
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shots-linux
+          path: horizon-zgx/shots/
+          if-no-files-found: ignore

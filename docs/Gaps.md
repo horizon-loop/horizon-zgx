@@ -91,7 +91,13 @@ backticks in the first cell) with the cause.
 - **Card lift:** an interactive `HzCard` lifts on hover (one shadow level, a point up) through zgx's `hover`
   styles, which switch at once: the web eases it with `hz-transition`. Upstream: transitions on interaction styles.
 - **Hairlines:** the web's `hz-hairline-t` (an inset box-shadow) is a 1-point `line` box along the top of the row's
-  text column or the card's footer; `ring-1` (flat card) is a 1-point `outline` outside the edge.
+  text column, the card's footer or the code block's hunk header; `ring-1` (flat card) is a 1-point `outline` outside
+  the edge.
+- **Tab thumb:** the thumb's place is the selected index times the measured tab width. zgx's `ui.tween` binding eases
+  its state's own number and can't be scaled by a measured width, and any change of the state it follows eases (the
+  tabs' first measurement, again after a reload, would slide it in). So `HzTabBar` eases the index alone
+  (`anime.animate` on a state, on a change of selection) and a function multiplies it by the width: one script call a
+  frame while it slides, none at rest. Upstream: a `ui.tween` that follows a function, or `ui.map` over a binding.
 
 ## Controls
 
@@ -134,8 +140,11 @@ backticks in the first cell) with the cause.
   A paused toast (pointer over it) keeps what is left of its time on the wall clock (`ui.now`), which tests' frames
   don't move, so in `zgx test` it resumes with its time all but whole.
 - **Code block.** File-type monograms (the web's `KT` chip for `.kt`) aren't drawn: the header shows the `icon` glyph
-  (`file`, Lucide `file-code` in icons.luau, where the web's plain kind draws `file`). Long lines clip rather than
-  scroll sideways: in zgx's `scroll_x` the rows' diff tints stop at their text.
+  (`file`, Lucide `file-code` in icons.luau, where the web's plain kind draws `file`). Long lines scroll sideways, the
+  diff tints spanning the row: zgx's `scroll_x` content is as wide as its longest line, not the viewport, so a short
+  block's tints would stop at its text. The body is two layers of rows at the same heights: the tints (and hunk
+  fills) span the body's width and stay put, the text over them scrolls; at any scroll offset a tint fills the row
+  as the web's `min-w-max` rows do. Upstream: a `min_w` of the viewport for scroll content.
 
 ## Lint
 
@@ -144,9 +153,12 @@ backticks in the first cell) with the cause.
   what an app vendors) and with its users as one app (`zgx lint .`: library, gallery, tests). Upstream: let the lint
   read a `zgx.json`'s packages.
 - The static `zgx lint` checks token names, kinds and reactivity, not raw values. Raw colours, spacing, radii, type
-  and shadows are caught at run time by the design lint (`ui.theme.strict`); the gallery runs with `"warn"` and the
-  harness sees no warnings. Widths and heights have no tokens in zgx: the library sizes controls with
-  `horizon.size.*` tokens (`h = "$horizon.size.control_md"`), but a story's free layout widths are numbers.
+  and shadows are caught at run time by the design lint (`ui.theme.strict`): the gallery runs with `"error"`, and
+  `harness/tests/rules.rs` mounts every story in both themes and finds no warning. The design lint sees only what
+  mounts and leaves widths, heights, border widths, opacity and transforms alone (zgx has no tokens for them), so
+  `rules.rs` also reads `horizon/`'s sources: a number but 0 and 1 needs an `hz-literal:` comment saying why, and a
+  colour string fails (CONTRACT.md, Rules 3). The library sizes controls with `horizon.size.*` tokens
+  (`h = "$horizon.size.control_md"`); a story's free layout widths are numbers (stories aren't the library).
 - `horizon.font.*` is declared from a table chosen at run time (`fonts`), so the lint treats that group as open and
   doesn't check its kind.
 
@@ -159,4 +171,4 @@ backticks in the first cell) with the cause.
 | `tag` | 4.05% / 4.08% | label widths: each `text.xs` tag is about a point narrower than the web's (text metrics, Controls above), so the seven drift by up to 3 points; tints, inks, dots and sizes match |
 | `toast` | 3.77% / 3.78% | glyph edges of the three cards' text (14/13 px Inter): the diff is text only, boxes, icons, fills and shadows line up |
 | `code-block` | 4.25% / 4.24% | glyph edges of thirteen lines of 12 px JetBrains Mono (rasterization against Chromium's), and the `.kt` monogram drawn as the file glyph (Composite, above); rows, colours and the header line up |
-| `code-block-diff` | 5.79% / 5.74% | glyph edges of 12 px JetBrains Mono, as `code-block`, over tinted rows; the reference is built from CodeBlock's markup (the native diff line has no web component) |
+| `code-block-diff` | 4.57% / 4.58% | glyph edges of 12 px JetBrains Mono, as `code-block`, over tinted rows, and the header's file glyph; the reference is built from CodeBlock's markup (the native diff line has no web component) |

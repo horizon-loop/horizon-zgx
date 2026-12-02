@@ -59,17 +59,17 @@ fn fill(input: FillInput) -> vec4<f32> {
 	return vec4<f32>(p.rgb / max(p.a, 0.00001), p.a);
 }]])
 
--- Per size: label type and icon edge (web SIZE: `text-hz-sm [&_svg]:size-3.5`,
--- `text-hz-base [&_svg]:size-4`, `text-hz-md [&_svg]:size-4`; the icon
--- edges are literals there too).
+-- hz-literal: per size, label type and icon edge (web SIZE: `text-hz-sm
+-- [&_svg]:size-3.5`, `text-hz-base [&_svg]:size-4`, `text-hz-md
+-- [&_svg]:size-4`; the icon edges are literals there too).
 local TYPE = {
 	sm = { size = "$horizon.text.sm.size", line = "$horizon.text.sm.line", icon = 14 },
 	md = { size = "$horizon.text.base.size", line = "$horizon.text.base.line", icon = 16 },
 	lg = { size = "$horizon.text.md.size", line = "$horizon.text.md.line", icon = 16 },
 }
 
--- Interaction looks (web VARIANT/STATE): opacity, brightness and the 0.97
--- press scale are literals there too.
+-- hz-literal: interaction looks (web VARIANT/STATE): opacity, brightness
+-- and the 0.97 press scale are literals there too.
 local PRESS = 0.97
 local LOOK: { [Variant]: { [string]: any } } = {
 	primary = {
@@ -96,7 +96,7 @@ local LOOK: { [Variant]: { [string]: any } } = {
 	},
 	ghost = {
 		-- (Fully transparent: no fill at rest.)
-		bg = "#00000000",
+		bg = "transparent",
 		color = "$horizon.color.fg_muted",
 		shadow = false,
 		inset_shadow = false,
@@ -158,8 +158,8 @@ local FILL: { [Variant]: { [string]: any } } = {
 local SPINNER = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity="0.2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>]]
 
 local function spinner(edge: number): Node
-	-- One turn each 0.8 s (web hz-animate-spin), only while it shows; still
-	-- under reduced motion.
+	-- hz-literal: one turn each 0.8 s (web hz-animate-spin, a literal
+	-- there too), only while it shows; still under reduced motion.
 	local turn = if ui.prefers.reduced_motion:peek()
 		then nil
 		else ui.loop { from = 0, to = 360, duration = 800, ease = "linear", yoyo = false }

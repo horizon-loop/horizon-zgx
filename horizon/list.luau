@@ -58,7 +58,7 @@ local function lead(spec: Lead): Node
 		bg = t.tint,
 		aria_hidden = true,
 		class = "hz-row-lead",
-		-- (The web's icon boxes are literals too: 16, 20 large.)
+		-- hz-literal: the web's icon boxes are literals too, 16 and 20 large.
 		icons.svg(spec.icon, { size = if spec.large then 20 else 16, tint = t.fg }),
 	}
 end
@@ -137,6 +137,7 @@ local HzRow = ui.component(function(props: RowProps): Node
 		table.insert(body, ui.row { shrink = 0, items = "center", gap = "$horizon.space.12", table.unpack(trailing) })
 	end
 	if props.chevron then
+		-- hz-literal: the web's chevron box is a literal 16 too.
 		table.insert(body, icons.svg(props.chevron, { size = 16, tint = "$horizon.color.fg_muted", shrink = 0 }))
 	end
 	local inner: { [any]: any } = {

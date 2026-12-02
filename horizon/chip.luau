@@ -19,7 +19,7 @@ export type Props = {
 	action: (() -> ())?,
 }
 
--- Pressed scale (native HzPressStyle, the web buttons' 0.97: a literal there too).
+-- hz-literal: pressed scale (native HzPressStyle, the web buttons' 0.97: a literal there too).
 local PRESS = 0.97
 
 return ui.component(function(props: Props): Node
@@ -42,7 +42,7 @@ return ui.component(function(props: Props): Node
 		color = "$horizon.color.fg",
 		-- Off: the hover fill; on, the keycap layer below covers it.
 		bg = function(): string
-			return if on() then "#00000000" else "$horizon.color.hover"
+			return if on() then "transparent" else "$horizon.color.hover"
 		end,
 		active = { scale = PRESS },
 		on_click = function()

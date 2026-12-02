@@ -238,15 +238,15 @@ local Presented = ui.component(function(props: Props): Node
 			},
 			-- zgx-lint: allow(window-size-layout)
 			w = if bottom then function()
-					return window().width - 2 * inset
+					return window().width - inset - inset
 				end else width,
 			-- zgx-lint: allow(window-size-layout)
 			h = if bottom then nil else function()
-				return window().height - 2 * inset
+				return window().height - inset - inset
 			end,
 			-- zgx-lint: allow(window-size-layout)
 			max_h = function()
-				return (window().height - 2 * inset) * (if bottom then max else 1)
+				return (window().height - inset - inset) * (if bottom then max else 1)
 			end,
 			p = 0,
 			gap = 0,

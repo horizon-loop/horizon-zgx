@@ -23,7 +23,7 @@ export type Props = {
 	disabled: any?,
 }
 
-local PRESS = 0.9
+local PRESS = 0.9 -- hz-literal: the pressed key's scale (web `scale-90`)
 
 local function with(base: { [string]: any }, more: { [any]: any }): { [any]: any }
 	for k, v in base do
@@ -87,6 +87,8 @@ return ui.component(function(props: Props): Node
 			else function(): number
 				return if on() then travel else 0
 			end,
+		-- hz-literal: the grip's two 1-point ridges, left edges at the
+		-- centre −2 and +1 (web Switch, literals there too).
 		ridge(-2),
 		ridge(1),
 	}))
@@ -103,7 +105,7 @@ return ui.component(function(props: Props): Node
 		bg = "$horizon.color.accent_solid",
 		shadow = "$horizon.shadow.fill",
 		inset_shadow = "$horizon.inset.fill",
-		hover = { brightness = 1.1 },
+		hover = { brightness = 1.1 }, -- hz-literal: web `hover:brightness-110`
 		opacity = if fade
 			then ui.tween(is_on, { from = 0, to = 1, duration = fade.duration, ease = fade.ease })
 			else function(): number

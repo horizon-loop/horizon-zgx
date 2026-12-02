@@ -110,7 +110,7 @@ local function quoted(q: string, lines: boolean, closed: boolean, min: number?):
 				if nxt == "" or nxt == "\n" then
 					break
 				end
-				j += 2
+				j += 2 -- hz-literal: past the escape and its character
 			elseif c == q or (c == "\n" and not lines) then
 				break
 			else
@@ -161,7 +161,7 @@ local function at_annotation(s: string, i: number): number?
 	if byte(s, i) ~= "@" or not string.find(byte(s, i + 1), "^[%a_]") then
 		return nil
 	end
-	local _, e = string.find(s, "^[%w_.]*", i + 2)
+	local _, e = string.find(s, "^[%w_.]*", i + 2) -- hz-literal: past `@` and its first letter
 	return e
 end
 

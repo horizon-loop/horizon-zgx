@@ -101,6 +101,20 @@ return ui.column {
 		w = 480,
 		horizon.HzCodeBlock { title = "a.kt", code = "val a = 1", language = "kotlin" },
 	},
+	-- A diff narrower than its longest line: the text scrolls sideways, the
+	-- tints span the body.
+	ui.column {
+		id = "code-diff",
+		w = 240,
+		horizon.HzCodeBlock {
+			title = "b.kt",
+			lines = {
+				{ hunk = "@@ -1,2 +1,2 @@" },
+				{ text = "val a = 1", kind = "remove" },
+				{ text = "val a = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)", kind = "add" },
+			},
+		},
+	},
 	horizon.HzSheet {
 		open = sheet_open,
 		title = "Settings",

@@ -13,7 +13,7 @@ M.HEIGHT = {
 	lg = "$horizon.size.control_lg",
 } :: { [Size]: string }
 
--- A pill's radius: as round as the box allows.
+-- hz-literal: a pill's radius, as round as the box allows.
 local PILL = 9999
 
 -- A radius or inset in points: a number, or a token ("$horizon.radius.card").
@@ -23,7 +23,7 @@ function M.points(v: any): number
 	elseif v == "$radius.full" then
 		return PILL
 	end
-	return (ui.theme.get(string.sub(v, 2)) :: number?) or 0
+	return (ui.theme.get(string.sub(v, 2)) :: number?) or 0 -- hz-literal: past the `$`
 end
 
 -- The corner inside `outer`, `...` in from its edge (a border, then
@@ -67,7 +67,7 @@ M.ring = {
 
 -- Controls step: what the controls share beyond corners and the ring.
 
--- The one disabled look (web lib/disabled.ts `opacity-45`, a literal
+-- hz-literal: the one disabled look (web lib/disabled.ts `opacity-45`, a literal
 -- there too): the control dimmed as a whole, with no hover and no focus.
 M.DISABLED_OPACITY = 0.45
 

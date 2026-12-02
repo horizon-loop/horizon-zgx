@@ -1,0 +1,5 @@
+# zgx's rust-version at the pinned rev (its Cargo.toml): the toolchain CI
+# and the harness build with.
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"

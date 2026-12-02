@@ -27,8 +27,8 @@ export type Props = {
 	fills_width: boolean?,
 }
 
--- Per size (web ITEM): label type and icon edge (`[&_svg]:size-3`, `-3.5`,
--- `-4`: literals there too).
+-- hz-literal: per size (web ITEM), label type and icon edge (`[&_svg]:size-3`,
+-- `-3.5`, `-4`: literals there too).
 local TYPE = {
 	sm = { size = "$horizon.text.xs.size", line = "$horizon.text.xs.line", icon = 12 },
 	md = { size = "$horizon.text.sm.size", line = "$horizon.text.sm.line", icon = 14 },

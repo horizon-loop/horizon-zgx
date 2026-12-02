@@ -1,0 +1,67 @@
+name: Release
+
+# A release is a tag `v<version>` on main whose version is CHANGELOG.md's top entry (`## <version> — <date>`). This
+# checks both and creates the GitHub release with that entry as its notes. Nothing else is published.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release from CHANGELOG.md
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag is v + CHANGELOG.md's top version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^## \([0-9][^ ]*\) .*/\1/p' CHANGELOG.md | head -n 1)
+          if [ -z "$version" ]; then
+            echo "::error::no '## <version> — <date>' entry in CHANGELOG.md"
+            exit 1
+          fi
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG does not match CHANGELOG.md's top version $version (expected v$version)"
+            exit 1
+          fi
+          echo "tag $TAG = CHANGELOG.md $version"
+
+      - name: Tagged commit is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          commit=$(git rev-parse "refs/tags/$TAG^{commit}")
+          git rev-parse --verify --quiet origin/main > /dev/null || { echo "::error::origin/main not fetched"; exit 1; }
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$TAG ($commit) is not on main"
+            exit 1
+          fi
+          echo "$TAG ($commit) is on main"
+
+      - name: Release notes (the top CHANGELOG.md entry)
+        run: |
+          awk '/^## / { n++ } n == 1 && !/^## / { print }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md's top entry is empty"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

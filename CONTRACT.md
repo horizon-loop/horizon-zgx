@@ -14,8 +14,12 @@ four shared lists.
 3. **Tokens only.** Colours, spacing, radii, type, shadows, heights and durations are `"$horizon.…"` tokens. No raw
    colour, padding, gap, radius, text size, weight or shadow anywhere in `horizon/`. Never a `$zeron.*` token. zgx's
    standard tokens only where zgx's own elements read them (the horizon themes map them onto Horizon's). A number
-   that has no token (a free layout width, a 1-point line, an icon's box) is allowed only where the web uses a
-   literal too; say so in a comment. A value the web derives (hover over a fill) is a declared token expression
+   that has no token (a free layout width, an icon's box, a press scale) is allowed only where the web uses a
+   literal too, or where it is no size at all (a count, a heading level, a string offset); say why in an
+   `hz-literal:` comment, on its line or on a comment line of its own above it (which covers the lines below it up
+   to the next blank line). `harness/tests/rules.rs` fails on any other number but 0 and 1 in `horizon/` (the
+   generated `tokens.luau` and `icons.luau` aside), and on any colour string (`"#…"`, `rgb(…)`, `hsl(…)`, `black`,
+   `white`; no fill is `"transparent"`). A value the web derives (hover over a fill) is a declared token expression
    (`over(…)`, `alpha(…)`, `mix(…)`) in `theme.luau`, like `horizon.depth.key_hover`.
 4. **No network, no host or plugin powers:** no `ui.fetch`, remote images, `ui.call`, `ui.invoke`, `ui.override`,
    `ui.contribute`, `ui.load_font`, zgx's `ui.toast`. Shared state keys (`ui.shared`) start with `horizon.`.
@@ -23,7 +27,8 @@ four shared lists.
    respects reduced motion (`ui.prefers.reduced_motion`). Idle costs nothing: no `ui.loop`, no clock left running, no
    `ui.every` without an end. Timers are owned by an effect and cleared in `ui.on_cleanup`.
 6. **Data changes in place:** lists are keyed `ui.each` (`key = item.id`), written with `push`/`remove`/`set_key`.
-7. **Lint clean:** `zgx lint horizon` and `zgx lint .`, and no design-lint warnings in the harness.
+7. **Lint clean:** `zgx lint horizon` and `zgx lint .`, and no design-lint finding: the gallery runs with
+   `ui.theme.strict("error")`, so a hard-coded style fails it.
 
 ## Adding a component
 
@@ -46,6 +51,7 @@ Then:
 python3 tools/generate.py --check
 zgx lint horizon && zgx lint .
 zgx test .
+cargo test --manifest-path harness/Cargo.toml --test rules --test composite   # design lint, idle, reload, literals
 node tools/render-references.mjs <id>…                                    # writes docs/reference/<id>-{light,dark}.png
 HZ_SHOTS_FILTER=<id>,… cargo test --manifest-path harness/Cargo.toml --test shots
 python3 tools/compare.py <id>…                                            # scores; sheets in shots/sheets
@@ -136,9 +142,10 @@ scale) is never typed in: add it to `tools/generate.py`, read from the web sourc
   `require("@horizon").HzTheme.setup()` and returns a node, with ids on what the test measures. See
   `tests/materials.test.luau` for reading boxes from `app:tree()`.
 - Test files by area, as the plan has them: `tests/controls.test.luau`, `tests/structure.test.luau`,
-  `tests/composite.test.luau`; idle CPU and reload rules in `harness/tests/rules.rs` (Rust `TestApp`:
-  `clock.wants_frame()` false after settling, `calls()` unchanged over 30 frames, boxes unchanged across
-  `host.reload()`).
+  `tests/composite.test.luau`. The rules are `harness/tests/rules.rs` (Rust `TestApp`, the whole gallery: every
+  story in both themes): no design-lint finding and no warning; idle (`clock.wants_frame()` false after settling,
+  `calls()` unchanged over 30 frames); a `host.reload()` changes no node's box (at once and 60 frames on), fetches
+  nothing and leaves it idle; no typed-in number or colour in `horizon/` (rule 3).
 
 ## API conventions
 

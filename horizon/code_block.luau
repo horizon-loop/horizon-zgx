@@ -87,13 +87,12 @@ local function gutter(n: number?): Node
 end
 
 -- One row of `code`: its gutter, then its tokens 12 in from the sides.
-local function code_row(line: syntax.Line, number: number?, tinted: boolean): Node
+local function code_row(line: syntax.Line, number: number?): Node
 	return ui.row {
-		bg = if tinted and line.diff then TINT[line.diff] else nil,
+		h = "$horizon.code.line",
 		items = "start",
 		if number then gutter(number) else nil,
 		ui.row {
-			grow = 1,
 			pl = if number then nil else "$horizon.space.12",
 			pr = "$horizon.space.12",
 			code_text(line.tokens),
@@ -108,11 +107,10 @@ local function diff_row(line: DiffLine, language: string?, numbers: boolean): No
 		then (syntax.highlight(line.text, language)[1] or { tokens = {} }).tokens
 		else { { text = line.text } }
 	return ui.row {
-		bg = TINT[kind],
+		h = "$horizon.code.line",
 		items = "start",
 		if numbers then gutter(line.number) else nil,
 		ui.row {
-			grow = 1,
 			pl = if numbers then nil else "$horizon.space.12",
 			pr = "$horizon.space.12",
 			ui.row {
@@ -132,23 +130,36 @@ local function diff_row(line: DiffLine, language: string?, numbers: boolean): No
 	}
 end
 
--- A hunk header: muted mono on `hover`, a line above.
-local function hunk_row(text: string): Node
+-- A hunk header's text: muted mono, 6 in above and below (its `hover` fill
+-- and the line above are its backdrop's, `hunk_tint`).
+local function hunk_row(text: string, height: number): Node
 	return ui.row {
-		bg = "$horizon.color.hover",
-		border_sides = { 1, 0, 0, 0 },
-		border_color = "$horizon.color.line",
+		h = height,
 		py = "$horizon.space.6",
 		px = "$horizon.space.12",
 		ui.text {
 			text,
 			literal = true,
-			truncate = true,
 			font = "$horizon.font.mono",
 			text_size = "$horizon.text.sm.size",
 			line_height = "$horizon.code.line",
 			color = "$horizon.color.fg_muted",
 		},
+	}
+end
+
+-- A line's backdrop: its diff tint (or nothing) the body's width.
+local function tint(fill: string?): Node
+	return ui.div { h = "$horizon.code.line", bg = fill }
+end
+
+-- A hunk header's backdrop: `hover` with the web's `hz-hairline-t` (an
+-- inset shadow, so no taller) as a 1-point `line` along its top.
+local function hunk_tint(height: number): Node
+	return ui.column {
+		h = height,
+		bg = "$horizon.color.hover",
+		ui.div { h = 1, bg = "$horizon.color.line" },
 	}
 end
 
@@ -185,22 +196,31 @@ return ui.component(function(props: Props): Node
 	end
 
 	local language = props.language or (if props.lines then nil elseif props.code then "plain" else nil)
+	-- Two layers a row each, the same heights: the backdrop (diff tints,
+	-- hunk fills) spans the body's width and stays, the text over it scrolls
+	-- sideways. So a tint runs the whole row however long its line, as the
+	-- web's `min-w-max` rows do: zgx's scroll content is only as wide as
+	-- its longest line, not the viewport (docs/Gaps.md).
 	local rows: { Node } = {}
-	local line_h = control.points("$horizon.code.line")
-	-- The rows' height: a line each, a hunk header 6 more above and below,
-	-- and the body's 10 above and below.
-	local body_height = 2 * control.points("$horizon.space.10")
+	local tints: { Node } = {}
+	local pad = control.points("$horizon.space.6")
+	local hunk_h = control.points("$horizon.code.line") + pad + pad
 	if props.lines then
 		local numbers = props.show_line_numbers == true
 		for _, line in props.lines do
 			local l = line :: any
-			table.insert(rows, if l.hunk then hunk_row(l.hunk) else diff_row(l, props.language, numbers))
-			body_height += line_h + (if l.hunk then 2 * control.points("$horizon.space.6") else 0)
+			if l.hunk then
+				table.insert(rows, hunk_row(l.hunk, hunk_h))
+				table.insert(tints, hunk_tint(hunk_h))
+			else
+				table.insert(rows, diff_row(l, props.language, numbers))
+				table.insert(tints, tint(TINT[l.kind or "context"]))
+			end
 		end
 	else
 		for i, line in syntax.highlight(props.code or "", language or "plain") do
-			table.insert(rows, code_row(line, if props.show_line_numbers then i else nil, language == "diff"))
-			body_height += line_h
+			table.insert(rows, code_row(line, if props.show_line_numbers then i else nil))
+			table.insert(tints, tint(if language == "diff" and line.diff then TINT[line.diff] else nil))
 		end
 	end
 
@@ -266,14 +286,12 @@ return ui.component(function(props: Props): Node
 				}
 			),
 		},
-		-- The body (web `py-2.5 font-hz-mono text-hz-sm leading-5`). Long
-		-- lines clip: in zgx's sideways scroll the rows' tints stop at their
-		-- text (docs/Gaps.md).
-		ui.column {
-			h = body_height,
+		-- The body (web `py-2.5 font-hz-mono text-hz-sm leading-5`, rows
+		-- `min-w-max`): long lines scroll sideways.
+		ui.overlay {
 			py = "$horizon.space.10",
-			overflow = "hidden",
-			table.unpack(rows),
+			ui.column { table.unpack(tints) },
+			ui.scroll_x { ui.column { table.unpack(rows) } },
 		},
 	}
 end)

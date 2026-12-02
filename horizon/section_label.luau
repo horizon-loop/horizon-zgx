@@ -17,7 +17,7 @@ return ui.component(function(props: Props): Node
 		pt = if string.sub(top, 1, 1) == "$" then top else `$horizon.{top}`,
 		pb = "$horizon.space.8",
 		role = "heading",
-		heading = 2,
+		heading = 2, -- hz-literal: a heading level
 		label = props.text,
 		ui.text {
 			-- (zgx has no text-transform: the web's `uppercase`, applied here.)

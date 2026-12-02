@@ -153,6 +153,20 @@ test("Copy writes the code and reads Copied for a while", function()
 	expect(app:has('#code >> "Copy"')).to_be(true)
 end)
 
+test("a code block's long line scrolls sideways, its rows a line each", function()
+	local app = mount(FIXTURE)
+	local tree = app:tree("#code-diff")
+	local block = boxes(app:tree())["code-diff"]
+	local sx, sw, sh = string.match(tree, "scroll (%-?[%d.]+),[%-%d.]+ ([%d.]+)x([%d.]+)")
+	expect(tonumber(sx)).to_be(block.x)
+	expect(tonumber(sw)).to_be(block.w)
+	-- A hunk header (a line and 6 above and below), then two lines.
+	expect(tonumber(sh)).to_be(32 + 20 + 20)
+	local lx, lw = string.match(tree, 'text "val a = listOf[^"]*" (%-?[%d.]+),[%-%d.]+ ([%d.]+)x')
+	expect(tonumber(lx) + tonumber(lw) > block.x + block.w).to_be(true)
+	expect(app:error()).to_be_nil()
+end)
+
 test("the action bar's two buttons share its width", function()
 	local app = mount(FIXTURE)
 	local tree = app:tree("#action-bar")
