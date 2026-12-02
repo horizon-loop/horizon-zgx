@@ -65,4 +65,50 @@ M.ring = {
 	outline_color = "$horizon.color.focus_ring",
 } :: { [string]: any }
 
+-- Controls step: what the controls share beyond corners and the ring.
+
+-- The one disabled look (web lib/disabled.ts `opacity-45`, a literal
+-- there too): the control dimmed as a whole, with no hover and no focus.
+M.DISABLED_OPACITY = 0.45
+
+-- Whether `v` is a state (`ui.state`, `ui.use_state`, `ui.computed`).
+function M.is_state(v: any): boolean
+	return type(v) == "userdata" or (type(v) == "table" and getmetatable(v) ~= nil and v.get ~= nil)
+end
+
+-- A prop that may be a value, a state or a function, as it is now:
+-- read in a function property or a computed, it follows the prop.
+function M.value(v: any): any
+	if type(v) == "function" then
+		return v()
+	elseif M.is_state(v) then
+		return v:get()
+	end
+	return v
+end
+
+-- A binding prop (native `Binding<T>`: `is_on`, `selection`, `text`) as a
+-- state the control reads and writes: the caller's state, or for a plain
+-- value (or none) the instance's own holding it. Call it in a component's
+-- build.
+function M.binding(v: any, default: any): any
+	if M.is_state(v) then
+		return v
+	end
+	return ui.use_state(if v == nil then default else v)
+end
+
+-- A tween's options from horizon tokens (`"horizon.duration.3"`,
+-- `"horizon.ease.out"`), or nil under reduced motion: then nothing moves,
+-- a change lands at once. Decided as the control is built.
+function M.motion(duration: string, ease: string): { duration: number, ease: string }?
+	if ui.prefers.reduced_motion:peek() then
+		return nil
+	end
+	return {
+		duration = ui.theme.get(duration) :: number,
+		ease = ui.theme.get(ease) :: string,
+	}
+end
+
 return M

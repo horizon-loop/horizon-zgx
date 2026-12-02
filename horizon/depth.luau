@@ -60,18 +60,10 @@ local function with(base: Recipe, more: Recipe): Recipe
 	return out
 end
 
-local KEY_DOWN: Recipe = {
-	bg = "$horizon.color.key_down",
-	shader_params = { "$horizon.color.key_down", "$horizon.color.key_down" },
-	shadow = "$horizon.shadow.key_down",
-	inset_shadow = "$horizon.inset.key_down",
-}
-
 local recipes: { [Kind]: Recipe } = {
 	-- A keycap at rest (web `hz-key`): the key gradient, its ring and drop,
-	-- the lit top edge. Hovered and held looks are `M.key_face` and
-	-- `key_down`: zgx's `hover`/`active` styles can't restyle a fill shader,
-	-- so an interactive key follows its own hover and press state.
+	-- the lit top edge. An interactive key (hovered, held, toggled on) is
+	-- `M.live_key`: a fill shader's colours can't follow state here.
 	key = with(vertical("horizon.gradient.key"), {
 		shadow = "$horizon.shadow.key",
 		inset_shadow = "$horizon.inset.key",
@@ -80,9 +72,9 @@ local recipes: { [Kind]: Recipe } = {
 	-- A keycap held down or toggled on (web `hz-key` pressed): flat key-down
 	-- fill, inner shadow, one press lower.
 	key_down = {
-		bg = KEY_DOWN.bg,
-		shadow = KEY_DOWN.shadow,
-		inset_shadow = KEY_DOWN.inset_shadow,
+		bg = "$horizon.color.key_down",
+		shadow = "$horizon.shadow.key_down",
+		inset_shadow = "$horizon.inset.key_down",
 		rounded = "$horizon.radius.key",
 		y = "$horizon.press.y",
 	},
@@ -150,17 +142,110 @@ local NUMERIC = { y = true }
 
 local M = {}
 
--- A keycap's `shader_params` for its state: hovered tints the face (web
--- `bg-hz-key-hover`); down is the flat key-down fill. For an interactive
--- key: `shader_params = function() return hzDepth.key_face(hovered:get(), down:get()) end`
--- with `key` as its recipe, and `key_down`'s shadows while down.
-local FACE = {
-	rest = { "$horizon.gradient.key.top", "$horizon.gradient.key.bottom" },
-	hover = { "$horizon.depth.key_hover.top", "$horizon.depth.key_hover.bottom" },
-	down = KEY_DOWN.shader_params,
-}
-function M.key_face(hovered: boolean, down: boolean?): { string }
-	return if down then FACE.down elseif hovered then FACE.hover else FACE.rest
+-- Whether a prop (a value, a state or a function) is on now; tracked where
+-- read.
+local function on(v: any): boolean
+	return control.value(v) == true
+end
+
+-- An interactive keycap (web `hz-key` with its :hover, :active and
+-- [aria-pressed] looks): adds `key`'s recipe to `props` and lays a face
+-- over its gradient, as the first child, that follows the key's state:
+-- the hover tint over the key gradient (the web's `linear-gradient(hover,
+-- hover), key` layering), the flat key-down fill while held or toggled on.
+-- The face carries the inset shadows (lit edge, key-down well) so they stay
+-- over it; the key takes `key_down`'s outer shadows and sinks a press
+-- while down. (zgx's `shader_params` take no function, and `hover` and
+-- `active` can't restyle a fill shader: docs/Gaps.md.)
+--
+--   ui.row(hzDepth.live_key({ on_click = go, h = …, label }, { selected = is_on }))
+--
+-- `state` (each a value, a state or a function; all optional): `hovered`
+-- and `down`, else the key keeps its own from the pointer (call it in a
+-- component's build: it uses `ui.use_state`); `selected`, toggled on (sunk
+-- whatever the pointer does); `disabled`, no hover or press look.
+-- Returns `props`.
+function M.live_key(props: { [any]: any }, state: { [string]: any }?): { [any]: any }
+	local s = state or {}
+	local hovered, down = s.hovered, s.down
+	if hovered == nil then
+		local own = ui.use_state(false)
+		hovered = own
+		local before = props.on_hover
+		props.on_hover = function(inside: boolean)
+			own:set(inside)
+			if before then
+				before(inside)
+			end
+		end
+	end
+	if down == nil then
+		local own = ui.use_state(false)
+		down = own
+		local pressed, released, left = props.on_press, props.on_release, props.on_hover
+		props.on_press = function(e)
+			if not on(s.disabled) then
+				own:set(true)
+			end
+			if pressed then
+				pressed(e)
+			end
+		end
+		props.on_release = function(e)
+			own:set(false)
+			if released then
+				released(e)
+			end
+		end
+		props.on_hover = function(inside: boolean)
+			if not inside then
+				own:set(false)
+			end
+			if left then
+				left(inside)
+			end
+		end
+	end
+	local function sunk(): boolean
+		return on(down) or on(s.selected)
+	end
+	M.apply("key", props)
+	props.relative = true
+	props.inset_shadow = false
+	props.shadow = function(): string
+		return if sunk() then "$horizon.shadow.key_down" else "$horizon.shadow.key"
+	end
+	local press = control.points("$horizon.press.y")
+	props.y = function(): number
+		return if sunk() then press else 0
+	end
+	table.insert(
+		props,
+		1,
+		ui.div {
+			absolute = true,
+			left = 0,
+			top = 0,
+			right = 0,
+			bottom = 0,
+			rounded = props.rounded,
+			pointer_events = "none",
+			aria_hidden = true,
+			bg = function(): string
+				if sunk() then
+					return "$horizon.color.key_down"
+				elseif on(hovered) and not on(s.disabled) then
+					return "$horizon.color.hover"
+				end
+				-- (Fully transparent: the key gradient shows.)
+				return "#00000000"
+			end,
+			inset_shadow = function(): string
+				return if sunk() then "$horizon.inset.key_down" else "$horizon.inset.key"
+			end,
+		}
+	)
+	return props
 end
 
 -- The recipe of `kind`, to read (never change it).

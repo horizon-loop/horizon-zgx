@@ -22,6 +22,27 @@ export type Story = {
 
 local modules: { { Story } } = {
 	require("@self/depth"),
+	-- Controls.
+	require("@self/button"),
+	require("@self/icon_button"),
+	require("@self/segmented"),
+	require("@self/chip"),
+	require("@self/tag"),
+	require("@self/switch"),
+	require("@self/field"),
+	-- Structure.
+	require("@self/list"),
+	require("@self/card"),
+	require("@self/section_label"),
+	require("@self/large_title"),
+	require("@self/nav_bar"),
+	require("@self/tab_bar"),
+	-- Composite.
+	require("@self/sheet"),
+	require("@self/toast"),
+	require("@self/composer"),
+	require("@self/action_bar"),
+	require("@self/code_block"),
 }
 
 local list: { Story } = {}

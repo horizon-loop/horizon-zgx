@@ -87,6 +87,8 @@ def model(native, web):
     d = gen.desktop_model()
     d["focus"] = focus_ring(web)
     d["press"] = key_press(web)
+    d["composite"] = composite_metrics(native, web)  # Composite step (HzSheet, HzToast, HzComposer, HzCodeBlock)
+    d["controls"] = control_metrics(gen, d, native, web)  # Controls step (ZgxControls)
     return gen, d
 
 
@@ -149,6 +151,108 @@ def key_press(web):
     return float(re.search(r"translateY\(([\d.]+)px\)", rule).group(1))
 
 
+# --- Composite step: free sizes and times of HzSheet, HzToast, HzComposer and HzCodeBlock (`horizon.sheet.*`,
+# `.toast.*`, `.code.*`, `.composer.*`), read from the web components (and horizon-native's diff line). ---
+def composite_metrics(native, web):
+    """Each value read from the source that defines it (Tailwind spacing is 4 per step; times in ms)."""
+    comp = web / "src/components"
+
+    def find(path, pattern):
+        m = re.search(pattern, path.read_text())
+        assert m, f"{path}: no match for {pattern}"
+        return float(m.group(1))
+
+    sheet, toast, code = comp / "overlays/Sheet.tsx", comp / "feedback/Toast.tsx", comp / "ai/CodeBlock.tsx"
+    return {
+        "sheet": {
+            # Sheet.tsx `width = 420` (left and right panels) and `max-h-[85vh]` (bottom panels, a fraction here).
+            "width": find(sheet, r"width = (\d+),"),
+            "max": find(sheet, r"max-h-\[(\d+)vh\]") / 100,
+        },
+        "toast": {
+            # Toast.tsx: the card's `w-[360px]`, the ai tone's `w-0.5` edge bar, `DEFAULT_MS` before it goes,
+            # `EXIT_MS` of its fade out.
+            "width": find(toast, r"flex w-\[(\d+)px\]"),
+            "bar": find(toast, r"left-0 w-([\d.]+) bg-hz-ai") * 4,
+            "duration": find(toast, r"const DEFAULT_MS = (\d+);"),
+            "exit": find(toast, r"const EXIT_MS = (\d+);"),
+        },
+        "code": {
+            # CodeBlock.tsx: header `h-8`, body rows `leading-5`, line-number gutter `w-9`, "Copied" held 1500 ms.
+            "header": find(code, r"flex h-(\d+) shrink-0 items-center") * 4,
+            "line": find(code, r"text-hz-sm leading-(\d+)") * 4,
+            "gutter": find(code, r"data-line-number=\"\" aria-hidden=\"true\" className=\"w-(\d+)") * 4,
+            "copied": find(code, r"setCopied\(false\), (\d+)\)"),
+            # horizon-native HzDiffLine: the sign column, `frame(width: 16`.
+            "sign": find(native / "ios/Sources/HorizonMobile/Components/HzCode.swift",
+                         r"Text\(verbatim: sign\)\.foregroundStyle\(signColor\)\.frame\(width: (\d+)"),
+        },
+        # PromptComposer.tsx `maxRows={10}`: the text grows to this many lines, then scrolls.
+        "composer": {"rows": find(comp / "ai/PromptComposer.tsx", r"maxRows=\{(\d+)\}")},
+    }
+# --- end Composite step ---
+
+
+# --- Controls step: metrics the controls use that no shared token holds (`horizon.button.*`, `.segmented.*`,
+# `.switch.*`, `.badge.*`, `.dot`), each read from the web component (Tailwind spacing classes: `px-3.5` is 14,
+# `h-[30px]` 30) or, where the web has none, horizon-native's mobile tokens. ---
+def tw_class(text, prefix):
+    """The value in points of the one `prefix-*` spacing class in `text`: `px-3.5` → 14, `p-[3px]` → 3."""
+    found = re.findall(rf"(?<![\w-]){re.escape(prefix)}-(\[[\d.]+px\]|[\d.]+)(?![\w.])", text)
+    assert len(found) == 1, f"expected one {prefix}-* class in {text!r}, found {found}"
+    v = found[0]
+    return float(v[1:-3]) if v.startswith("[") else float(v) * 4
+
+
+def tsx_map(source, const):
+    """`const NAME… = { sm: "…", md: "…" }` → {key: class string}."""
+    body = re.search(rf"const {const}\b[^=]*=\s*\{{(.*?)\}}( as const)?;", source, re.S).group(1)
+    return dict(re.findall(r'(\w+):\s*"([^"]*)"', body))
+
+
+def control_metrics(gen, d, native, web):
+    comp = web / "src/components"
+    button = tsx_map((comp / "actions/Button.tsx").read_text(), "SIZE")
+    seg_src = (comp / "actions/SegmentedControl.tsx").read_text()
+    seg = tsx_map(seg_src, "ITEM")
+    seg_track = re.search(r'"hz-well relative inline-flex[^"]*"', seg_src).group(0)
+    sw_src = (comp / "inputs/Switch.tsx").read_text()
+    track, thumb = tsx_map(sw_src, "TRACK"), tsx_map(sw_src, "THUMB")
+    sw_root = re.search(r'"relative flex shrink-0 items-center rounded-full[^"]*"', sw_src).group(0)
+    badge_src = (comp / "data/Badge.tsx").read_text()
+    badge = tsx_map(badge_src, "SIZE")["md"]
+    badge_base = re.search(r'"inline-flex shrink-0 items-center gap-[^"]*"', badge_src).group(0)
+    mobile = json.loads((native / "tokens/horizon-mobile.tokens.json").read_text())
+    # The switch key's two grip ridges: one colour in both themes (Switch.tsx GRIP `bg-[oklch(…)]`, "the knob is
+    # light in both themes"), added to each scheme's colours as `horizon.color.switch_grip`.
+    grip = re.search(r"before:bg-\[(oklch\([^\]]*\))\]", sw_src).group(1).replace("_", " ")
+    for t in d["colors"]:
+        d["colors"][t]["switch-grip"] = (grip, gen.css_color(grip, {}))
+    return {
+        # Button side padding per size (Button.tsx SIZE: px-3, px-3.5, px-[18px]).
+        "button": {"px": {s: tw_class(c, "px") for s, c in button.items()}},
+        # SegmentedControl: the track's inset (p-[3px]), each item's height and side padding (ITEM).
+        "segmented": {
+            "inset": tw_class(seg_track, "p"),
+            "item": {s: tw_class(c, "h") for s, c in seg.items()},
+            "px": {s: tw_class(c, "px") for s, c in seg.items()},
+        },
+        # Switch (E2 grip key): track W×H, key (K+4)×K and its travel per size (TRACK, THUMB); the track's
+        # inset (p-0.5).
+        "switch": {
+            "inset": tw_class(sw_root, "p"),
+            **{s: {"w": tw_class(track[s], "w"), "h": tw_class(track[s], "h"),
+                   "key_w": tw_class(thumb[s], "w"), "key_h": tw_class(thumb[s], "h"),
+                   "travel": tw_class(thumb[s], "data-[state=checked]:translate-x")} for s in track},
+        },
+        # Badge md (HzTag's sizes): height, side padding, gap.
+        "badge": {"h": tw_class(badge, "h"), "px": tw_class(badge, "px"), "gap": tw_class(badge_base, "gap")},
+        # A tag's status dot (horizon-native mobile `size.dot`; the web Badge has none).
+        "dot": mobile["size"]["dot"],
+    }
+# --- end Controls step ---
+
+
 def metric_tokens(d):
     """The scheme-independent `horizon.*` groups (numbers and easings)."""
     text = {}
@@ -162,10 +266,13 @@ def metric_tokens(d):
         "size_compact": {name(n): v for n, v in d["sizeCompact"].items()},
         "text": text,
         "weight": {**d["weight"], "caps": d["capsWeight"]},
-        "duration": {name(n): v for n, v in d["duration"].items()},
+        # (Steps 1-3 keep their numbers: name() turns digits into shadow levels.)
+        "duration": {(n if n.isdigit() else name(n)): v for n, v in d["duration"].items()},
         "ease": {name(n): "cubicBezier(" + ", ".join(num(x) for x in v) + ")" for n, v in d["easing"].items()},
         "focus": d["focus"],
         "press": {"y": d["press"]},
+        **d["composite"],  # Composite step
+        **d["controls"],  # Controls step
     }
 
 

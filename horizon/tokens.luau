@@ -117,6 +117,7 @@ function M.declare(dark: boolean)
 					caret_row = "#ffffff09",
 					selection_text = "#4992f24c",
 					scrim = "#0000008c",
+					switch_grip = "#1a1d2247",
 				},
 				shadow = {
 					elevation1 = "0 0 0 1 #ffffff12, 0 1 2 0 #00000073, 0 2 6 0 #00000040",
@@ -272,6 +273,7 @@ function M.declare(dark: boolean)
 					caret_row = "#1a1d2209",
 					selection_text = "#3c86e438",
 					scrim = "#090b0f5c",
+					switch_grip = "#1a1d2247",
 				},
 				shadow = {
 					elevation1 = "0 0 0 1 #1a1d220e, 0 1 2 0 #1a1d220a, 0 2 6 0 #1a1d2208",
@@ -450,9 +452,9 @@ function M.declare_metrics()
 				caps = 500,
 			},
 			duration = {
-				elevation1 = 120,
-				elevation2 = 180,
-				elevation3 = 260,
+				["1"] = 120,
+				["2"] = 180,
+				["3"] = 260,
 				press = 90,
 			},
 			ease = {
@@ -467,6 +469,69 @@ function M.declare_metrics()
 			press = {
 				y = 1,
 			},
+			sheet = {
+				width = 420,
+				max = 0.85,
+			},
+			toast = {
+				width = 360,
+				bar = 2,
+				duration = 5000,
+				exit = 160,
+			},
+			code = {
+				header = 32,
+				line = 20,
+				gutter = 36,
+				copied = 1500,
+				sign = 16,
+			},
+			composer = {
+				rows = 10,
+			},
+			button = {
+				px = {
+					sm = 12,
+					md = 14,
+					lg = 18,
+				},
+			},
+			segmented = {
+				inset = 3,
+				item = {
+					sm = 20,
+					md = 24,
+					lg = 30,
+				},
+				px = {
+					sm = 10,
+					md = 12,
+					lg = 16,
+				},
+			},
+			switch = {
+				inset = 2,
+				sm = {
+					w = 28,
+					h = 16,
+					key_w = 16,
+					key_h = 12,
+					travel = 8,
+				},
+				md = {
+					w = 36,
+					h = 20,
+					key_w = 20,
+					key_h = 16,
+					travel = 12,
+				},
+			},
+			badge = {
+				h = 22,
+				px = 10,
+				gap = 4,
+			},
+			dot = 6,
 		},
 	}
 end

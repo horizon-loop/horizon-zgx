@@ -1,0 +1,279 @@
+-- HzCodeBlock: a fenced code surface (web: horizon-ui `CodeBlock`,
+-- components/ai/CodeBlock.tsx; desktop `HzCodeBlock`, native `HzCodeBlock`
+-- with `HzDiffLine` / `HzDiffHunk`). A panel header (icon, title, the
+-- language in caps, an optional tag, Copy) over a mono body on the inset
+-- well, card radius.
+--
+--   HzCodeBlock { title = "RateTable.kt", code = source, language = "kotlin" }
+--   HzCodeBlock { title = "RateTable.kt", badge = "+2 −1", lines = {
+--       { hunk = "@@ -4,6 +4,7 @@" },
+--       { text = "val cache = HashMap()", kind = "remove", number = 4 },
+--       { text = "val cache = LruCache(64)", kind = "add", number = 4 },
+--   } }
+--
+-- `code` is coloured with the `horizon.color.syn_*` tokens by `language`
+-- (syntax.luau, the web's tokenizer; `diff` tints added and removed lines).
+-- `lines` are the native's diff lines: a sign column (" ", "+", "−") in
+-- fg_muted / success_fg / danger_fg on clear / success_tint / danger_tint,
+-- an optional line number, and hunk headers on `hover` with a line above;
+-- their text is coloured too when `language` is given. Copy writes the code
+-- to the clipboard and reads "Copied" for `horizon.code.copied` ms.
+
+local HzButton = require("@self/button")
+local HzTag = require("@self/tag")
+local icons = require("@self/icons")
+local syntax = require("@self/syntax")
+local control = require("@self/control")
+
+export type DiffLine = { text: string, kind: ("context" | "add" | "remove")?, number: number? }
+export type Hunk = { hunk: string }
+export type Props = {
+	title: string,
+	icon: string?,
+	badge: string?,
+	lines: { DiffLine | Hunk }?,
+	code: string?,
+	language: string?,
+	show_line_numbers: boolean?,
+}
+
+local SIGN = { context = " ", add = "+", remove = "\u{2212}" }
+local SIGN_COLOR = {
+	context = "$horizon.color.fg_muted",
+	add = "$horizon.color.success_fg",
+	remove = "$horizon.color.danger_fg",
+}
+local TINT = { add = "$horizon.color.success_tint", remove = "$horizon.color.danger_tint" }
+
+-- A line's tokens as coloured runs (literal: code is never a template).
+local function runs(tokens: { syntax.Token }): { any }
+	local out: { any } = { literal = true }
+	if #tokens == 0 then
+		table.insert(out, ui.span { " ", literal = true })
+	end
+	for _, t in tokens do
+		table.insert(out, ui.span { t.text, literal = true, color = syntax.COLOR[t.kind or "plain"] })
+	end
+	return out
+end
+
+local function code_text(tokens: { syntax.Token }): Node
+	local props = runs(tokens)
+	props.font = "$horizon.font.mono"
+	props.text_size = "$horizon.text.sm.size"
+	props.line_height = "$horizon.code.line"
+	props.color = "$horizon.color.fg"
+	return ui.rich(props)
+end
+
+-- The line-number gutter (web `w-9 pr-3 text-right text-hz-xs`).
+local function gutter(n: number?): Node
+	return ui.row {
+		w = "$horizon.code.gutter",
+		h = "$horizon.code.line",
+		pr = "$horizon.space.12",
+		shrink = 0,
+		justify = "end",
+		items = "center",
+		ui.text {
+			if n then tostring(n) else "",
+			literal = true,
+			font = "$horizon.font.mono",
+			text_size = "$horizon.text.xs.size",
+			color = "$horizon.color.fg_subtle",
+			tabular = true,
+		},
+	}
+end
+
+-- One row of `code`: its gutter, then its tokens 12 in from the sides.
+local function code_row(line: syntax.Line, number: number?, tinted: boolean): Node
+	return ui.row {
+		bg = if tinted and line.diff then TINT[line.diff] else nil,
+		items = "start",
+		if number then gutter(number) else nil,
+		ui.row {
+			grow = 1,
+			pl = if number then nil else "$horizon.space.12",
+			pr = "$horizon.space.12",
+			code_text(line.tokens),
+		},
+	}
+end
+
+-- A native diff line: number, sign column, text.
+local function diff_row(line: DiffLine, language: string?, numbers: boolean): Node
+	local kind = line.kind or "context"
+	local tokens = if language
+		then (syntax.highlight(line.text, language)[1] or { tokens = {} }).tokens
+		else { { text = line.text } }
+	return ui.row {
+		bg = TINT[kind],
+		items = "start",
+		if numbers then gutter(line.number) else nil,
+		ui.row {
+			grow = 1,
+			pl = if numbers then nil else "$horizon.space.12",
+			pr = "$horizon.space.12",
+			ui.row {
+				w = "$horizon.code.sign",
+				shrink = 0,
+				ui.text {
+					SIGN[kind],
+					literal = true,
+					font = "$horizon.font.mono",
+					text_size = "$horizon.text.sm.size",
+					line_height = "$horizon.code.line",
+					color = SIGN_COLOR[kind],
+				},
+			},
+			code_text(tokens),
+		},
+	}
+end
+
+-- A hunk header: muted mono on `hover`, a line above.
+local function hunk_row(text: string): Node
+	return ui.row {
+		bg = "$horizon.color.hover",
+		border_sides = { 1, 0, 0, 0 },
+		border_color = "$horizon.color.line",
+		py = "$horizon.space.6",
+		px = "$horizon.space.12",
+		ui.text {
+			text,
+			literal = true,
+			truncate = true,
+			font = "$horizon.font.mono",
+			text_size = "$horizon.text.sm.size",
+			line_height = "$horizon.code.line",
+			color = "$horizon.color.fg_muted",
+		},
+	}
+end
+
+-- The text Copy writes: `code`, else the lines' text one a row.
+local function source(props: Props): string
+	if props.code then
+		return props.code
+	end
+	local out = {}
+	for _, line in props.lines or {} do
+		local l = line :: any
+		table.insert(out, if l.hunk then l.hunk else l.text)
+	end
+	return table.concat(out, "\n")
+end
+
+return ui.component(function(props: Props): Node
+	local copied = ui.use_state(false)
+	-- "Copied" holds a while, then reads "Copy" again: the effect owns the
+	-- timer, so a second copy restarts it and unmounting stops it.
+	ui.effect(function()
+		if copied:get() then
+			ui.on_cleanup(ui.after(ui.theme.get("horizon.code.copied") :: number, function()
+				copied:set(false)
+			end))
+		end
+	end)
+
+	local function copy()
+		if ui.clipboard.write(source(props)) then
+			copied:set(false) -- (a second copy holds "Copied" anew)
+			copied:set(true)
+		end
+	end
+
+	local language = props.language or (if props.lines then nil elseif props.code then "plain" else nil)
+	local rows: { Node } = {}
+	local line_h = control.points("$horizon.code.line")
+	-- The rows' height: a line each, a hunk header 6 more above and below,
+	-- and the body's 10 above and below.
+	local body_height = 2 * control.points("$horizon.space.10")
+	if props.lines then
+		local numbers = props.show_line_numbers == true
+		for _, line in props.lines do
+			local l = line :: any
+			table.insert(rows, if l.hunk then hunk_row(l.hunk) else diff_row(l, props.language, numbers))
+			body_height += line_h + (if l.hunk then 2 * control.points("$horizon.space.6") else 0)
+		end
+	else
+		for i, line in syntax.highlight(props.code or "", language or "plain") do
+			table.insert(rows, code_row(line, if props.show_line_numbers then i else nil, language == "diff"))
+			body_height += line_h
+		end
+	end
+
+	return ui.column {
+		role = "group",
+		label = props.title,
+		bg = "$horizon.color.inset",
+		rounded = "$horizon.radius.card",
+		overflow = "hidden",
+		color = "$horizon.color.fg",
+		-- The header (web `h-8 bg-hz-panel pl-3 pr-1.5 gap-2`).
+		ui.row {
+			h = "$horizon.code.header",
+			shrink = 0,
+			bg = "$horizon.color.panel",
+			pl = "$horizon.space.12",
+			pr = "$horizon.space.6",
+			gap = "$horizon.space.8",
+			items = "center",
+			icons.svg((props.icon or "file") :: any, { tint = "$horizon.color.fg_subtle" }),
+			ui.text {
+				props.title,
+				literal = true,
+				truncate = true,
+				font = "$horizon.font.sans",
+				text_size = "$horizon.text.sm.size",
+				line_height = "$horizon.text.sm.line",
+				weight = "$horizon.weight.medium",
+				color = "$horizon.color.fg",
+			},
+			if language
+				then ui.text {
+					string.upper(if language == "plain" then "text" else language),
+					literal = true,
+					shrink = 0,
+					font = "$horizon.font.mono",
+					text_size = "$horizon.text.xs.size",
+					line_height = "$horizon.text.xs.line",
+					letter_spacing = "$horizon.text.xs.caps",
+					weight = "$horizon.weight.caps",
+					color = "$horizon.color.fg_subtle",
+				}
+				else nil,
+			ui.div { grow = 1 },
+			if props.badge then HzTag { text = props.badge } else nil,
+			ui.show(
+				copied,
+				HzButton {
+					title = "Copied",
+					label = "Copy code",
+					variant = "ghost",
+					size = "sm",
+					icon = icons.svg("check", { tint = "$horizon.color.success_fg" }),
+					action = copy,
+				},
+				HzButton {
+					title = "Copy",
+					label = "Copy code",
+					variant = "ghost",
+					size = "sm",
+					icon = "copy",
+					action = copy,
+				}
+			),
+		},
+		-- The body (web `py-2.5 font-hz-mono text-hz-sm leading-5`). Long
+		-- lines clip: in zgx's sideways scroll the rows' tints stop at their
+		-- text (docs/Gaps.md).
+		ui.column {
+			h = body_height,
+			py = "$horizon.space.10",
+			overflow = "hidden",
+			table.unpack(rows),
+		},
+	}
+end)

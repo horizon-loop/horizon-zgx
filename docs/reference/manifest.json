@@ -18,6 +18,287 @@
         "light": "depth-light.png",
         "dark": "depth-dark.png"
       }
+    },
+    "button-variants": {
+      "component": "HzButton",
+      "css": {
+        "width": 680,
+        "height": 70
+      },
+      "background": "surface",
+      "gpui": "Button/Variants",
+      "files": {
+        "light": "button-variants-light.png",
+        "dark": "button-variants-dark.png"
+      }
+    },
+    "button-sizes": {
+      "component": "HzButton",
+      "css": {
+        "width": 520,
+        "height": 76
+      },
+      "background": "surface",
+      "gpui": "Button/Sizes",
+      "files": {
+        "light": "button-sizes-light.png",
+        "dark": "button-sizes-dark.png"
+      }
+    },
+    "button-states": {
+      "component": "HzButton",
+      "css": {
+        "width": 520,
+        "height": 70
+      },
+      "background": "surface",
+      "gpui": "Button/States",
+      "files": {
+        "light": "button-states-light.png",
+        "dark": "button-states-dark.png"
+      }
+    },
+    "icon-button": {
+      "component": "HzIconButton",
+      "css": {
+        "width": 400,
+        "height": 76
+      },
+      "background": "surface",
+      "gpui": "IconButton/Variants",
+      "files": {
+        "light": "icon-button-light.png",
+        "dark": "icon-button-dark.png"
+      }
+    },
+    "segmented-control": {
+      "component": "HzSegmented",
+      "css": {
+        "width": 320,
+        "height": 160
+      },
+      "background": "surface",
+      "gpui": "SegmentedControl/Sizes",
+      "files": {
+        "light": "segmented-control-light.png",
+        "dark": "segmented-control-dark.png"
+      }
+    },
+    "chip": {
+      "component": "HzChip",
+      "css": {
+        "width": 400,
+        "height": 70
+      },
+      "background": "surface",
+      "gpui": "ToggleButton/OffAndOn",
+      "files": {
+        "light": "chip-light.png",
+        "dark": "chip-dark.png"
+      }
+    },
+    "tag": {
+      "component": "HzTag",
+      "css": {
+        "width": 520,
+        "height": 62
+      },
+      "background": "surface",
+      "gpui": "Badge/Soft",
+      "files": {
+        "light": "tag-light.png",
+        "dark": "tag-dark.png"
+      }
+    },
+    "switch": {
+      "component": "HzSwitch",
+      "css": {
+        "width": 480,
+        "height": 60
+      },
+      "background": "surface",
+      "gpui": "Switch/Sizes",
+      "files": {
+        "light": "switch-light.png",
+        "dark": "switch-dark.png"
+      }
+    },
+    "text-field": {
+      "component": "HzField",
+      "css": {
+        "width": 360,
+        "height": 256
+      },
+      "background": "surface",
+      "gpui": "TextField/Sizes",
+      "files": {
+        "light": "text-field-light.png",
+        "dark": "text-field-dark.png"
+      }
+    },
+    "list-group": {
+      "component": "HzListGroup",
+      "css": {
+        "width": 400,
+        "height": 162
+      },
+      "background": "canvas",
+      "files": {
+        "light": "list-group-light.png",
+        "dark": "list-group-dark.png"
+      }
+    },
+    "card-elevations": {
+      "component": "HzCard",
+      "css": {
+        "width": 640,
+        "height": 124
+      },
+      "background": "canvas",
+      "gpui": "Card/Elevations",
+      "files": {
+        "light": "card-elevations-light.png",
+        "dark": "card-elevations-dark.png"
+      }
+    },
+    "card-footer": {
+      "component": "HzCard",
+      "css": {
+        "width": 400,
+        "height": 200
+      },
+      "background": "canvas",
+      "gpui": "Card/Interactive",
+      "files": {
+        "light": "card-footer-light.png",
+        "dark": "card-footer-dark.png"
+      }
+    },
+    "section-label": {
+      "component": "HzSectionLabel",
+      "css": {
+        "width": 360,
+        "height": 96
+      },
+      "background": "surface",
+      "files": {
+        "light": "section-label-light.png",
+        "dark": "section-label-dark.png"
+      }
+    },
+    "large-title": {
+      "component": "HzLargeTitle",
+      "css": {
+        "width": 400,
+        "height": 104
+      },
+      "background": "surface",
+      "files": {
+        "light": "large-title-light.png",
+        "dark": "large-title-dark.png"
+      }
+    },
+    "nav-bar": {
+      "component": "HzNavBar",
+      "css": {
+        "width": 400,
+        "height": 112
+      },
+      "background": "surface",
+      "files": {
+        "light": "nav-bar-light.png",
+        "dark": "nav-bar-dark.png"
+      }
+    },
+    "tab-bar": {
+      "component": "HzTabBar",
+      "css": {
+        "width": 400,
+        "height": 92
+      },
+      "background": "surface",
+      "files": {
+        "light": "tab-bar-light.png",
+        "dark": "tab-bar-dark.png"
+      }
+    },
+    "sheet": {
+      "component": "HzSheet",
+      "css": {
+        "width": 640,
+        "height": 400
+      },
+      "background": "canvas",
+      "gpui": "Sheet/Right",
+      "files": {
+        "light": "sheet-light.png",
+        "dark": "sheet-dark.png"
+      }
+    },
+    "toast": {
+      "component": "HzToast",
+      "css": {
+        "width": 392,
+        "height": 288
+      },
+      "background": "canvas",
+      "gpui": "Toaster/Stack",
+      "files": {
+        "light": "toast-light.png",
+        "dark": "toast-dark.png"
+      }
+    },
+    "prompt-composer": {
+      "component": "HzComposer",
+      "css": {
+        "width": 480,
+        "height": 220
+      },
+      "background": "surface",
+      "gpui": "PromptComposer/Resting",
+      "files": {
+        "light": "prompt-composer-light.png",
+        "dark": "prompt-composer-dark.png"
+      }
+    },
+    "action-bar": {
+      "component": "HzActionBar",
+      "css": {
+        "width": 400,
+        "height": 84
+      },
+      "background": "surface",
+      "gpui": "ActionBar/Default",
+      "files": {
+        "light": "action-bar-light.png",
+        "dark": "action-bar-dark.png"
+      }
+    },
+    "code-block": {
+      "component": "HzCodeBlock",
+      "css": {
+        "width": 520,
+        "height": 360
+      },
+      "background": "surface",
+      "gpui": "CodeBlock/Default",
+      "files": {
+        "light": "code-block-light.png",
+        "dark": "code-block-dark.png"
+      }
+    },
+    "code-block-diff": {
+      "component": "HzCodeBlock",
+      "css": {
+        "width": 520,
+        "height": 236
+      },
+      "background": "surface",
+      "gpui": "CodeBlock/Diff",
+      "files": {
+        "light": "code-block-diff-light.png",
+        "dark": "code-block-diff-dark.png"
+      }
     }
   }
 }

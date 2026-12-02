@@ -41,6 +41,26 @@ const THEMES = ["light", "dark"];
  * it). Not the same specimen: the closest story of the same component. */
 const GPUI = {
   depth: "Tray/ToolbarTray",
+  // Controls.
+  "button-variants": "Button/Variants",
+  "button-sizes": "Button/Sizes",
+  "button-states": "Button/States",
+  "icon-button": "IconButton/Variants",
+  "segmented-control": "SegmentedControl/Sizes",
+  chip: "ToggleButton/OffAndOn",
+  tag: "Badge/Soft",
+  switch: "Switch/Sizes",
+  "text-field": "TextField/Sizes",
+  // Structure (list, labels, titles and bars have no GPUI counterpart).
+  "card-elevations": "Card/Elevations",
+  "card-footer": "Card/Interactive",
+  // Composite (the sheet's GPUI stories are viewport shots).
+  sheet: "Sheet/Right",
+  toast: "Toaster/Stack",
+  "prompt-composer": "PromptComposer/Resting",
+  "action-bar": "ActionBar/Default",
+  "code-block": "CodeBlock/Default",
+  "code-block-diff": "CodeBlock/Diff",
 };
 
 if (!existsSync(join(WEB, "package.json"))) throw new Error(`no horizon-ui at ${WEB} (set HORIZON_UI_DIR)`);

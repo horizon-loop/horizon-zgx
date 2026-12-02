@@ -113,7 +113,8 @@
 				"tooltip_fg": "#f5f5f5ff",
 				"caret_row": "#1a1d2209",
 				"selection_text": "#3c86e438",
-				"scrim": "#090b0f5c"
+				"scrim": "#090b0f5c",
+				"switch_grip": "#1a1d2247"
 			},
 			"shadow": {
 				"elevation1": "0 0 0 1 #1a1d220e, 0 1 2 0 #1a1d220a, 0 2 6 0 #1a1d2208",

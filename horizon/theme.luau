@@ -52,15 +52,23 @@ function M.setup(options: Options?)
 	assert(fonts, `HzTheme.setup: fonts is "horizon" or "geist", not "{opts.fonts}"`)
 	tokens.declare_metrics()
 	ui.theme.tokens { horizon = { font = fonts } }
-	-- Recipes made from other tokens (a theme's tokens take no arithmetic):
-	-- a hovered keycap's face, the hover tint laid over the key gradient.
+	-- Recipes made from other tokens (a theme's tokens take no arithmetic).
 	ui.theme.tokens {
 		horizon = {
 			depth = {
-				key_hover = {
-					top = "over({horizon.gradient.key.top}, {horizon.color.hover})",
-					bottom = "over({horizon.gradient.key.bottom}, {horizon.color.hover})",
-				},
+				-- Controls step. The ai tone's tint (web lib/tone.ts TONE_TINT.ai,
+				-- `bg-hz-ai-2/10`); an off choice control's hover (inputs/choice.ts
+				-- CHOICE_LIVE_OFF, well 88% toward fg); a text field's hover
+				-- (tactile.css hz-field, well 92% toward fg).
+				ai_tint = "alpha({horizon.color.ai_2}, 0.1)",
+				well_hover = "mix({horizon.color.well}, {horizon.color.fg}, 0.12)",
+				field_hover = "mix({horizon.color.well}, {horizon.color.fg}, 0.08)",
+				-- Composite step. Nothing (the composer's transparent border and
+				-- bare text, web `border-transparent`, `bg-transparent`); the busy
+				-- composer's AI ring, its middle colour at the web's 80%
+				-- (utilities.css hz-ai-ring, Gaps.md).
+				clear = "alpha({horizon.color.fg}, 0)",
+				ai_ring = "alpha({horizon.color.ai_2}, 0.8)",
 			},
 		},
 	}

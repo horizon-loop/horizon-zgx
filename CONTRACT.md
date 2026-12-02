@@ -78,9 +78,9 @@ end)
 - Use `ui.variants { base, variants, defaults }` for variant × size recipes.
 - **Depth:** `hzDepth(kind, props)` adds a material to a props table (its own keys win): `key`, `key_down`, `tray`,
   `well`, `groove`, `raised`, `sunken`, `card`, `popover`, `dialog` (`horizon/depth.luau` says which web utility each
-  is). Fills that are gradients are a fill shader: zgx's `hover`/`active` styles can't change them, so an interactive
-  keycap follows its own state, `shader_params = function() return hzDepth.key_face(hovered:get(), down:get()) end`,
-  and takes `key_down`'s shadows and `y` while down (docs/Gaps.md).
+  is). Fills that are gradients are a fill shader: zgx's `hover`/`active` styles can't change them (nor can a
+  function), so an interactive keycap is `hzDepth.live_key(props, { selected?, disabled?, hovered?, down? })`: a face
+  over the static gradient follows its hover, press and toggled state (docs/Gaps.md).
 - **Corners:** a box holding controls is `control.contain(props, { radius, inset, border? })`: its controls' radius
   tokens become the nested corner. `control.nest(outer, insets…)` gives one nested radius.
 - **Focus:** `focus = control.ring` (the web's `hz-focus-ring`: 2 wide, 1 outside, keyboard focus only).
@@ -178,7 +178,7 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 ### hzDepth — `depth.luau` (done)
 
-`hzDepth(kind, props)`; `hzDepth.recipe(kind)`; `hzDepth.fill(group)`; `hzDepth.key_face(hovered, down?)`. Native: `Depth/HzDepthModifier.swift`
+`hzDepth(kind, props)`; `hzDepth.recipe(kind)`; `hzDepth.fill(group)`; `hzDepth.live_key(props, state?)`. Native: `Depth/HzDepthModifier.swift`
 (`hzDepth(_:in:)`; recipes tray, raised, sunken, ink, accent, danger, ai, card, sheet). Desktop:
 `Foundation/HzSurfaces.swift` (`hzSurface`, `hzTray`, `hzWell`, `hzKeycap`). Web: `tactile.css` (`hz-key`, `hz-tray`,
 `hz-well`, `bg-hz-groove`), `shadow-hz-1…4`. Story `depth` (640×184 on surface). GPUI: `Tray/ToolbarTray`.
@@ -188,8 +188,9 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 - Props: `title: string`, `variant = "secondary"` (`primary accent secondary soft ghost danger ai`; desktop's default
   and list, a superset of the mobile's), `size = "md"`, `icon` (leading; desktop `leading`), `trailing` (icon),
   `full_width = false`, `is_loading = false`, `disabled`, `action`.
-- Desktop: `Components/Actions/HzButton.swift:15`: heights 26/30/36, side padding 12/14/18, radius control (8);
-  primary paints the ink fill, accent the accent fill, secondary a keycap-like raised fill (`shadow-hz-btn`).
+- Desktop: `Components/Actions/HzButton.swift:15`: heights 26/30/36, side padding 12/14/18 (`horizon.button.px.*`), a
+  pill (as the web's `rounded-full`; square icon buttons take radius control); primary paints the ink fill, accent
+  the accent fill, secondary the keycap (`hz-key`).
   Native mobile: capsule, depth by variant (primary ink, secondary raised, ghost none, danger, accent, ai), press tint.
 - Web: `Button` (`components/actions/Button.tsx`, playground `actions-button`); stories like `button-variants`,
   `button-sizes`, `button-states`. GPUI: `Button/Variants`, `Button/Sizes`, `Button/States`.
