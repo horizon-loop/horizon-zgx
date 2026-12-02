@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+# Rust (the harness)
+target/
+# Screenshots and report sheets (tools/compare.py)
+/shots/

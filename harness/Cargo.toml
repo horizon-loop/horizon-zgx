@@ -1,0 +1,39 @@
+# The headless screenshot harness: the gallery mounted with zgx's TestApp
+# and drawn by zgx's own GPU renderer into a texture, read back as PNGs.
+# No window opens. A workspace of its own, on the zgx rev Apollo pins.
+
+[workspace]
+
+[package]
+name = "horizon-zgx-harness"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+zgx = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+zgx-script = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+zgx-gpu = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+png = "0.18"
+
+# zgx's own patches (its root Cargo.toml): a git dependency does not bring
+# them, so every consumer repeats them. Copied from Zeron's apps/zgx.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+winit = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_macos = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_consumer = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_atspi_common = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_unix = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_windows = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+
+# zgx is slow unoptimized (its own setting): optimize dependencies, keep
+# this crate quick to build.
+[profile.dev.package."*"]
+opt-level = 3
+debug = "line-tables-only"
+
+[profile.dev.package.naga]
+opt-level = 1

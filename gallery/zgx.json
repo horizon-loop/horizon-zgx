@@ -1,0 +1,6 @@
+{
+	"title": "horizon-zgx gallery",
+	"width": 1200,
+	"height": 900,
+	"packages": { "horizon": "../horizon" }
+}

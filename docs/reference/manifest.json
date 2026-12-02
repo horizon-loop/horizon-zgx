@@ -1,0 +1,23 @@
+{
+  "about": "Web references for horizon-zgx's gallery stories: horizon-ui components at the stories' CSS sizes, deviceScaleFactor 2, reduced motion. Regenerate with tools/render-references.mjs; score with tools/compare.py.",
+  "scale": 2,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "stories": {
+    "depth": {
+      "component": "hzDepth",
+      "css": {
+        "width": 640,
+        "height": 184
+      },
+      "background": "surface",
+      "gpui": "Tray/ToolbarTray",
+      "files": {
+        "light": "depth-light.png",
+        "dark": "depth-dark.png"
+      }
+    }
+  }
+}
