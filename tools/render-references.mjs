@@ -61,6 +61,137 @@ const GPUI = {
   "action-bar": "ActionBar/Default",
   "code-block": "CodeBlock/Default",
   "code-block-diff": "CodeBlock/Diff",
+  // Shell (ZgxShell).
+  groove: "Groove/VerticalInTray",
+  "split-pane": "SplitPane/Horizontal",
+  "title-bar": "TitleBar/MacIdle",
+  "title-bar-windows": "TitleBar/WindowsBuilding",
+  "run-control": "RunControl/Statuses",
+  "dock-bar": "DockBar/LeftAndRight",
+  "dock-panel": "DockPanel/ConsoleWithTabs",
+  "editor-tabs": "EditorTabs/DirtyPreviewPinned",
+  "path-bar": "PathBar/Default",
+  "status-bar": "StatusBar/Default",
+  "problems-list": "ProblemsList/GroupedByFile",
+  "problems-list-flat": "ProblemsList/FlatEverySeverity",
+  "settings-layout": "SettingsLayout/ApolloModels",
+  "code-editor": "CodeEditor/DiffAndErrorLens",
+  terminal: "Terminal/AnsiOutput",
+  "app-frame": "AppFrame/Defaults",
+  "status-bar-progress": "StatusBar/Progress",
+  // end Shell
+  // Navigation (ZgxNavigation.NavTabs).
+  "tabs-pill": "Tabs/Pill",
+  "tabs-underline": "Tabs/Underline",
+  "tabs-sizes": "Tabs/DarkTheme",
+  "tabs-closable": "Tabs/ClosableEditorTabs",
+  breadcrumbs: "Breadcrumbs/Sizes",
+  "breadcrumbs-collapsed": "Breadcrumbs/Default",
+  // end Navigation (NavTabs)
+  // Navigation (ZgxNavigation.NavBars).
+  tray: "Tray/ToolbarTray",
+  toolbar: "Toolbar/CanvasTools",
+  "toolbar-sm": "Toolbar/Compact",
+  sidebar: "Sidebar/NestedProjects",
+  "sidebar-collapsed": "Sidebar/CollapsedRail",
+  // end Navigation (NavBars)
+  // Navigation (ZgxNavigation.NavSteps).
+  accordion: "Accordion/Plain",
+  "accordion-card": "Accordion/CardSingle",
+  stepper: "Stepper/Default",
+  "progress-steps": "ProgressSteps/Horizontal",
+  "progress-steps-vertical": "ProgressSteps/Vertical",
+  "empty-state": "EmptyState/WithActions",
+  "empty-state-sm": "EmptyState/NoResults",
+  // end Navigation (NavSteps)
+  // Display (ZgxDisplay; attachment chips and the caret have no GPUI story).
+  badge: "Badge/Soft",
+  avatar: "Avatar/Sizes",
+  "file-icon": "FileIcon/Languages",
+  "status-pill": "StatusPill/Statuses",
+  "resource-chip": "ResourceChip/Colors",
+  "progress-bar": "ProgressBar/Tones",
+  stat: "Stat/WithSparkline",
+  "delta-pill": "DeltaPill/BySign",
+  sparkline: "Sparkline/Tones",
+  // end Display
+  // Navigation (ZgxNavigation.NavLists).
+  tree: "Tree/ProjectTree",
+  "tree-flat": "Tree/UnfocusedSelection",
+  "track-list": "TrackList/Projects",
+  "track-list-dense": "TrackList/Dense",
+  "session-list": "SessionList/Selected",
+  // end Navigation (NavLists)
+  // Agent: Blueprint (ZgxBig.ZgxBlueprint).
+  blueprint: "Blueprint/Wide",
+  "blueprint-flow": "Blueprint/Wide",
+  "blueprint-group": "Blueprint/GroupOpened",
+  "blueprint-narrow": "Blueprint/PhoneOneLevel",
+  "blueprint-own": "Blueprint/YourOwnDiagram",
+  // end Agent: Blueprint
+  // Agent: Review (ZgxBig.ZgxReview).
+  "diff-review": "DiffReview/Unified",
+  "diff-review-split": "DiffReview/Split",
+  "diff-review-statuses": "DiffReview/HunkStatuses",
+  "workflow-graph": "WorkflowGraph/Vertical",
+  "insight-carousel": "InsightCarousel/PageOne",
+  // end Agent: Review
+  // Agent: cards (ZgxBig).
+  question: "Question/OneAnswer",
+  "question-multiple": "Question/SeveralAnswers",
+  "question-answered": "Question/Answered",
+  "question-narrow": "Question/Phone",
+  "decision-card": "DecisionCard/Recommended",
+  "decision-card-other": "DecisionCard/AnotherOptionSelected",
+  "review-finding": "ReviewFinding/Blocker",
+  "review-finding-narrow": "ReviewFinding/Phone",
+  // end Agent: cards
+  // Inputs (ZgxInputs).
+  checkbox: "Checkbox/States",
+  "radio-group": "RadioGroup/Vertical",
+  slider: "Slider/RangeAndMarks",
+  "search-field": "SearchField/Sizes",
+  "text-area": "TextArea/Default",
+  "number-field": "NumberField/States",
+  "tag-input": "TagInput/Default",
+  "form-field": "FormField/Validation",
+  "file-drop": "FileDrop/Progress",
+  "parameter-panel": "ParameterPanel/Generation",
+  link: "Link/Variants",
+  // end Inputs
+  // Feedback/Data (ZgxFeedbackData)
+  banner: "Banner/Default",
+  "inline-alert": "InlineAlert/Default",
+  "error-card": "ErrorCard/Default",
+  "data-grid": "DataGrid/SortedWithSelection",
+  "resource-table": "ResourceTable/Resources",
+  // end Feedback/Data
+  // Agent: chat and agent state (ZgxAgent; tool runs, the permission prompt, agent status and plan have none).
+  "chat-thread": "ChatThread/Conversation",
+  "chat-thread-empty": "ChatThread/EmptyState",
+  "chat-message": "ChatMessage/ErrorWithRetry",
+  markdown: "Markdown/Answer",
+  "streamed-answer": "StreamedAnswer/ShortWithCitations",
+  "thought-trace": "ThoughtTrace/StepsInProgress",
+  "context-meter": "ContextMeter/Levels",
+  "token-usage": "TokenUsage/Today",
+  // end Agent: chat and agent state
+  // Overlays (ZgxOverlays).
+  kbd: "Kbd/Sizes",
+  key: "Key/SizesAndShapes",
+  spinner: "Spinner/Tones",
+  tooltip: "Tooltip/WithShortcutBelow",
+  popover: "Popover/Default",
+  dialog: "Dialog/RenameFile",
+  menu: "DropdownMenu/Default",
+  "command-palette": "CommandPalette/EmptyQueryGrouped",
+  "command-palette-query": "CommandPalette/QueryWithMatches",
+  "model-picker": "ModelPicker/Open",
+  select: "Select/Default",
+  "select-open": "Select/Open",
+  "split-button": "SplitButton/Variants",
+  "button-group": "ButtonGroup/Attached",
+  // end Overlays
 };
 
 if (!existsSync(join(WEB, "package.json"))) throw new Error(`no horizon-ui at ${WEB} (set HORIZON_UI_DIR)`);

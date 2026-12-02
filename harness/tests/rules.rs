@@ -30,6 +30,8 @@ fn mount(fetched: &Rc<RefCell<Vec<String>>>) -> TestApp {
     let script = gallery();
     let fetched = fetched.clone();
     let app = TestApp::new(move |runtime| {
+        // Agent: Review. Reduced motion, as the shots and the web references (harness/src/lib.rs `host`).
+        zgx::theme::Themes::of(runtime).override_reduced_motion(Some(true));
         let host = ScriptHost::new(runtime, &script).package("horizon", repo().join("horizon"));
         host.fetcher(move |request| {
             fetched.borrow_mut().push(request.url);

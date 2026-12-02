@@ -114,7 +114,10 @@
 				"caret_row": "#1a1d2209",
 				"selection_text": "#3c86e438",
 				"scrim": "#090b0f5c",
-				"switch_grip": "#1a1d2247"
+				"switch_grip": "#1a1d2247",
+				"traffic_1": "#fc5855ff",
+				"traffic_2": "#f3b01dff",
+				"traffic_3": "#3fc168ff"
 			},
 			"shadow": {
 				"elevation1": "0 0 0 1 #1a1d220e, 0 1 2 0 #1a1d220a, 0 2 6 0 #1a1d2208",

@@ -13,6 +13,8 @@
 local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
+local HzSpinner = require("@self/spinner")
+local HzTooltip = require("@self/tooltip")
 
 export type Variant = "primary" | "accent" | "secondary" | "soft" | "ghost" | "danger" | "ai"
 export type Icon = icons.Name | Node
@@ -35,29 +37,15 @@ export type Props = {
 	-- Names the button node (a component's own id is lost on a root with a
 	-- `tooltip`, as HzIconButton's is, so the root takes it itself).
 	id: string?,
+	-- Agent cards (ZgxBig): the web's narrow agent-card buttons, a `size`
+	-- button restyled `h-hz-control-lg text-hz-base` (Question.tsx,
+	-- ReviewFinding.tsx): `tall` takes the control_lg height and base type,
+	-- keeping the size's padding and icon; `px` (a space token) replaces the
+	-- side padding (Question's `px-4`, `$horizon.agent.narrow_px`).
+	tall: boolean?,
+	px: string?,
+	-- end Agent cards
 }
-
--- The web's `bg-hz-ai`: `linear-gradient(110deg, ai-1, ai-2 55%, ai-3)`.
--- zgx's `gradient` takes no theme colours (docs/Gaps.md), so a fill shader
--- draws CSS's angled gradient line from the three tokens.
-local AI = ui.shader([[
-fn fill(input: FillInput) -> vec4<f32> {
-	let a = radians(110.0);
-	let dir = vec2<f32>(sin(a), -cos(a));
-	let len = abs(input.size.x * sin(a)) + abs(input.size.y * cos(a));
-	let t = clamp(dot(input.p - input.size * 0.5, dir) / max(len, 1.0) + 0.5, 0.0, 1.0);
-	let c0 = input.params[0];
-	let c1 = input.params[1];
-	let c2 = input.params[2];
-	let p0 = vec4<f32>(c0.rgb * c0.a, c0.a);
-	let p1 = vec4<f32>(c1.rgb * c1.a, c1.a);
-	let p2 = vec4<f32>(c2.rgb * c2.a, c2.a);
-	var p = mix(p1, p2, (t - 0.55) / 0.45);
-	if (t < 0.55) {
-		p = mix(p0, p1, t / 0.55);
-	}
-	return vec4<f32>(p.rgb / max(p.a, 0.00001), p.a);
-}]])
 
 -- hz-literal: per size, label type and icon edge (web SIZE: `text-hz-sm
 -- [&_svg]:size-3.5`, `text-hz-base [&_svg]:size-4`, `text-hz-md
@@ -146,24 +134,12 @@ local GHOST = ui.variants {
 local FILL: { [Variant]: { [string]: any } } = {
 	primary = hzDepth.fill("horizon.gradient.ink"),
 	accent = hzDepth.fill("horizon.gradient.accent"),
-	ai = {
-		bg_shader = AI,
-		shader_params = { "$horizon.color.ai_1", "$horizon.color.ai_2", "$horizon.color.ai_3" },
-		shader_clock = false,
-	},
+	ai = hzDepth.ai_fill(),
 }
 
--- The indeterminate arc (web Spinner: a 20% ring and a quarter arc, stroke
--- 2 in a 16 box), in the button's text colour.
-local SPINNER = [[<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-opacity="0.2" stroke-width="2"/><path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>]]
-
+-- The indeterminate arc (HzSpinner), in the button's text colour.
 local function spinner(edge: number): Node
-	-- hz-literal: one turn each 0.8 s (web hz-animate-spin, a literal
-	-- there too), only while it shows; still under reduced motion.
-	local turn = if ui.prefers.reduced_motion:peek()
-		then nil
-		else ui.loop { from = 0, to = 360, duration = 800, ease = "linear", yoyo = false }
-	return ui.svg { code = SPINNER, w = edge, h = edge, shrink = 0, tint = "currentColor", rotate = turn }
+	return HzSpinner { size = edge }
 end
 
 local function glyph(icon: Icon, edge: number): Node
@@ -173,11 +149,18 @@ local function glyph(icon: Icon, edge: number): Node
 	return icon :: Node
 end
 
+export type Position = { is_first: boolean, is_last: boolean, trims: boolean?, pill: boolean? }
+
 export type Options = {
 	-- Icon only: a square at the control height, radius control (HzIconButton).
 	square: boolean?,
 	-- Toggled on (HzIconButton `is_on`): a keycap or ghost sunk, an ai ring.
 	selected: any?,
+	-- A square's label as its tooltip (default true; native `tooltip:`).
+	tooltip: boolean?,
+	-- Its place in an attached run (native HzButtonGroupPosition); else the
+	-- one an enclosing HzButtonGroup provides (`horizon.button_group`).
+	position: Position?,
 }
 
 -- The button for `props`, inside a component's build (it keeps hover and
@@ -187,6 +170,11 @@ local function render(props: Props, options: Options?): Node
 	local variant: Variant = props.variant or "secondary"
 	local size: control.Size = props.size or "md"
 	local type_ = TYPE[size]
+	-- Agent cards (ZgxBig): a tall button's base type, its size's icon.
+	if props.tall and type_ then
+		type_ = { size = TYPE.md.size, line = TYPE.md.line, icon = type_.icon }
+	end
+	-- end Agent cards
 	assert(type_, `HzButton: size is "sm", "md" or "lg", not "{size}"`)
 	local look = if variant == "secondary" then nil else LOOK[variant]
 	assert(variant == "secondary" or look, `HzButton: no variant "{variant}"`)
@@ -207,11 +195,11 @@ local function render(props: Props, options: Options?): Node
 		role = "button",
 		id = props.id,
 		label = props.label or props.title,
-		-- An icon button's name is its tooltip too (web IconButton).
-		tooltip = if opts.square then props.label else nil,
+		-- An icon button's name is its tooltip too, below it (web IconButton
+		-- `side="bottom"`; HzTooltip, after this table).
 		selected = if selected ~= nil then is_selected else nil,
-		h = control.HEIGHT[size],
-		px = if opts.square then 0 else `$horizon.button.px.{size}`,
+		h = if props.tall then control.HEIGHT.lg else control.HEIGHT[size],
+		px = if opts.square then 0 else (props.px or `$horizon.button.px.{size}`),
 		w = if opts.square then control.HEIGHT[size] else nil,
 		w_full = props.full_width or nil,
 		shrink = 0,
@@ -238,6 +226,36 @@ local function render(props: Props, options: Options?): Node
 			end
 		end,
 	}
+	if opts.square and opts.tooltip ~= false and props.label then
+		for k, v in HzTooltip.props(props.label, { side = "bottom" }) do
+			p[k] = v
+		end
+	end
+	-- In an attached run (HzButtonGroup `attached`, HzSplitButton): the
+	-- corners that meet a neighbour squared, and every labelled button but
+	-- the last moving 1 point of its padding from its start to its end (the
+	-- next one's ring covers it).
+	local position = opts.position or ui.use_context("horizon.button_group", nil)
+	if position then
+		-- (A square in a pill run, HzSplitButton's chevron, takes the pill's outer corners.)
+		-- hz-literal: `corners` takes no `$radius.full`, so a pill's corner is half its height.
+		local r = if position.pill or p.rounded == "$radius.full"
+			then control.points(control.HEIGHT[size]) / 2
+			else p.rounded
+		p.rounded = 0
+		p.corners = {
+			tl = if position.is_first then r else 0,
+			bl = if position.is_first then r else 0,
+			tr = if position.is_last then r else 0,
+			br = if position.is_last then r else 0,
+		}
+		if position.trims ~= false and not position.is_last and not opts.square then
+			-- The web ButtonGroup's trim: a point from start to end (`ps-[13px] pe-[15px]` at md).
+			p.px = nil
+			p.pl = `$horizon.button_group.{size}.ps`
+			p.pr = `$horizon.button_group.{size}.pe`
+		end
+	end
 
 	if variant == "secondary" then
 		-- The keycap, following its own hover and press (hzDepth.live_key).

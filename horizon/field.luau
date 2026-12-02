@@ -10,9 +10,16 @@
 -- search elsewhere). Return calls `on_submit` with the text. Fields show
 -- focus by the lift, not the ring (web ruling R37); zgx has no
 -- `:focus-within`, so the well follows its input's focus itself.
+--
+-- The desktop's extras: `validation` (a 2-point ring; inside an HzFormField
+-- the form field's when not given), `clearable` (a clear button while
+-- filled, which calls `on_clear`), `mono` text, and `trailing` /
+-- `empty_trailing` nodes after the text (the latter only while it is empty:
+-- a shortcut hint).
 
 local control = require("@self/control")
 local icons = require("@self/icons")
+local well = require("@self/well")
 
 export type Props = {
 	placeholder: string,
@@ -22,21 +29,46 @@ export type Props = {
 	size: control.Size?,
 	on_submit: ((text: string) -> ())?,
 	disabled: any?,
+	validation: any?,
+	clearable: boolean?,
+	on_clear: (() -> ())?,
+	mono: boolean?,
+	trailing: Node?,
+	empty_trailing: Node?,
 }
 
--- Well heights (web WELL_HEIGHT: `h-hz-control-sm`, `h-hz-field`, `h-hz-field-lg`).
-local HEIGHT = {
-	sm = "$horizon.size.control_sm",
-	md = "$horizon.size.field",
-	lg = "$horizon.size.field_lg",
-}
-
--- hz-literal: the leading icon's edge (web `[&_svg]:size-4`, a literal there too).
+-- hz-literal: the leading icon's edge (web `[&_svg]:size-4`), the clear
+-- button's 20 circle and its 12 glyph (web `size-5`, `size-3`): literals
+-- there too.
 local ICON = 16
+local CLEAR = 20
+local CLEAR_ICON = 12
+
+-- The clear button (web TextField's `aria-label="Clear"`): a 20 circle,
+-- subtle; under the pointer the hover fill and the foreground.
+local function clear_button(on_click: () -> ()): Node
+	return ui.row {
+		role = "button",
+		label = "Clear",
+		focusable = true,
+		focus = control.ring,
+		w = CLEAR,
+		h = CLEAR,
+		shrink = 0,
+		items = "center",
+		justify = "center",
+		rounded = "$radius.full",
+		color = "$horizon.color.fg_subtle",
+		cursor = "default",
+		hover = { bg = "$horizon.color.hover", color = "$horizon.color.fg" },
+		on_click = on_click,
+		icons.svg("x", { size = CLEAR_ICON }),
+	}
+end
 
 return ui.component(function(props: Props): Node
 	local size: control.Size = props.size or "md"
-	local height = HEIGHT[size]
+	local height = well.HEIGHT[size]
 	assert(height, `HzField: size is "sm", "md" or "lg", not "{size}"`)
 	local shape = props.shape or "rounded"
 	assert(shape == "rounded" or shape == "pill", `HzField: shape is "rounded" or "pill", not "{shape}"`)
@@ -46,8 +78,9 @@ return ui.component(function(props: Props): Node
 	end
 	local focused = ui.use_state(false)
 	local hovered = ui.use_state(false)
+	local ctx = well.context()
 
-	local p: { [any]: any } = {
+	local p: { [any]: any } = well.apply({
 		h = height,
 		px = "$horizon.space.12",
 		gap = "$horizon.space.8",
@@ -56,82 +89,46 @@ return ui.component(function(props: Props): Node
 		w_full = true,
 		min_w = 0,
 		rounded = if shape == "pill" then "$radius.full" else "$horizon.radius.field",
-		color = "$horizon.color.fg",
-		cursor = function(): string
-			return if is_disabled() then "not_allowed" else "text"
-		end,
-		opacity = function(): number
-			return if is_disabled() then control.DISABLED_OPACITY else 1
-		end,
-		-- Rest: the well (web `hz-field`); under the pointer, lighter;
-		-- focused, the surface with the focus glow.
-		bg = function(): string
-			if focused:get() then
-				return "$horizon.color.surface"
-			elseif hovered:get() and not is_disabled() then
-				return "$horizon.depth.field_hover"
-			end
-			return "$horizon.color.well"
-		end,
-		shadow = function(): string
-			return if focused:get() then "$horizon.shadow.focus" else "$horizon.shadow.well"
-		end,
-		inset_shadow = function(): string
-			return if focused:get() then "$horizon.inset.focus" else "$horizon.inset.well"
-		end,
-		on_hover = function(inside: boolean)
-			hovered:set(inside)
-		end,
-	}
+	}, {
+		focused = focused,
+		hovered = hovered,
+		disabled = is_disabled,
+		validation = well.validation(props.validation, ctx),
+	})
 	if props.icon then
 		table.insert(p, icons.svg(props.icon, { size = ICON, tint = "$horizon.color.fg_subtle" }))
 	end
 	local text = props.text
-	local type_ = {
-		font = "$horizon.font.sans",
-		text_size = "$horizon.text.md.size",
-		line_height = "$horizon.text.md.line",
-	}
 	if text == nil then
 		table.insert(
 			p,
 			ui.text {
 				props.placeholder,
 				truncate = true,
-				font = type_.font,
-				text_size = type_.text_size,
-				line_height = type_.line_height,
+				font = if props.mono then "$horizon.font.mono" else well.TEXT.font,
+				text_size = well.TEXT.text_size,
+				line_height = well.TEXT.line_height,
 				color = "$horizon.color.fg_subtle",
 			}
 		)
+		if props.empty_trailing then
+			table.insert(p, props.empty_trailing)
+		end
 	else
 		local value = control.binding(text, "")
+		local function empty(): boolean
+			return value:get() == ""
+		end
 		table.insert(
 			p,
-			ui.input {
+			ui.input(well.bare({
 				value = value,
-				label = props.placeholder,
+				label = (ctx and ctx.label) or props.placeholder,
 				placeholder = props.placeholder,
-				placeholder_color = "$horizon.color.fg_subtle",
-				caret_color = "$horizon.color.accent",
-				font = type_.font,
-				text_size = type_.text_size,
-				line_height = type_.line_height,
-				color = "$horizon.color.fg",
-				-- (Fully transparent: the well is the field's.)
-				bg = "transparent",
-				hover = { bg = "transparent" },
-				focus = { outline = 0, border = 0 },
-				px = 0,
-				py = 0,
 				h = "100%",
 				grow = 1,
 				w = 0,
 				min_w = 0,
-				rounded = 0,
-				border = 0,
-				-- (The well dims as a whole: never twice.)
-				dim = false,
 				read_only = is_disabled,
 				disabled = is_disabled,
 				on_focus = function()
@@ -147,8 +144,27 @@ return ui.component(function(props: Props): Node
 					end
 					return false
 				end,
-			}
+			}, props.mono))
 		)
+		if props.clearable then
+			table.insert(
+				p,
+				ui.show(function(): boolean
+					return not empty() and not is_disabled()
+				end, clear_button(function()
+					value:set("")
+					if props.on_clear then
+						props.on_clear()
+					end
+				end))
+			)
+		end
+		if props.empty_trailing then
+			table.insert(p, ui.show(empty, props.empty_trailing))
+		end
+	end
+	if props.trailing then
+		table.insert(p, props.trailing)
 	end
 	return ui.row(p)
 end)

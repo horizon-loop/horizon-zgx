@@ -25,6 +25,8 @@ import re
 import sys
 from pathlib import Path
 
+import shell_tokens  # Shell step (ZgxShell): tools/shell_tokens.py, next to this file
+
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS_LUAU = ROOT / "horizon" / "tokens.luau"
 THEMES = {t: ROOT / "horizon" / "themes" / f"horizon-{t}.json" for t in ("dark", "light")}
@@ -89,7 +91,283 @@ def model(native, web):
     d["press"] = key_press(web)
     d["composite"] = composite_metrics(native, web)  # Composite step (HzSheet, HzToast, HzComposer, HzCodeBlock)
     d["controls"] = control_metrics(gen, d, native, web)  # Controls step (ZgxControls)
+    d["display"] = display_metrics(d, web)  # Display step (ZgxDisplay)
+    d["feedback_data"] = feedback_data_metrics(web)  # Feedback/Data step (ZgxFeedbackData)
+    d["nav_bars"] = nav_bars_metrics(web)  # Navigation step (ZgxNavigation.NavBars)
+    d["overlays"] = overlays_metrics(web)  # Overlays step (ZgxOverlays)
+    d["nav_tabs"] = nav_tabs_metrics(web)  # Navigation step (ZgxNavigation.NavTabs)
+    d["inputs"] = inputs_metrics(web)  # Inputs step (ZgxInputs)
+    d["review"] = review_metrics(web)  # Review step (ZgxBig.ZgxReview)
+    d["shell"] = shell_tokens.shell_metrics(gen, d, web, tw_class, name)  # Shell step (ZgxShell, tools/shell_tokens.py)
+    d["blueprint"] = blueprint_metrics(web)  # Agent: Blueprint (ZgxBig.ZgxBlueprint)
+    d["agent"] = agent_metrics(web)  # Agent cards (ZgxBig)
+    d["chat"] = chat_metrics(web)  # Agent step (ZgxAgent: chat, thought trace, tools, meters, plan, permission)
     return gen, d
+
+
+# --- Review step (ZgxBig.ZgxReview): free sizes and times of HzDiffReview, HzWorkflowGraph and HzInsightCarousel
+# (`horizon.diff.*`, `.flow.*`, `.insight.*`), each read from the web source that defines it (Tailwind spacing is 4
+# a step; WorkflowGraph's geometry is its own constants; times in ms). ---
+def review_metrics(web):
+    comp = web / "src/components"
+
+    def find(rel, pattern, scale=1.0):
+        source = (web / rel).read_text() if rel.startswith("src/") else (comp / rel).read_text()
+        m = re.search(pattern, source)
+        assert m, f"{rel}: no match for {pattern}"
+        return float(m.group(1)) * scale
+
+    diff, flow, insight = "ai/DiffReview.tsx", "ai/WorkflowGraph.tsx", "ai/InsightCarousel.tsx"
+    return {
+        # DiffReview.tsx: the summary tray's `pl-3.5`; a file's Collapsible header (`default: "h-9`); a hunk's
+        # header strip `h-7`; a decided hunk's receipt `h-8` and its glyph `size-3.5`; NUM's line-number `w-10`.
+        "diff": {
+            "summary_pl": find(diff, r"py-2 pl-([\d.]+) pr-2", 4),
+            "header": find("overlays/Collapsible.tsx", r'default: "h-(\d+) rounded-hz-control', 4),
+            "hunk": find(diff, r'"flex h-(\d+) items-center bg-hz-hover-2', 4),
+            "receipt": find(diff, r'"flex h-(\d+) items-center gap-2 px-3', 4),
+            "receipt_icon": find(diff, r'Icons\.Check aria-hidden="true" className="size-([\d.]+) shrink-0"', 4),
+            "number": find(diff, r'const NUM = "w-(\d+) ', 4),
+        },
+        # WorkflowGraph.tsx: the layout's constants (NODE_W, NODE_H, PAD, CORNER, LANE_GAP, LANE_STEP, LABEL_ROOM,
+        # SIBLING_GAP, RANK_GAP), the kind chip `size-8`, edges `strokeWidth={1.5}` with an 8 arrowhead, flowing
+        # dashes "4 6" moving one period each 0.8 s (motion.css hz-animate-flow); utilities.css hz-grid-bg's 1px
+        # dots every 16px.
+        "flow": {
+            "node_w": find(flow, r"const NODE_W = (\d+);"),
+            "node_h": find(flow, r"const NODE_H = (\d+);"),
+            "pad": find(flow, r"const PAD = (\d+);"),
+            "corner": find(flow, r"const CORNER = (\d+);"),
+            "lane_gap": find(flow, r"const LANE_GAP = (\d+);"),
+            "lane_step": find(flow, r"const LANE_STEP = (\d+);"),
+            "label_room": find(flow, r"const LABEL_ROOM = (\d+);"),
+            "sibling_gap": find(flow, r"const SIBLING_GAP = (\d+);"),
+            "rank_gap": {"vertical": find(flow, r"RANK_GAP = \{ vertical: (\d+)"),
+                         "horizontal": find(flow, r"RANK_GAP = \{[^}]*horizontal: (\d+)")},
+            "chip": find(flow, r'"grid size-(\d+) shrink-0 place-items-center rounded-hz-key', 4),
+            "stroke": find(flow, r"strokeWidth=\{([\d.]+)\}"),
+            "arrow": find(flow, r"markerWidth=\{(\d+)\}"),
+            "dash": find(flow, r'strokeDasharray=\{flowing \? "(\d+) \d+"'),
+            "dash_gap": find(flow, r'strokeDasharray=\{flowing \? "\d+ (\d+)"'),
+            "period": find("src/styles/motion.css", r"hz-animate-flow \{ animation: hz-flow ([\d.]+)s", 1000),
+            "grid": find("src/styles/utilities.css", r"background-size: (\d+)px \d+px"),
+            "grid_dot": find("src/styles/utilities.css", r"80%, transparent\) (\d+)px, transparent"),
+        },
+        # InsightCarousel.tsx: a page dot `h-1.5` (and as wide), the current one `w-4`; motion.css hz-slide-up's
+        # 6px rise as a page enters.
+        "insight": {
+            "dot": find(insight, r'"h-([\d.]+) rounded-full hz-transition"', 4),
+            "dot_on": find(insight, r'n === at \? "w-(\d+) bg-hz-ink-fill"', 4),
+            "slide": find("src/styles/motion.css", r"hz-slide-up \{ from \{ opacity: 0; transform: translateY\((\d+)px\)"),
+        },
+    }
+# --- end Review step ---
+
+
+# --- Agent: Blueprint (ZgxBig.ZgxBlueprint): HzBlueprint's paddings, gaps and group-label type that no shared token
+# holds (`horizon.blueprint.*`), read from the web Blueprint.tsx (Tailwind spacing is 4 a step). ---
+def blueprint_metrics(web):
+    src = (web / "src/components/ai/Blueprint.tsx").read_text()
+
+    def find(pattern, scale=1.0):
+        m = re.search(pattern, src)
+        assert m, f"Blueprint.tsx: no match for {pattern}"
+        return float(m.group(1)) * scale
+
+    return {
+        "blueprint": {
+            # The header's and step bar's sides (`gap-2.5 px-3.5 py-3`), the legend's left inset (`left-3.5`).
+            "px": find(r'"flex items-center gap-2\.5 px-([\d.]+) py-3"', 4),
+            # A node's chip-to-text gap (NODE_BASE `gap-[9px]`).
+            "node_gap": find(r'NODE_BASE = "[^"]*gap-\[(\d+)px\]'),
+            # The breadcrumb's and legend items' gap (`gap-[5px]`).
+            "crumb_gap": find(r'aria-label="Diagram level" className="flex min-w-0 items-center gap-\[(\d+)px\]'),
+            # The step bar's edge chip's sides (`px-[7px]`).
+            "chip_px": find(r'rounded-full bg-hz-accent-tint px-\[(\d+)px\]'),
+            # A group's label (GROUP_LABEL `text-[10px] … leading-3 tracking-[0.1em]`), tracking in points.
+            "label": {
+                "size": find(r'GROUP_LABEL = "[^"]*text-\[(\d+)px\]'),
+                "line": find(r'GROUP_LABEL = "[^"]*leading-(\d+)', 4),
+                "tracking": find(r'GROUP_LABEL = "[^"]*tracking-\[([\d.]+)em\]')
+                * find(r'GROUP_LABEL = "[^"]*text-\[(\d+)px\]'),
+            },
+        },
+    }
+# --- end Agent: Blueprint ---
+
+
+# --- Agent cards (ZgxBig): HzQuestion's, HzDecisionCard's and HzReviewFinding's spacing, type and box that no shared
+# token holds (`horizon.agent.*`), read from the web Question.tsx, ReviewFinding.tsx and thread.tsx (Tailwind
+# spacing is 4 a step). ---
+def agent_metrics(web):
+    ai = web / "src/components/ai"
+
+    def find(file, pattern, scale=1.0):
+        m = re.search(pattern, (ai / file).read_text())
+        assert m, f"{file}: no match for {pattern}"
+        return float(m.group(1)) * scale
+
+    return {
+        "agent": {
+            # The card's narrow padding (`@max-[32rem]:p-3.5`).
+            "narrow_p": find("Question.tsx", r"shadow-hz-1 ring-1 ring-hz-line-soft @max-\[32rem\]:p-([\d.]+)", 4),
+            # An open row's body, in line with the label (TradeOffs `pl-[38px]`).
+            "trade_offs": find("Question.tsx", r"pb-3 pl-\[(\d+)px\]"),
+            # The status mark's box (`size-[18px]`).
+            "mark": find("Question.tsx", r"mt-px size-\[(\d+)px\]"),
+            # The answer and severity badges' sides (`px-[7px]`).
+            "badge_px": find("ReviewFinding.tsx", r"rounded-full px-\[(\d+)px\] text-hz-xs"),
+            # The location chip's gap (`gap-[5px]`).
+            "location_gap": find("ReviewFinding.tsx", r"h-\[22px\] max-w-full items-center gap-\[(\d+)px\]"),
+            # The settled icon's sides (`mx-7`).
+            "settled_mx": find("ReviewFinding.tsx", r'"mx-([\d.]+) size-4 shrink-0 text-hz-success', 4),
+            # The reasoning's line (`leading-[19px]`).
+            "reasoning_line": find("ReviewFinding.tsx", r"text-hz-base leading-\[(\d+)px\]"),
+            # A reply avatar's initial (`text-[10px]`).
+            "initial": find("thread.tsx", r"text-\[(\d+)px\] font-semibold text-hz-fg-muted"),
+            # The round chevrons pulled into the row's end (`-mr-1`) and lifted (`-mt-0.5`).
+            "pull": -find("Question.tsx", r'"relative -mr-([\d.]+) grid size-6', 4),
+            "lift": -find("Question.tsx", r'!answered && "-mt-([\d.]+)"', 4),
+            # The narrow Send answer's and Confirm's sides (`@max-[32rem]:h-hz-control-lg @max-[32rem]:px-4`).
+            "narrow_px": find("Question.tsx", r"@max-\[32rem\]:h-hz-control-lg @max-\[32rem\]:px-([\d.]+)", 4),
+        },
+    }
+# --- end Agent cards ---
+
+
+# --- Agent step (ZgxAgent): free sizes of the chat and agent-state components (`horizon.chat.*`, `.thought.*`,
+# `.context.*`, `.usage.*`, `.plan.*`, `.permission.*`), each read from the web component that defines it (Tailwind
+# spacing is 4 a step; `max-w-<name>` is Tailwind's container scale, from its theme.css, in rem of 16). ---
+def chat_metrics(web):
+    comp = web / "src/components"
+    containers = (web / "node_modules/tailwindcss/theme.css").read_text()
+
+    def find(rel, pattern, scale=1.0):
+        m = re.search(pattern, (comp / rel).read_text())
+        assert m, f"{rel}: no match for {pattern}"
+        return float(m.group(1)) * scale
+
+    def container(rel, pattern):
+        size = re.search(pattern, (comp / rel).read_text())
+        assert size, f"{rel}: no match for {pattern}"
+        rem = re.search(rf"--container-{size.group(1)}: ([\d.]+)rem;", containers)
+        assert rem, f"tailwindcss theme.css: no --container-{size.group(1)}"
+        return float(rem.group(1)) * 16
+
+    msg, thread, answer = "ai/ChatMessage.tsx", "ai/ChatThread.tsx", "ai/StreamedAnswer.tsx"
+    return {
+        "chat": {
+            # ChatThread.tsx: the column `max-w-3xl`, the empty state's help `max-w-xs` and suggestions `max-w-xl`.
+            "column": container(thread, r"mx-auto flex w-full max-w-(\w+) flex-col"),
+            "help": container(thread, r"max-w-(\w+) text-hz-base text-hz-fg-muted"),
+            "suggestions": container(thread, r"mt-2 flex max-w-(\w+) flex-wrap"),
+            # ChatMessage.tsx: the assistant's header row `h-6` (also AgentStatus's compact row, ContextMeter's
+            # compact pill, PermissionPrompt's receipt `min-h-6`), the bubble's `px-3.5`, a tool turn's `pl-9`.
+            "header": find(msg, r"flex h-(\d+) items-center gap-2 text-hz-base", 4),
+            "bubble_x": find(msg, r"rounded-br-hz-chip bg-hz-hover-2 px-([\d.]+)", 4),
+            "indent": find(msg, r"flex flex-col gap-1\.5 pl-(\d+)", 4),
+            # StreamedAnswer.tsx: a source chip `h-6 max-w-56` and its number `size-4`; ToolRun.tsx: the group's
+            # pill `h-7`.
+            "chip": find(answer, r"inline-flex h-(\d+) max-w-\d+ items-center", 4),
+            "chip_max": find(answer, r"inline-flex h-\d+ max-w-(\d+) items-center", 4),
+            "index": find(answer, r"flex size-(\d+) shrink-0 items-center justify-center rounded-full bg-hz-inset", 4),
+            "pill": find("ai/ToolRun.tsx", r"hz-key group inline-flex h-(\d+) items-center", 4),
+        },
+        # ThoughtTrace.tsx: the header button `h-7`.
+        "thought": {"header": find("ai/ThoughtTrace.tsx", r"group flex h-(\d+) w-fit", 4)},
+        # ContextMeter.tsx: the bar `h-2`, a legend dot `size-2`; HoverCard.tsx: its card `w-[300px]`.
+        "context": {
+            "bar": find("ai/ContextMeter.tsx", r"flex h-(\d+) w-full gap-px", 4),
+            "dot": find("ai/ContextMeter.tsx", r'"size-(\d+) rounded-full", CAT_BG', 4),
+            "card": find("overlays/HoverCard.tsx", r"w-\[(\d+)px\] p-4"),
+        },
+        # TokenUsage.tsx: the card's `max-w-sm`, the trend's `height={36}`.
+        "usage": {
+            "width": container("ai/TokenUsage.tsx", r"w-full max-w-(\w+)"),
+            "trend": find("ai/TokenUsage.tsx", r"height=\{(\d+)\}"),
+        },
+        # PlanChecklist.tsx: a capsule `h-7 max-w-64`.
+        "plan": {
+            "capsule": find("ai/PlanChecklist.tsx", r"inline-flex h-(\d+) max-w-\d+ items-center", 4),
+            "capsule_max": find("ai/PlanChecklist.tsx", r"inline-flex h-\d+ max-w-(\d+) items-center", 4),
+        },
+        # PermissionPrompt.tsx: the tray's `p-4.5`, a file chip's `h-5.5`.
+        "permission": {
+            "pad": find("ai/PermissionPrompt.tsx", r"rounded-hz-card p-([\d.]+)", 4),
+            "file": find("ai/PermissionPrompt.tsx", r"inline-flex h-([\d.]+) items-center rounded-hz-chip", 4),
+        },
+    }
+# --- end Agent step ---
+
+
+# --- Inputs step (ZgxInputs): the inputs' spacing that is off the `space` scale (`horizon.parameter.*`), read
+# from the web component. ---
+def inputs_metrics(web):
+    panel = (web / "src/components/ai/ParameterPanel.tsx").read_text()
+    options = re.search(r'"hz-hairline-t flex flex-col gap-[\d.]+ pt-[\d.]+"', panel)
+    assert options, "ParameterPanel.tsx: no options column"
+    # ParameterPanel.tsx: the switches' column sits `pt-3.5` (14) under its hairline.
+    return {"parameter": {"options_top": tw_class(options.group(0), "pt")}}
+# --- end Inputs step ---
+
+
+# --- Overlays step (ZgxOverlays): free sizes and times of the dialogs, popovers, tooltips, menus, command palette,
+# model picker, keycaps and small indicators that no shared token holds (`horizon.dialog.*`, `.popover.*`,
+# `.tooltip.*`, `.menu.*`, `.palette.*`, `.model_picker.*`, `.kbd.*`, `.key_icon.*`, `.spinner.*`, `.live_dot.*`),
+# each read from the web source that defines it. Spacing on the `space` scale is `space.*` and not repeated here. ---
+def overlays_metrics(web):
+    comp = web / "src/components"
+
+    def find(rel, pattern, scale=1.0):
+        source = (web / rel).read_text() if rel.startswith("src/") else (comp / rel).read_text()
+        m = re.search(pattern, source)
+        assert m, f"{rel}: no match for {pattern}"
+        return float(m.group(1)) * scale
+
+    dialog = re.search(r"const WIDTH[^=]*=\s*\{([^}]*)\}", (comp / "overlays/Dialog.tsx").read_text()).group(1)
+    kbd = tsx_map((comp / "foundations/Kbd.tsx").read_text(), "SIZE")
+    return {
+        # Dialog.tsx WIDTH (sm md lg xl) and the panel's `max-h-[85vh]` (a fraction of the window).
+        "dialog": {**{k: float(v) for k, v in re.findall(r"(\w+):\s*(\d+)", dialog)},
+                   "max": find("overlays/Dialog.tsx", r"max-h-\[(\d+)vh\]") / 100},
+        # Popover.tsx: `width = 280`, `sideOffset={arrow ? 8 : 6}`, the arrow `width={14} height={7}`.
+        "popover": {"width": find("overlays/Popover.tsx", r"width = (\d+),"),
+                    "arrow_offset": find("overlays/Popover.tsx", r"sideOffset=\{arrow \? (\d+)"),
+                    "arrow_w": find("overlays/Popover.tsx", r"Arrow[^>]*width=\{(\d+)\}"),
+                    "arrow_h": find("overlays/Popover.tsx", r"Arrow[^>]*height=\{(\d+)\}")},
+        # HorizonProvider's `Tooltip.Provider delayDuration={400}`.
+        "tooltip": {"delay": find("foundations/HorizonProvider.tsx", r"delayDuration=\{(\d+)\}")},
+        # Menu.tsx: the tray's `min-w-[240px]`; a separator's `my-[8.5px]` around its 1px groove.
+        "menu": {"min_w": find("overlays/Menu.tsx", r"min-w-\[(\d+)px\]"),
+                 "separator": find("overlays/Menu.tsx", r"my-\[([\d.]+)px\]")},
+        # CommandPalette.tsx: `w-[560px]`, the field `h-12`, its search glyph `size-[17px]`, tabs `h-7`, the list's
+        # `max-h-[420px]`, `top-[18vh]` (a fraction); list.ts PALETTE_OPTION `text-[14.5px]`.
+        "palette": {"width": find("overlays/CommandPalette.tsx", r"w-\[(\d+)px\] max-w-\[calc"),
+                    "field": find("overlays/CommandPalette.tsx", r"hz-field relative flex h-(\d+)", 4),
+                    "glyph": find("overlays/CommandPalette.tsx", r"Icons\.Search[^>]*size-\[(\d+)px\]"),
+                    "tab": find("overlays/CommandPalette.tsx", r'"h-(\d+) rounded-full px-3', 4),
+                    "max": find("overlays/CommandPalette.tsx", r"max-h-\[(\d+)px\]"),
+                    "top": find("overlays/CommandPalette.tsx", r"top-\[(\d+)vh\]") / 100,
+                    "text": find("inputs/list.ts", r"h-hz-palette-row gap-3 px-3 text-\[([\d.]+)px\]")},
+        # ModelPicker.tsx: the popover's `width={300}`.
+        "model_picker": {"width": find("ai/ModelPicker.tsx", r"width=\{(\d+)\}")},
+        # Kbd.tsx SIZE: each key's height (`h-[18px]`, `h-[26px]`; its min width the same).
+        "kbd": {s: tw_class(c, "h") for s, c in kbd.items()},
+        # ButtonGroup.tsx ATTACHED: an attached labelled button's start and end padding but the last's
+        # (`[&>.h-hz-control-md:not(:last-child):not(.px-0)]:ps-[13px]` … `pe-[15px]`).
+        "button_group": {s: {e: find("actions/ButtonGroup.tsx",
+                                     rf"h-hz-control-{s}:not\(:last-child\):not\(\.px-0\)\]:{e}-\[(\d+)px\]")
+                             for e in ("ps", "pe")} for s in ("sm", "md", "lg")},
+        # Key.tsx SIZE: the icon edge (`[&_svg]:size-[15px]`, `[&_svg]:size-[18px]`).
+        "key_icon": {s: tw_class(c, "[&_svg]:size")
+                     for s, c in tsx_map((comp / "actions/Key.tsx").read_text(), "SIZE").items()},
+        # Spinner.tsx `size = 14`.
+        "spinner": find("actions/Spinner.tsx", r"size = (\d+),"),
+        # tactile.css hz-live-dot: `width: 7px`, pulsing every `2s`.
+        "live_dot": {"size": find("src/styles/tactile.css", r"hz-live-dot \{\s*width: (\d+)px"),
+                     "period": find("src/styles/tactile.css", r"animation: hz-live ([\d.]+)s", 1000)},
+    }
+# --- end Overlays step ---
 
 
 def name(n):
@@ -253,6 +531,207 @@ def control_metrics(gen, d, native, web):
 # --- end Controls step ---
 
 
+# --- Display step (ZgxDisplay): sizes of the badges, avatars, chips, file icons, deltas, progress bars and the
+# caret that no shared token holds (`horizon.badge_sm.*`, `.avatar.*`, `.status_pill.*`, `.resource_chip.*`,
+# `.attachment.*`, `.file_icon.*`, `.delta.*`, `.progress.*`, `.caret.*`), each read from the web component. Spacing
+# that is on the `space` scale is used as `space.*` and not repeated here. ---
+def display_metrics(d, web):
+    comp = web / "src/components"
+
+    def read(rel):
+        return (web / rel).read_text() if rel.startswith("src/") else (comp / rel).read_text()
+
+    def classes(source, pattern):
+        m = re.search(pattern, source)
+        assert m, f"no match for {pattern}"
+        return m.group(0)
+
+    def px(text, prefix):
+        """`text-[7px]` → 7, `tracking-[0.14em]` → 0.14 (em); arbitrary values only."""
+        m = re.findall(rf"(?<![\w-]){re.escape(prefix)}-\[(-?[\d.]+)(?:px|em)\]", text)
+        assert len(m) == 1, f"expected one {prefix}-[…] in {text!r}, found {m}"
+        return float(m[0])
+
+    def number_map(source, const):
+        body = re.search(rf"const {const}\b[^=]*=\s*\{{(.*?)\}}", source, re.S).group(1)
+        return {k: float(v) for k, v in re.findall(r"(\w+):\s*([\d.]+)", body)}
+
+    text_size = {name(n): size for n, (size, _) in d["text"].items()}
+
+    def type_size(cls):
+        """An avatar's type: `text-[7px]` or a scale step `text-hz-xs`."""
+        step = re.search(r"text-hz-(\w+)", cls)
+        return text_size[name(step.group(1))] if step else px(cls, "text")
+
+    badge = tsx_map(read("data/Badge.tsx"), "SIZE")
+    avatar_src = read("data/Avatar.tsx")
+    avatar, glyph, dot = (tsx_map(avatar_src, "AVATAR_SIZE"), number_map(avatar_src, "GLYPH"),
+                          tsx_map(avatar_src, "DOT"))
+    stack = classes(avatar_src, r'"rounded-full ring-2 ring-hz-surface", i > 0 && "-ml-[\d.]+"')
+    pill = read("data/StatusPill.tsx")
+    pill_box = classes(pill, r'"inline-flex h-\[[\d.]+px\][^"]*"')
+    pill_text = classes(pill, r'"hz-caps text-\[[\d.]+px\] tracking-\[[\d.]+em\]"')
+    chip = read("data/ResourceChip.tsx")
+    chip_box = classes(chip, r'const BASE = "[^"]*"')
+    chip_mark = classes(chip, r'"flex size-[\d.]+ shrink-0 items-center justify-center rounded-hz-chip text-\[[\d.]+px\][^"]*"')
+    attach = read("ai/AttachmentChip.tsx")
+    attach_box = classes(attach, r'"hz-animate-pop-in inline-flex h-[\d.]+ max-w-[\d.]+[^"]*"')
+    attach_remove = classes(attach, r'"flex size-[\d.]+ shrink-0 items-center justify-center rounded-full[^"]*"')
+    file_icon = read("src/icons/fileTypes.tsx")
+    mono = classes(file_icon, r'"inline-grid shrink-0 place-items-center[^"]*"')
+    box = float(re.search(r"style=\{\{ width: ([\d.]+), height: \1", file_icon).group(1))
+    weights = {"font-bold": 700}
+    delta = classes(read("data/DeltaPill.tsx"), r'"inline-flex h-[\d.]+ shrink-0[^"]*"')
+    track = tsx_map(read("feedback/Progress.tsx"), "TRACK")
+    caret = classes(read("ai/Caret.tsx"), r'"ml-[\d.]+ inline-block h-[\d.]+ w-[\d.]+ translate-y-[\d.]+[^"]*"')
+    return {
+        # Badge sm (Badge.tsx SIZE: `h-4 px-2 [&_svg]:size-2.5`); md's height and padding are `badge.*`, its icon here.
+        "badge_sm": {"h": tw_class(badge["sm"], "h"), "px": tw_class(badge["sm"], "px"),
+                     "icon": tw_class(badge["sm"], "[&_svg]:size")},
+        "badge_icon": tw_class(badge["md"], "[&_svg]:size"),
+        # Avatar (AVATAR_SIZE, GLYPH, DOT) per size: initials' type (leading-none: its line is its size), the Bot
+        # glyph, the status dot; the dot's and a stacked avatar's `ring-2`; a stacked avatar's `-ml-1.5` overlap.
+        "avatar": {
+            **{s: {"text": type_size(avatar[s]), "glyph": glyph[s], "dot": tw_class(dot[s], "size")} for s in avatar},
+            "ring": float(re.search(r"(?<![\w-])ring-(\d+)(?![\w.])", stack).group(1)),  # Tailwind `ring-N`: N px
+            "overlap": -tw_class(stack.replace('"-ml-', '"ml-'), "ml"),
+        },
+        # StatusPill: `h-[34px]`, its caps text `text-[12.5px] tracking-[0.14em]` (tracking in points).
+        "status_pill": {"h": px(pill_box, "h"), "text": px(pill_text, "text"),
+                        "tracking": px(pill_text, "text") * px(pill_text, "tracking")},
+        # ResourceChip: `h-6`, its monogram `size-5` in `text-[9px]`.
+        "resource_chip": {"h": tw_class(chip_box, "h"), "mark": tw_class(chip_mark, "size"),
+                          "mark_text": px(chip_mark, "text")},
+        # AttachmentChip: `h-6 max-w-56`, the remove button `size-4`.
+        "attachment": {"h": tw_class(attach_box, "h"), "max_w": tw_class(attach_box, "max-w"),
+                       "remove": tw_class(attach_remove, "size")},
+        # FileIcon's monogram badge: 15 × 15 (`style`), `text-[7px] font-bold tracking-[-0.02em]` (in points).
+        "file_icon": {"box": box, "text": px(mono, "text"), "weight": weights["font-bold"],
+                      "tracking": px(mono, "text") * px(mono, "tracking")},
+        # DeltaPill: `h-5`.
+        "delta": {"h": tw_class(delta, "h")},
+        # ProgressBar track heights (Progress.tsx TRACK).
+        "progress": {s: tw_class(c, "h") for s, c in track.items()},
+        # Caret: `h-4 w-0.5`, `translate-y-0.5`; `top.<step>`, where the bar's top sits in a line box of each text
+        # step so its bottom is `translate-y` below the baseline (the inline-block on Chrome's baseline).
+        "caret": {"w": tw_class(caret, "w"), "h": tw_class(caret, "h"), "y": tw_class(caret, "translate-y"),
+                  "top": {name(n): css_baseline(size, line) - tw_class(caret, "h") + tw_class(caret, "translate-y")
+                          for n, (size, line) in d["text"].items()}},
+    }
+
+
+def css_baseline(size, line):
+    """Chrome's first baseline in a line box of `line` for Inter (the web's sans) at `size`, at 2x, as horizon-native's
+    HzCSSLineMetrics: ascent and descent rounded to device pixels, the half-leading floored above. Ascent and descent
+    are the hhea table's of harness/fonts/Inter-Regular.ttf (the face the harness installs)."""
+    import math
+    import struct
+    font = (ROOT / "harness/fonts/Inter-Regular.ttf").read_bytes()
+    tables = {font[12 + 16 * i:16 + 16 * i].decode("latin-1"): struct.unpack(">I", font[20 + 16 * i:24 + 16 * i])[0]
+              for i in range(struct.unpack(">H", font[4:6])[0])}
+    upm = struct.unpack(">H", font[tables["head"] + 18:tables["head"] + 20])[0]
+    asc, desc = struct.unpack(">hh", font[tables["hhea"] + 4:tables["hhea"] + 8])
+    a2, d2 = round(asc / upm * size * 2), round(-desc / upm * size * 2)
+    return (a2 + math.floor((line * 2 - a2 - d2) / 2)) / 2
+# --- end Display step ---
+
+
+# --- Feedback/Data step (ZgxFeedbackData): sizes of HzDataGrid, HzTimeline and HzStatusDot that no shared token
+# holds (`horizon.grid.*`, `.timeline.*`, `.status_dot`), each read from the web component. ---
+def feedback_data_metrics(web):
+    comp = web / "src/components"
+
+    def find(rel, pattern):
+        m = re.search(pattern, (comp / rel).read_text())
+        assert m, f"{rel}: no match for {pattern}"
+        return float(m.group(1))
+
+    grid = "data/DataGrid.tsx"
+    return {
+        "grid": {
+            # DataGrid.tsx: the header row's `h-8`; SELECT_COL, the checkbox column; MIN_RESIZE, the narrowest a
+            # column gets; KEY_STEP, an arrow key's resize; the resize handle's `w-2`; a skeleton bar's height.
+            "header": find(grid, r'"grid h-([\d.]+) items-center bg-hz-panel') * 4,
+            "select": find(grid, r"const SELECT_COL = (\d+);"),
+            "min": find(grid, r"const MIN_RESIZE = (\d+);"),
+            "step": find(grid, r"const KEY_STEP = (\d+);"),
+            "handle": find(grid, r"flex w-([\d.]+) cursor-col-resize") * 4,
+            "skeleton": find(grid, r"<Skeleton height=\{(\d+)\}"),
+        },
+        "timeline": {
+            # Timeline.tsx: the status node's `size-4`, its check/close glyph's `size={10}`.
+            "node": find("data/Timeline.tsx", r"flex size-([\d.]+) shrink-0 items-center justify-center rounded-full") * 4,
+            "glyph": find("data/Timeline.tsx", r"Icons\.Check size=\{(\d+)\}"),
+        },
+        # StatusDot.tsx: the dot's `size-2`.
+        "status_dot": find("data/StatusDot.tsx", r'"size-([\d.]+) shrink-0 rounded-full"') * 4,
+    }
+# --- end Feedback/Data step ---
+
+
+# --- Navigation step (ZgxNavigation.NavBars): sizes of HzSidebar and HzToolbarSearch that no shared token holds
+# (`horizon.sidebar.*`, `.toolbar_search.*`), each read from the web component. ---
+def nav_bars_metrics(web):
+    comp = web / "src/components"
+    side = (comp / "overlays/Sidebar.tsx").read_text()
+    toolbar = (comp / "actions/Toolbar.tsx").read_text()
+    widths = re.search(r'collapsed \? "(w-[\d.]+)" : "(w-[\d.]+)"', side)
+    header = re.search(r'"flex h-[\d.]+ shrink-0 items-center gap-1 px-2"', side).group(0)
+    groove = re.search(r'"mx-2 my-\[[\d.]+px\] h-px bg-hz-groove"', side).group(0)
+    search = re.search(r'"hz-well inline-flex[^"]*"', toolbar).group(0)
+    return {
+        "sidebar": {
+            # Sidebar.tsx: `w-60`, collapsed `w-12`; the header's `h-12`; the rail's groove `my-[8.5px]`.
+            "w": tw_class(widths.group(2), "w"),
+            "rail": tw_class(widths.group(1), "w"),
+            "header": tw_class(header, "h"),
+            "groove_my": tw_class(groove, "my"),
+        },
+        # ToolbarSearch: `pl-3.5` (the pill's curve needs more room than its end), default `width = 230`.
+        "toolbar_search": {
+            "pl": tw_class(search, "pl"),
+            "w": float(re.search(r"width = (\d+)", toolbar).group(1)),
+        },
+    }
+# --- end Navigation step (NavBars) ---
+
+
+# --- Navigation step (ZgxNavigation.NavTabs): sizes of HzTabs and HzBreadcrumbs that no shared token holds
+# (`horizon.tabs.*`, `.breadcrumbs.*`), each read from the web component (Tailwind spacing is 4 per step). ---
+def nav_tabs_metrics(web):
+    comp = web / "src/components"
+    tabs = (comp / "overlays/Tabs.tsx").read_text()
+    counter = (comp / "data/Counter.tsx").read_text()
+    crumbs = (comp / "overlays/Breadcrumbs.tsx").read_text()
+
+    def classes(source, pattern):
+        m = re.search(pattern, source)
+        assert m, f"no match for {pattern}"
+        return m.group(1) if m.groups() else m.group(0)
+
+    trigger = {v: {s: classes(tabs, rf'{v}: \{{[^}}]*{s}: "([^"]*)"') for s in ("sm", "md")}
+               for v in ("pill", "underline")}
+    close = classes(tabs, r'"relative z-10 -ml-1[^"]*"')
+    bubble = classes(counter, r'"inline-flex h-4 min-w-4[^"]*"')
+    return {
+        "tabs": {
+            # TRIGGER: each tab's height per variant and size (`h-6 h-7` pill, `h-8 h-9` underline).
+            "h": {v: {s: tw_class(c, "h") for s, c in sizes.items()} for v, sizes in trigger.items()},
+            # LIST.pill `p-[3px]`: the well around the keycaps; INDICATOR.underline `h-0.5`: the ink bar.
+            "inset": tw_class(classes(tabs, r'pill: "(hz-well[^"]*)"'), "p"),
+            "bar": tw_class(classes(tabs, r'underline: "(bottom-0[^"]*)"'), "h"),
+            # The close button: `size-4`, pulled `-ml-1` into the tab's trailing padding.
+            "close": {"size": tw_class(close, "size"), "pull": -tw_class(close.replace(" -ml-", " ml-"), "ml")},
+            # Counter.tsx: the bubble's `h-4` (and `min-w-4`), its `text-[10px] leading-none`.
+            "counter": {"h": tw_class(bubble, "h"), "text": float(re.search(r"text-\[(\d+)px\]", bubble).group(1))},
+        },
+        # Breadcrumbs.tsx CRUMB: `h-6 max-w-48`.
+        "breadcrumbs": {"h": tw_class(classes(crumbs, r'md: "([^"]*)"'), "h"),
+                        "max_w": tw_class(classes(crumbs, r'md: "([^"]*)"'), "max-w")},
+    }
+# --- end Navigation step (NavTabs) ---
+
+
 def metric_tokens(d):
     """The scheme-independent `horizon.*` groups (numbers and easings)."""
     text = {}
@@ -273,6 +752,17 @@ def metric_tokens(d):
         "press": {"y": d["press"]},
         **d["composite"],  # Composite step
         **d["controls"],  # Controls step
+        **d["display"],  # Display step (ZgxDisplay)
+        **d["feedback_data"],  # Feedback/Data step (ZgxFeedbackData)
+        **d["nav_bars"],  # Navigation step (ZgxNavigation.NavBars)
+        **d["overlays"],  # Overlays step (ZgxOverlays)
+        **d["nav_tabs"],  # Navigation step (ZgxNavigation.NavTabs)
+        **d["inputs"],  # Inputs step (ZgxInputs)
+        **d["shell"],  # Shell step (ZgxShell)
+        **d["review"],  # Review step (ZgxBig.ZgxReview)
+        **d["blueprint"],  # Agent: Blueprint (ZgxBig.ZgxBlueprint)
+        **d["agent"],  # Agent cards (ZgxBig)
+        **d["chat"],  # Agent step (ZgxAgent)
     }
 
 

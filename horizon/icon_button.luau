@@ -1,5 +1,6 @@
 -- HzIconButton: a square icon-only button at the control height, radius
--- control, with an accessible name that is also its tooltip; toggled on it
+-- control, with an accessible name that is also its tooltip (HzTooltip,
+-- below it); toggled on it
 -- sinks (ghost, secondary) or takes the ai ring (web: horizon-ui
 -- `IconButton`, components/actions/IconButton.tsx; desktop HzIconButton,
 -- `isSelected` is `is_on`).
@@ -21,6 +22,9 @@ export type Props = {
 	is_loading: any?,
 	disabled: any?,
 	action: (() -> ())?,
+	-- Its label as an HzTooltip below it (default true; native `tooltip:`):
+	-- off where the button already sits under a tooltip or opens a menu.
+	tooltip: boolean?,
 	-- Names the focusable button node (`#id`).
 	id: string?,
 }
@@ -42,6 +46,7 @@ return ui.component(function(props: Props): Node
 	}, {
 		square = true,
 		selected = if props.is_on == nil then false else props.is_on,
+		tooltip = props.tooltip,
 	})
 	return node
 end)

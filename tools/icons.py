@@ -37,6 +37,55 @@ ICONS = {
     "reply": "reply", "scan": "scan", "sparkles": "sparkles", "wand": "wand-sparkles",
     # Not a mobile case: the composer's stop (web `Icons.Stop`, Lucide square).
     "stop": "square",
+    # Navigation (ZgxNavigation.NavBars): HorizonDesktop HzIcon cases for HzSidebar and HzToolbar.
+    "panelLeft": "panel-left", "chevronsUpDown": "chevrons-up-down", "test": "flask-conical",
+    "pointer": "mouse-pointer-2", "type": "type", "stickyNote": "sticky-note", "image": "image", "link": "link",
+    "penLine": "pen-line", "grid": "layout-grid", "layout": "layout-dashboard", "zoomIn": "zoom-in",
+    "zoomOut": "zoom-out",
+    # end Navigation (NavBars)
+    # Display (ZgxDisplay): HorizonDesktop HzIcon cases for HzDeltaPill (arrows), HzStatusPill (success warning
+    # error synced circle), HzFileIcon (folder folderOpen; desktop `.file`, Lucide file, is `filePlain` here: the
+    # mobile `file` above is file-code) and HzAttachmentChip (close).
+    "arrowUp": "arrow-up", "arrowDown": "arrow-down", "success": "circle-check", "warning": "triangle-alert",
+    "error": "circle-alert", "synced": "refresh-cw", "circle": "circle", "folder": "folder",
+    "folderOpen": "folder-open", "filePlain": "file", "close": "x",
+    # end Display
+    # Feedback/Data (ZgxFeedbackData): HorizonDesktop HzIcon `.refresh` (web `Icons.Refresh`, Lucide rotate-cw),
+    # HzErrorCard's Retry.
+    "refresh": "rotate-cw",
+    # end Feedback/Data
+    # Overlays (ZgxOverlays): HorizonDesktop HzIcon cases the menus and the command palette draw (web Icons.Edit
+    # is Lucide pencil, Trash trash-2, MoreVertical ellipsis-vertical, Settings settings).
+    "externalLink": "external-link", "edit": "pencil", "trash": "trash-2", "moreVertical": "ellipsis-vertical",
+    "hash": "hash", "copyPlus": "copy-plus", "pin": "pin", "share": "share", "settings": "settings",
+    # end Overlays
+    # Inputs (ZgxInputs): HorizonDesktop HzIcon cases for HzParameterPanel (sliders, undo: web Icons.Sliders is
+    # Lucide sliders-horizontal, Undo undo-2) and HzFileDrop (upload).
+    "sliders": "sliders-horizontal", "undo": "undo-2", "upload": "upload",
+    # end Inputs
+    # Shell (ZgxShell): HorizonDesktop HzIcon cases the dock bars, title bar, run control, problems list and
+    # editor tabs draw (web Icons.Tree is Lucide list-tree, GitCommit git-commit-horizontal, Build hammer, Debug bug,
+    # Rerun rotate-ccw, Help circle-help, WindowMinimize minus, WindowMaximize square, WindowClose x).
+    "folderTree": "folder-tree", "gitCommit": "git-commit-horizontal", "tree": "list-tree", "build": "hammer",
+    "gitBranch": "git-branch", "debug": "bug", "rerun": "rotate-ccw", "help": "circle-help",
+    "lightbulb": "lightbulb", "windowMinimize": "minus", "windowMaximize": "square", "windowClose": "x",
+    # end Shell
+    # Review (ZgxReview): HorizonDesktop HzIcon cases HzWorkflowGraph's kind chips draw (web Icons.Zap, Tool is
+    # Lucide wrench, Flag; GitBranch is `branch` above).
+    "zap": "zap", "tool": "wrench", "flag": "flag",
+    # end Review
+    # Agent (ZgxAgent): HorizonDesktop HzIcon cases the chat and agent components draw: the message actions
+    # (thumbsUp, thumbsDown), HzPlanChecklist's header (listChecks), HzToolRun's tool glyphs (fileText; web
+    # Icons.Terminal is Lucide square-terminal, `squareTerminal` here: the mobile `terminal` above is terminal) and
+    # HzPermissionPrompt's shield (web Icons.Shield, Lucide shield: `shieldPlain`, the mobile `shield` is
+    # shield-alert).
+    "thumbsUp": "thumbs-up", "thumbsDown": "thumbs-down", "listChecks": "list-checks", "fileText": "file-text",
+    "squareTerminal": "square-terminal", "shieldPlain": "shield",
+    # end Agent
+    # Navigation (ZgxNavigation.NavSteps): HorizonDesktop HzIcon cases HzAccordion's stories draw (web Icons.Palette,
+    # Keyboard; Edit is `edit` above).
+    "palette": "palette", "keyboard": "keyboard",
+    # end Navigation (NavSteps)
 }
 
 # The web Icon wrapper's stroke (src/icons/Icon.tsx `strokeWidth = 1.6`).

@@ -2,5 +2,5 @@
 	"title": "horizon-zgx",
 	"width": 1200,
 	"height": 900,
-	"packages": { "horizon": "horizon" }
+	"packages": { "horizon": "horizon", "gallery": "gallery" }
 }

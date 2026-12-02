@@ -69,8 +69,7 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 	local side: Side = props.side or "right"
 	local style: Style = props.style or "docked"
 	local dismissible = props.is_dismissible ~= false
-	local body: { [any]: any } = {
-		grow = if side == "bottom" then 0 else 1,
+	local content: { [any]: any } = {
 		px = "$horizon.space.20",
 		pb = "$horizon.space.20",
 		font = "$horizon.font.sans",
@@ -79,8 +78,15 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 		color = "$horizon.color.fg",
 	}
 	for _, child in ipairs(props) do
-		table.insert(body, child)
+		table.insert(content, child)
 	end
+	-- Beside an edge the body scrolls in the panel's height; at the bottom
+	-- (and in HzDialog) it is as tall as what it holds (a scroll takes no
+	-- height from its content, 240 by default), the panel cut at its max
+	-- (docs/Gaps.md).
+	local body: Node = if side == "bottom"
+		then ui.column(content)
+		else ui.scroll { grow = 1, ui.column(content) }
 	local out: { [any]: any } = {
 		role = "dialog",
 		label = props.title or "Dialog",
@@ -123,10 +129,10 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 					else nil,
 			},
 			if dismissible
-				then HzIconButton { icon = "x", label = "Close", size = "sm", action = close }
+				then HzIconButton { icon = "x", label = "Close", size = "sm", tooltip = false, action = close }
 				else nil,
 		},
-		ui.scroll(body),
+		body,
 		if props.footer
 			then ui.row {
 				shrink = 0,
@@ -271,7 +277,7 @@ local Presented = ui.component(function(props: Props): Node
 	}
 end)
 
-return ui.component(function(props: Props): Node
+local HzSheet = ui.component(function(props: Props): Node
 	if props.open then
 		return Presented(props)
 	end
@@ -282,3 +288,11 @@ return ui.component(function(props: Props): Node
 		end
 	end, { w_full = true, h_full = props.side ~= "bottom" })
 end)
+
+-- `panel(props, close, extra)`: the web's DialogShell panel (header, body,
+-- footer) that HzDialog shares; `extra` props win.
+return setmetatable({ panel = panel }, {
+	__call = function(_, props: Props): Node
+		return HzSheet(props)
+	end,
+})

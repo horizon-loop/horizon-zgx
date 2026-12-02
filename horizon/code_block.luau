@@ -17,7 +17,10 @@
 -- fg_muted / success_fg / danger_fg on clear / success_tint / danger_tint,
 -- an optional line number, and hunk headers on `hover` with a line above;
 -- their text is coloured too when `language` is given. Copy writes the code
--- to the clipboard and reads "Copied" for `horizon.code.copied` ms.
+-- to the clipboard, calls `on_copy` with it, and reads "Copied" for
+-- `horizon.code.copied` ms. Without a `title` the header shows the language
+-- alone (web: no `filename`), as HzMarkdown's fences and HzToolRun's results
+-- do; `max_height` caps the body, which then scrolls (web `maxHeight`).
 
 local HzButton = require("@self/button")
 local HzTag = require("@self/tag")
@@ -28,13 +31,19 @@ local control = require("@self/control")
 export type DiffLine = { text: string, kind: ("context" | "add" | "remove")?, number: number? }
 export type Hunk = { hunk: string }
 export type Props = {
-	title: string,
+	title: string?,
 	icon: string?,
 	badge: string?,
 	lines: { DiffLine | Hunk }?,
 	code: string?,
 	language: string?,
 	show_line_numbers: boolean?,
+	-- Called with the code after Copy wrote it (web `onCopy`).
+	on_copy: ((code: string) -> ())?,
+	-- The body's greatest height in points; past it, it scrolls.
+	max_height: number?,
+	-- The body's accessible name (web `label`).
+	label: string?,
 }
 
 local SIGN = { context = " ", add = "+", remove = "\u{2212}" }
@@ -189,9 +198,13 @@ return ui.component(function(props: Props): Node
 	end)
 
 	local function copy()
-		if ui.clipboard.write(source(props)) then
+		local text = source(props)
+		if ui.clipboard.write(text) then
 			copied:set(false) -- (a second copy holds "Copied" anew)
 			copied:set(true)
+			if props.on_copy then
+				props.on_copy(text)
+			end
 		end
 	end
 
@@ -224,9 +237,16 @@ return ui.component(function(props: Props): Node
 		end
 	end
 
+	local body = ui.overlay {
+		py = "$horizon.space.10",
+		label = props.label or (if props.title then `{props.title} source` else "Code"),
+		ui.column { table.unpack(tints) },
+		ui.scroll_x { ui.column { table.unpack(rows) } },
+	}
+
 	return ui.column {
 		role = "group",
-		label = props.title,
+		label = props.title or `{language or "plain"} code`,
 		bg = "$horizon.color.inset",
 		rounded = "$horizon.radius.card",
 		overflow = "hidden",
@@ -240,17 +260,19 @@ return ui.component(function(props: Props): Node
 			pr = "$horizon.space.6",
 			gap = "$horizon.space.8",
 			items = "center",
-			icons.svg((props.icon or "file") :: any, { tint = "$horizon.color.fg_subtle" }),
-			ui.text {
-				props.title,
-				literal = true,
-				truncate = true,
-				font = "$horizon.font.sans",
-				text_size = "$horizon.text.sm.size",
-				line_height = "$horizon.text.sm.line",
-				weight = "$horizon.weight.medium",
-				color = "$horizon.color.fg",
-			},
+			if props.title then icons.svg((props.icon or "file") :: any, { tint = "$horizon.color.fg_subtle" }) else nil,
+			if props.title
+				then ui.text {
+					props.title,
+					literal = true,
+					truncate = true,
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.sm.size",
+					line_height = "$horizon.text.sm.line",
+					weight = "$horizon.weight.medium",
+					color = "$horizon.color.fg",
+				}
+				else nil,
 			if language
 				then ui.text {
 					string.upper(if language == "plain" then "text" else language),
@@ -261,7 +283,7 @@ return ui.component(function(props: Props): Node
 					line_height = "$horizon.text.xs.line",
 					letter_spacing = "$horizon.text.xs.caps",
 					weight = "$horizon.weight.caps",
-					color = "$horizon.color.fg_subtle",
+					color = if props.title then "$horizon.color.fg_subtle" else "$horizon.color.fg_muted",
 				}
 				else nil,
 			ui.div { grow = 1 },
@@ -287,11 +309,7 @@ return ui.component(function(props: Props): Node
 			),
 		},
 		-- The body (web `py-2.5 font-hz-mono text-hz-sm leading-5`, rows
-		-- `min-w-max`): long lines scroll sideways.
-		ui.overlay {
-			py = "$horizon.space.10",
-			ui.column { table.unpack(tints) },
-			ui.scroll_x { ui.column { table.unpack(rows) } },
-		},
+		-- `min-w-max`): long lines scroll sideways, and down past `max_height`.
+		if props.max_height then ui.scroll { max_h = props.max_height, body } else body,
 	}
 end)

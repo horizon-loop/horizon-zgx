@@ -299,6 +299,1478 @@
         "light": "code-block-diff-light.png",
         "dark": "code-block-diff-dark.png"
       }
+    },
+    "groove": {
+      "component": "HzGroove",
+      "css": {
+        "width": 320,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "Groove/VerticalInTray",
+      "files": {
+        "light": "groove-light.png",
+        "dark": "groove-dark.png"
+      }
+    },
+    "split-pane": {
+      "component": "HzSplitPane",
+      "css": {
+        "width": 480,
+        "height": 220
+      },
+      "background": "surface",
+      "gpui": "SplitPane/Horizontal",
+      "files": {
+        "light": "split-pane-light.png",
+        "dark": "split-pane-dark.png"
+      }
+    },
+    "title-bar": {
+      "component": "HzTitleBar",
+      "css": {
+        "width": 900,
+        "height": 44
+      },
+      "background": "canvas",
+      "gpui": "TitleBar/MacIdle",
+      "files": {
+        "light": "title-bar-light.png",
+        "dark": "title-bar-dark.png"
+      }
+    },
+    "title-bar-windows": {
+      "component": "HzTitleBar",
+      "css": {
+        "width": 900,
+        "height": 44
+      },
+      "background": "canvas",
+      "gpui": "TitleBar/WindowsBuilding",
+      "files": {
+        "light": "title-bar-windows-light.png",
+        "dark": "title-bar-windows-dark.png"
+      }
+    },
+    "run-control": {
+      "component": "HzRunControl",
+      "css": {
+        "width": 320,
+        "height": 176
+      },
+      "background": "canvas",
+      "gpui": "RunControl/Statuses",
+      "files": {
+        "light": "run-control-light.png",
+        "dark": "run-control-dark.png"
+      }
+    },
+    "dock-bar": {
+      "component": "HzDockBar",
+      "css": {
+        "width": 160,
+        "height": 300
+      },
+      "background": "canvas",
+      "gpui": "DockBar/LeftAndRight",
+      "files": {
+        "light": "dock-bar-light.png",
+        "dark": "dock-bar-dark.png"
+      }
+    },
+    "dock-panel": {
+      "component": "HzDockPanel",
+      "css": {
+        "width": 420,
+        "height": 240
+      },
+      "background": "canvas",
+      "gpui": "DockPanel/ConsoleWithTabs",
+      "files": {
+        "light": "dock-panel-light.png",
+        "dark": "dock-panel-dark.png"
+      }
+    },
+    "editor-tabs": {
+      "component": "HzEditorTabs",
+      "css": {
+        "width": 680,
+        "height": 40
+      },
+      "background": "surface",
+      "gpui": "EditorTabs/DirtyPreviewPinned",
+      "files": {
+        "light": "editor-tabs-light.png",
+        "dark": "editor-tabs-dark.png"
+      }
+    },
+    "path-bar": {
+      "component": "HzPathBar",
+      "css": {
+        "width": 480,
+        "height": 28
+      },
+      "background": "surface",
+      "gpui": "PathBar/Default",
+      "files": {
+        "light": "path-bar-light.png",
+        "dark": "path-bar-dark.png"
+      }
+    },
+    "status-bar": {
+      "component": "HzStatusBar",
+      "css": {
+        "width": 760,
+        "height": 30
+      },
+      "background": "canvas",
+      "gpui": "StatusBar/Default",
+      "files": {
+        "light": "status-bar-light.png",
+        "dark": "status-bar-dark.png"
+      }
+    },
+    "status-bar-progress": {
+      "component": "HzStatusBar",
+      "css": {
+        "width": 960,
+        "height": 30
+      },
+      "background": "canvas",
+      "files": {
+        "light": "status-bar-progress-light.png",
+        "dark": "status-bar-progress-dark.png"
+      }
+    },
+    "app-frame": {
+      "component": "HzAppFrame",
+      "css": {
+        "width": 1000,
+        "height": 600
+      },
+      "background": "surface",
+      "gpui": "AppFrame/Defaults",
+      "files": {
+        "light": "app-frame-light.png",
+        "dark": "app-frame-dark.png"
+      }
+    },
+    "code-editor": {
+      "component": "HzCodeEditor",
+      "css": {
+        "width": 640,
+        "height": 420
+      },
+      "background": "surface",
+      "gpui": "CodeEditor/DiffAndErrorLens",
+      "files": {
+        "light": "code-editor-light.png",
+        "dark": "code-editor-dark.png"
+      }
+    },
+    "terminal": {
+      "component": "HzTerminal",
+      "css": {
+        "width": 560,
+        "height": 260
+      },
+      "background": "inset",
+      "gpui": "Terminal/AnsiOutput",
+      "files": {
+        "light": "terminal-light.png",
+        "dark": "terminal-dark.png"
+      }
+    },
+    "problems-list": {
+      "component": "HzProblemsList",
+      "css": {
+        "width": 560,
+        "height": 320
+      },
+      "background": "surface",
+      "gpui": "ProblemsList/GroupedByFile",
+      "files": {
+        "light": "problems-list-light.png",
+        "dark": "problems-list-dark.png"
+      }
+    },
+    "problems-list-flat": {
+      "component": "HzProblemsList",
+      "css": {
+        "width": 640,
+        "height": 240
+      },
+      "background": "surface",
+      "gpui": "ProblemsList/FlatEverySeverity",
+      "files": {
+        "light": "problems-list-flat-light.png",
+        "dark": "problems-list-flat-dark.png"
+      }
+    },
+    "settings-layout": {
+      "component": "HzSettingsLayout",
+      "css": {
+        "width": 760,
+        "height": 460
+      },
+      "background": "canvas",
+      "gpui": "SettingsLayout/ApolloModels",
+      "files": {
+        "light": "settings-layout-light.png",
+        "dark": "settings-layout-dark.png"
+      }
+    },
+    "tabs-pill": {
+      "component": "HzTabs",
+      "css": {
+        "width": 400,
+        "height": 106
+      },
+      "background": "surface",
+      "gpui": "Tabs/Pill",
+      "files": {
+        "light": "tabs-pill-light.png",
+        "dark": "tabs-pill-dark.png"
+      }
+    },
+    "tabs-underline": {
+      "component": "HzTabs",
+      "css": {
+        "width": 400,
+        "height": 108
+      },
+      "background": "surface",
+      "gpui": "Tabs/Underline",
+      "files": {
+        "light": "tabs-underline-light.png",
+        "dark": "tabs-underline-dark.png"
+      }
+    },
+    "tabs-sizes": {
+      "component": "HzTabs",
+      "css": {
+        "width": 400,
+        "height": 118
+      },
+      "background": "surface",
+      "gpui": "Tabs/DarkTheme",
+      "files": {
+        "light": "tabs-sizes-light.png",
+        "dark": "tabs-sizes-dark.png"
+      }
+    },
+    "tabs-closable": {
+      "component": "HzTabs",
+      "css": {
+        "width": 420,
+        "height": 72
+      },
+      "background": "surface",
+      "gpui": "Tabs/ClosableEditorTabs",
+      "files": {
+        "light": "tabs-closable-light.png",
+        "dark": "tabs-closable-dark.png"
+      }
+    },
+    "breadcrumbs": {
+      "component": "HzBreadcrumbs",
+      "css": {
+        "width": 600,
+        "height": 100
+      },
+      "background": "surface",
+      "gpui": "Breadcrumbs/Sizes",
+      "files": {
+        "light": "breadcrumbs-light.png",
+        "dark": "breadcrumbs-dark.png"
+      }
+    },
+    "breadcrumbs-collapsed": {
+      "component": "HzBreadcrumbs",
+      "css": {
+        "width": 500,
+        "height": 64
+      },
+      "background": "surface",
+      "gpui": "Breadcrumbs/Default",
+      "files": {
+        "light": "breadcrumbs-collapsed-light.png",
+        "dark": "breadcrumbs-collapsed-dark.png"
+      }
+    },
+    "tray": {
+      "component": "HzTray",
+      "css": {
+        "width": 560,
+        "height": 96
+      },
+      "background": "surface",
+      "gpui": "Tray/ToolbarTray",
+      "files": {
+        "light": "tray-light.png",
+        "dark": "tray-dark.png"
+      }
+    },
+    "toolbar": {
+      "component": "HzToolbar",
+      "css": {
+        "width": 640,
+        "height": 96
+      },
+      "background": "surface",
+      "gpui": "Toolbar/CanvasTools",
+      "files": {
+        "light": "toolbar-light.png",
+        "dark": "toolbar-dark.png"
+      }
+    },
+    "toolbar-sm": {
+      "component": "HzToolbar",
+      "css": {
+        "width": 400,
+        "height": 82
+      },
+      "background": "surface",
+      "gpui": "Toolbar/Compact",
+      "files": {
+        "light": "toolbar-sm-light.png",
+        "dark": "toolbar-sm-dark.png"
+      }
+    },
+    "sidebar": {
+      "component": "HzSidebar",
+      "css": {
+        "width": 240,
+        "height": 520
+      },
+      "background": "canvas",
+      "gpui": "Sidebar/NestedProjects",
+      "files": {
+        "light": "sidebar-light.png",
+        "dark": "sidebar-dark.png"
+      }
+    },
+    "sidebar-collapsed": {
+      "component": "HzSidebar",
+      "css": {
+        "width": 48,
+        "height": 340
+      },
+      "background": "canvas",
+      "gpui": "Sidebar/CollapsedRail",
+      "files": {
+        "light": "sidebar-collapsed-light.png",
+        "dark": "sidebar-collapsed-dark.png"
+      }
+    },
+    "accordion": {
+      "component": "HzAccordion",
+      "css": {
+        "width": 440,
+        "height": 252
+      },
+      "background": "surface",
+      "gpui": "Accordion/Plain",
+      "files": {
+        "light": "accordion-light.png",
+        "dark": "accordion-dark.png"
+      }
+    },
+    "accordion-card": {
+      "component": "HzAccordion",
+      "css": {
+        "width": 440,
+        "height": 276
+      },
+      "background": "canvas",
+      "gpui": "Accordion/CardSingle",
+      "files": {
+        "light": "accordion-card-light.png",
+        "dark": "accordion-card-dark.png"
+      }
+    },
+    "stepper": {
+      "component": "HzStepper",
+      "css": {
+        "width": 600,
+        "height": 220
+      },
+      "background": "surface",
+      "gpui": "Stepper/Default",
+      "files": {
+        "light": "stepper-light.png",
+        "dark": "stepper-dark.png"
+      }
+    },
+    "progress-steps": {
+      "component": "HzProgressSteps",
+      "css": {
+        "width": 560,
+        "height": 88
+      },
+      "background": "surface",
+      "gpui": "ProgressSteps/Horizontal",
+      "files": {
+        "light": "progress-steps-light.png",
+        "dark": "progress-steps-dark.png"
+      }
+    },
+    "progress-steps-vertical": {
+      "component": "HzProgressSteps",
+      "css": {
+        "width": 320,
+        "height": 240
+      },
+      "background": "surface",
+      "gpui": "ProgressSteps/Vertical",
+      "files": {
+        "light": "progress-steps-vertical-light.png",
+        "dark": "progress-steps-vertical-dark.png"
+      }
+    },
+    "empty-state": {
+      "component": "HzEmptyState",
+      "css": {
+        "width": 400,
+        "height": 260
+      },
+      "background": "surface",
+      "gpui": "EmptyState/WithActions",
+      "files": {
+        "light": "empty-state-light.png",
+        "dark": "empty-state-dark.png"
+      }
+    },
+    "empty-state-sm": {
+      "component": "HzEmptyState",
+      "css": {
+        "width": 320,
+        "height": 168
+      },
+      "background": "surface",
+      "gpui": "EmptyState/NoResults",
+      "files": {
+        "light": "empty-state-sm-light.png",
+        "dark": "empty-state-sm-dark.png"
+      }
+    },
+    "badge": {
+      "component": "HzBadge",
+      "css": {
+        "width": 560,
+        "height": 160
+      },
+      "background": "surface",
+      "gpui": "Badge/Soft",
+      "files": {
+        "light": "badge-light.png",
+        "dark": "badge-dark.png"
+      }
+    },
+    "avatar": {
+      "component": "HzAvatar",
+      "css": {
+        "width": 520,
+        "height": 80
+      },
+      "background": "surface",
+      "gpui": "Avatar/Sizes",
+      "files": {
+        "light": "avatar-light.png",
+        "dark": "avatar-dark.png"
+      }
+    },
+    "file-icon": {
+      "component": "HzFileIcon",
+      "css": {
+        "width": 400,
+        "height": 56
+      },
+      "background": "surface",
+      "gpui": "FileIcon/Languages",
+      "files": {
+        "light": "file-icon-light.png",
+        "dark": "file-icon-dark.png"
+      }
+    },
+    "status-pill": {
+      "component": "HzStatusPill",
+      "css": {
+        "width": 600,
+        "height": 136
+      },
+      "background": "surface",
+      "gpui": "StatusPill/Statuses",
+      "files": {
+        "light": "status-pill-light.png",
+        "dark": "status-pill-dark.png"
+      }
+    },
+    "resource-chip": {
+      "component": "HzResourceChip",
+      "css": {
+        "width": 560,
+        "height": 64
+      },
+      "background": "surface",
+      "gpui": "ResourceChip/Colors",
+      "files": {
+        "light": "resource-chip-light.png",
+        "dark": "resource-chip-dark.png"
+      }
+    },
+    "attachment-chip": {
+      "component": "HzAttachmentChip",
+      "css": {
+        "width": 600,
+        "height": 104
+      },
+      "background": "surface",
+      "files": {
+        "light": "attachment-chip-light.png",
+        "dark": "attachment-chip-dark.png"
+      }
+    },
+    "progress-bar": {
+      "component": "HzProgressBar",
+      "css": {
+        "width": 320,
+        "height": 128
+      },
+      "background": "surface",
+      "gpui": "ProgressBar/Tones",
+      "files": {
+        "light": "progress-bar-light.png",
+        "dark": "progress-bar-dark.png"
+      }
+    },
+    "stat": {
+      "component": "HzStat",
+      "css": {
+        "width": 680,
+        "height": 128
+      },
+      "background": "surface",
+      "gpui": "Stat/WithSparkline",
+      "files": {
+        "light": "stat-light.png",
+        "dark": "stat-dark.png"
+      }
+    },
+    "delta-pill": {
+      "component": "HzDeltaPill",
+      "css": {
+        "width": 520,
+        "height": 60
+      },
+      "background": "surface",
+      "gpui": "DeltaPill/BySign",
+      "files": {
+        "light": "delta-pill-light.png",
+        "dark": "delta-pill-dark.png"
+      }
+    },
+    "sparkline": {
+      "component": "HzSparkline",
+      "css": {
+        "width": 560,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "Sparkline/Tones",
+      "files": {
+        "light": "sparkline-light.png",
+        "dark": "sparkline-dark.png"
+      }
+    },
+    "caret": {
+      "component": "HzCaret",
+      "css": {
+        "width": 320,
+        "height": 60
+      },
+      "background": "surface",
+      "files": {
+        "light": "caret-light.png",
+        "dark": "caret-dark.png"
+      }
+    },
+    "tree": {
+      "component": "HzTree",
+      "css": {
+        "width": 280,
+        "height": 376
+      },
+      "background": "surface",
+      "gpui": "Tree/ProjectTree",
+      "files": {
+        "light": "tree-light.png",
+        "dark": "tree-dark.png"
+      }
+    },
+    "tree-flat": {
+      "component": "HzTree",
+      "css": {
+        "width": 280,
+        "height": 146
+      },
+      "background": "surface",
+      "gpui": "Tree/UnfocusedSelection",
+      "files": {
+        "light": "tree-flat-light.png",
+        "dark": "tree-flat-dark.png"
+      }
+    },
+    "track-list": {
+      "component": "HzTrackList",
+      "css": {
+        "width": 320,
+        "height": 232
+      },
+      "background": "surface",
+      "gpui": "TrackList/Projects",
+      "files": {
+        "light": "track-list-light.png",
+        "dark": "track-list-dark.png"
+      }
+    },
+    "track-list-dense": {
+      "component": "HzTrackList",
+      "css": {
+        "width": 240,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "TrackList/Dense",
+      "files": {
+        "light": "track-list-dense-light.png",
+        "dark": "track-list-dense-dark.png"
+      }
+    },
+    "session-list": {
+      "component": "HzSessionList",
+      "css": {
+        "width": 340,
+        "height": 280
+      },
+      "background": "surface",
+      "gpui": "SessionList/Selected",
+      "files": {
+        "light": "session-list-light.png",
+        "dark": "session-list-dark.png"
+      }
+    },
+    "blueprint": {
+      "component": "HzBlueprint",
+      "css": {
+        "width": 816,
+        "height": 556
+      },
+      "background": "canvas",
+      "gpui": "Blueprint/Wide",
+      "files": {
+        "light": "blueprint-light.png",
+        "dark": "blueprint-dark.png"
+      }
+    },
+    "blueprint-flow": {
+      "component": "HzBlueprint",
+      "css": {
+        "width": 816,
+        "height": 556
+      },
+      "background": "canvas",
+      "gpui": "Blueprint/Wide",
+      "files": {
+        "light": "blueprint-flow-light.png",
+        "dark": "blueprint-flow-dark.png"
+      }
+    },
+    "blueprint-group": {
+      "component": "HzBlueprint",
+      "css": {
+        "width": 816,
+        "height": 562
+      },
+      "background": "canvas",
+      "gpui": "Blueprint/GroupOpened",
+      "files": {
+        "light": "blueprint-group-light.png",
+        "dark": "blueprint-group-dark.png"
+      }
+    },
+    "blueprint-narrow": {
+      "component": "HzBlueprint",
+      "css": {
+        "width": 390,
+        "height": 624
+      },
+      "background": "canvas",
+      "gpui": "Blueprint/PhoneOneLevel",
+      "files": {
+        "light": "blueprint-narrow-light.png",
+        "dark": "blueprint-narrow-dark.png"
+      }
+    },
+    "blueprint-own": {
+      "component": "HzBlueprint",
+      "css": {
+        "width": 816,
+        "height": 436
+      },
+      "background": "canvas",
+      "gpui": "Blueprint/YourOwnDiagram",
+      "files": {
+        "light": "blueprint-own-light.png",
+        "dark": "blueprint-own-dark.png"
+      }
+    },
+    "question": {
+      "component": "HzQuestion",
+      "css": {
+        "width": 752,
+        "height": 666
+      },
+      "background": "canvas",
+      "gpui": "Question/OneAnswer",
+      "files": {
+        "light": "question-light.png",
+        "dark": "question-dark.png"
+      }
+    },
+    "question-multiple": {
+      "component": "HzQuestion",
+      "css": {
+        "width": 752,
+        "height": 310
+      },
+      "background": "canvas",
+      "gpui": "Question/SeveralAnswers",
+      "files": {
+        "light": "question-multiple-light.png",
+        "dark": "question-multiple-dark.png"
+      }
+    },
+    "question-answered": {
+      "component": "HzQuestion",
+      "css": {
+        "width": 752,
+        "height": 100
+      },
+      "background": "canvas",
+      "gpui": "Question/Answered",
+      "files": {
+        "light": "question-answered-light.png",
+        "dark": "question-answered-dark.png"
+      }
+    },
+    "question-narrow": {
+      "component": "HzQuestion",
+      "css": {
+        "width": 390,
+        "height": 852
+      },
+      "background": "canvas",
+      "gpui": "Question/Phone",
+      "files": {
+        "light": "question-narrow-light.png",
+        "dark": "question-narrow-dark.png"
+      }
+    },
+    "decision-card": {
+      "component": "HzDecisionCard",
+      "css": {
+        "width": 640,
+        "height": 390
+      },
+      "background": "canvas",
+      "gpui": "DecisionCard/Recommended",
+      "files": {
+        "light": "decision-card-light.png",
+        "dark": "decision-card-dark.png"
+      }
+    },
+    "decision-card-other": {
+      "component": "HzDecisionCard",
+      "css": {
+        "width": 640,
+        "height": 370
+      },
+      "background": "canvas",
+      "gpui": "DecisionCard/AnotherOptionSelected",
+      "files": {
+        "light": "decision-card-other-light.png",
+        "dark": "decision-card-other-dark.png"
+      }
+    },
+    "review-finding": {
+      "component": "HzReviewFinding",
+      "css": {
+        "width": 752,
+        "height": 900
+      },
+      "background": "canvas",
+      "gpui": "ReviewFinding/Blocker",
+      "files": {
+        "light": "review-finding-light.png",
+        "dark": "review-finding-dark.png"
+      }
+    },
+    "review-finding-narrow": {
+      "component": "HzReviewFinding",
+      "css": {
+        "width": 390,
+        "height": 900
+      },
+      "background": "canvas",
+      "gpui": "ReviewFinding/Phone",
+      "files": {
+        "light": "review-finding-narrow-light.png",
+        "dark": "review-finding-narrow-dark.png"
+      }
+    },
+    "diff-review": {
+      "component": "HzDiffReview",
+      "css": {
+        "width": 640,
+        "height": 556
+      },
+      "background": "surface",
+      "gpui": "DiffReview/Unified",
+      "files": {
+        "light": "diff-review-light.png",
+        "dark": "diff-review-dark.png"
+      }
+    },
+    "diff-review-split": {
+      "component": "HzDiffReview",
+      "css": {
+        "width": 860,
+        "height": 540
+      },
+      "background": "surface",
+      "gpui": "DiffReview/Split",
+      "files": {
+        "light": "diff-review-split-light.png",
+        "dark": "diff-review-split-dark.png"
+      }
+    },
+    "diff-review-statuses": {
+      "component": "HzDiffReview",
+      "css": {
+        "width": 560,
+        "height": 268
+      },
+      "background": "surface",
+      "gpui": "DiffReview/HunkStatuses",
+      "files": {
+        "light": "diff-review-statuses-light.png",
+        "dark": "diff-review-statuses-dark.png"
+      }
+    },
+    "workflow-graph": {
+      "component": "HzWorkflowGraph",
+      "css": {
+        "width": 540,
+        "height": 524
+      },
+      "background": "surface",
+      "gpui": "WorkflowGraph/Vertical",
+      "files": {
+        "light": "workflow-graph-light.png",
+        "dark": "workflow-graph-dark.png"
+      }
+    },
+    "insight-carousel": {
+      "component": "HzInsightCarousel",
+      "css": {
+        "width": 860,
+        "height": 240
+      },
+      "background": "surface",
+      "gpui": "InsightCarousel/PageOne",
+      "files": {
+        "light": "insight-carousel-light.png",
+        "dark": "insight-carousel-dark.png"
+      }
+    },
+    "chat-thread": {
+      "component": "HzChatThread",
+      "css": {
+        "width": 640,
+        "height": 560
+      },
+      "background": "surface",
+      "gpui": "ChatThread/Conversation",
+      "files": {
+        "light": "chat-thread-light.png",
+        "dark": "chat-thread-dark.png"
+      }
+    },
+    "chat-thread-empty": {
+      "component": "HzChatThread",
+      "css": {
+        "width": 640,
+        "height": 360
+      },
+      "background": "surface",
+      "gpui": "ChatThread/EmptyState",
+      "files": {
+        "light": "chat-thread-empty-light.png",
+        "dark": "chat-thread-empty-dark.png"
+      }
+    },
+    "chat-message": {
+      "component": "HzChatMessage",
+      "css": {
+        "width": 560,
+        "height": 470
+      },
+      "background": "surface",
+      "gpui": "ChatMessage/ErrorWithRetry",
+      "files": {
+        "light": "chat-message-light.png",
+        "dark": "chat-message-dark.png"
+      }
+    },
+    "markdown": {
+      "component": "HzMarkdown",
+      "css": {
+        "width": 560,
+        "height": 600
+      },
+      "background": "surface",
+      "gpui": "Markdown/Answer",
+      "files": {
+        "light": "markdown-light.png",
+        "dark": "markdown-dark.png"
+      }
+    },
+    "streamed-answer": {
+      "component": "HzStreamedAnswer",
+      "css": {
+        "width": 560,
+        "height": 248
+      },
+      "background": "surface",
+      "gpui": "StreamedAnswer/ShortWithCitations",
+      "files": {
+        "light": "streamed-answer-light.png",
+        "dark": "streamed-answer-dark.png"
+      }
+    },
+    "thought-trace": {
+      "component": "HzThoughtTrace",
+      "css": {
+        "width": 560,
+        "height": 460
+      },
+      "background": "surface",
+      "gpui": "ThoughtTrace/StepsInProgress",
+      "files": {
+        "light": "thought-trace-light.png",
+        "dark": "thought-trace-dark.png"
+      }
+    },
+    "tool-run": {
+      "component": "HzToolRun",
+      "css": {
+        "width": 560,
+        "height": 520
+      },
+      "background": "surface",
+      "files": {
+        "light": "tool-run-light.png",
+        "dark": "tool-run-dark.png"
+      }
+    },
+    "permission-prompt": {
+      "component": "HzPermissionPrompt",
+      "css": {
+        "width": 560,
+        "height": 336
+      },
+      "background": "surface",
+      "files": {
+        "light": "permission-prompt-light.png",
+        "dark": "permission-prompt-dark.png"
+      }
+    },
+    "agent-status": {
+      "component": "HzAgentStatus",
+      "css": {
+        "width": 480,
+        "height": 312
+      },
+      "background": "surface",
+      "files": {
+        "light": "agent-status-light.png",
+        "dark": "agent-status-dark.png"
+      }
+    },
+    "context-meter": {
+      "component": "HzContextMeter",
+      "css": {
+        "width": 360,
+        "height": 216
+      },
+      "background": "surface",
+      "gpui": "ContextMeter/Levels",
+      "files": {
+        "light": "context-meter-light.png",
+        "dark": "context-meter-dark.png"
+      }
+    },
+    "token-usage": {
+      "component": "HzTokenUsage",
+      "css": {
+        "width": 416,
+        "height": 340
+      },
+      "background": "canvas",
+      "gpui": "TokenUsage/Today",
+      "files": {
+        "light": "token-usage-light.png",
+        "dark": "token-usage-dark.png"
+      }
+    },
+    "plan-checklist": {
+      "component": "HzPlanChecklist",
+      "css": {
+        "width": 560,
+        "height": 400
+      },
+      "background": "surface",
+      "files": {
+        "light": "plan-checklist-light.png",
+        "dark": "plan-checklist-dark.png"
+      }
+    },
+    "checkbox": {
+      "component": "HzCheckbox",
+      "css": {
+        "width": 360,
+        "height": 206
+      },
+      "background": "surface",
+      "gpui": "Checkbox/States",
+      "files": {
+        "light": "checkbox-light.png",
+        "dark": "checkbox-dark.png"
+      }
+    },
+    "radio-group": {
+      "component": "HzRadioGroup",
+      "css": {
+        "width": 400,
+        "height": 220
+      },
+      "background": "surface",
+      "gpui": "RadioGroup/Vertical",
+      "files": {
+        "light": "radio-group-light.png",
+        "dark": "radio-group-dark.png"
+      }
+    },
+    "slider": {
+      "component": "HzSlider",
+      "css": {
+        "width": 360,
+        "height": 160
+      },
+      "background": "surface",
+      "gpui": "Slider/RangeAndMarks",
+      "files": {
+        "light": "slider-light.png",
+        "dark": "slider-dark.png"
+      }
+    },
+    "search-field": {
+      "component": "HzSearchField",
+      "css": {
+        "width": 360,
+        "height": 206
+      },
+      "background": "surface",
+      "gpui": "SearchField/Sizes",
+      "files": {
+        "light": "search-field-light.png",
+        "dark": "search-field-dark.png"
+      }
+    },
+    "text-area": {
+      "component": "HzTextArea",
+      "css": {
+        "width": 360,
+        "height": 300
+      },
+      "background": "surface",
+      "gpui": "TextArea/Default",
+      "files": {
+        "light": "text-area-light.png",
+        "dark": "text-area-dark.png"
+      }
+    },
+    "number-field": {
+      "component": "HzNumberField",
+      "css": {
+        "width": 240,
+        "height": 214
+      },
+      "background": "surface",
+      "gpui": "NumberField/States",
+      "files": {
+        "light": "number-field-light.png",
+        "dark": "number-field-dark.png"
+      }
+    },
+    "tag-input": {
+      "component": "HzTagInput",
+      "css": {
+        "width": 360,
+        "height": 186
+      },
+      "background": "surface",
+      "gpui": "TagInput/Default",
+      "files": {
+        "light": "tag-input-light.png",
+        "dark": "tag-input-dark.png"
+      }
+    },
+    "form-field": {
+      "component": "HzFormField",
+      "css": {
+        "width": 420,
+        "height": 284
+      },
+      "background": "surface",
+      "gpui": "FormField/Validation",
+      "files": {
+        "light": "form-field-light.png",
+        "dark": "form-field-dark.png"
+      }
+    },
+    "file-drop": {
+      "component": "HzFileDrop",
+      "css": {
+        "width": 400,
+        "height": 404
+      },
+      "background": "surface",
+      "gpui": "FileDrop/Progress",
+      "files": {
+        "light": "file-drop-light.png",
+        "dark": "file-drop-dark.png"
+      }
+    },
+    "parameter-panel": {
+      "component": "HzParameterPanel",
+      "css": {
+        "width": 400,
+        "height": 344
+      },
+      "background": "canvas",
+      "gpui": "ParameterPanel/Generation",
+      "files": {
+        "light": "parameter-panel-light.png",
+        "dark": "parameter-panel-dark.png"
+      }
+    },
+    "link": {
+      "component": "HzLink",
+      "css": {
+        "width": 520,
+        "height": 60
+      },
+      "background": "surface",
+      "gpui": "Link/Variants",
+      "files": {
+        "light": "link-light.png",
+        "dark": "link-dark.png"
+      }
+    },
+    "banner": {
+      "component": "HzBanner",
+      "css": {
+        "width": 640,
+        "height": 224
+      },
+      "background": "canvas",
+      "gpui": "Banner/Default",
+      "files": {
+        "light": "banner-light.png",
+        "dark": "banner-dark.png"
+      }
+    },
+    "inline-alert": {
+      "component": "HzInlineAlert",
+      "css": {
+        "width": 480,
+        "height": 222
+      },
+      "background": "surface",
+      "gpui": "InlineAlert/Default",
+      "files": {
+        "light": "inline-alert-light.png",
+        "dark": "inline-alert-dark.png"
+      }
+    },
+    "error-card": {
+      "component": "HzErrorCard",
+      "css": {
+        "width": 560,
+        "height": 314
+      },
+      "background": "canvas",
+      "gpui": "ErrorCard/Default",
+      "files": {
+        "light": "error-card-light.png",
+        "dark": "error-card-dark.png"
+      }
+    },
+    "property-grid": {
+      "component": "HzPropertyGrid",
+      "css": {
+        "width": 400,
+        "height": 240
+      },
+      "background": "surface",
+      "files": {
+        "light": "property-grid-light.png",
+        "dark": "property-grid-dark.png"
+      }
+    },
+    "timeline": {
+      "component": "HzTimeline",
+      "css": {
+        "width": 400,
+        "height": 292
+      },
+      "background": "surface",
+      "files": {
+        "light": "timeline-light.png",
+        "dark": "timeline-dark.png"
+      }
+    },
+    "status-dot": {
+      "component": "HzStatusDot",
+      "css": {
+        "width": 560,
+        "height": 48
+      },
+      "background": "surface",
+      "files": {
+        "light": "status-dot-light.png",
+        "dark": "status-dot-dark.png"
+      }
+    },
+    "data-grid": {
+      "component": "HzDataGrid",
+      "css": {
+        "width": 720,
+        "height": 282
+      },
+      "background": "canvas",
+      "gpui": "DataGrid/SortedWithSelection",
+      "files": {
+        "light": "data-grid-light.png",
+        "dark": "data-grid-dark.png"
+      }
+    },
+    "resource-table": {
+      "component": "HzResourceTable",
+      "css": {
+        "width": 640,
+        "height": 248
+      },
+      "background": "canvas",
+      "gpui": "ResourceTable/Resources",
+      "files": {
+        "light": "resource-table-light.png",
+        "dark": "resource-table-dark.png"
+      }
+    },
+    "kbd": {
+      "component": "HzKbd",
+      "css": {
+        "width": 300,
+        "height": 66
+      },
+      "background": "surface",
+      "gpui": "Kbd/Sizes",
+      "files": {
+        "light": "kbd-light.png",
+        "dark": "kbd-dark.png"
+      }
+    },
+    "key": {
+      "component": "HzKey",
+      "css": {
+        "width": 380,
+        "height": 80
+      },
+      "background": "surface",
+      "gpui": "Key/SizesAndShapes",
+      "files": {
+        "light": "key-light.png",
+        "dark": "key-dark.png"
+      }
+    },
+    "spinner": {
+      "component": "HzSpinner, HzLiveDot",
+      "css": {
+        "width": 260,
+        "height": 60
+      },
+      "background": "surface",
+      "gpui": "Spinner/Tones",
+      "files": {
+        "light": "spinner-light.png",
+        "dark": "spinner-dark.png"
+      }
+    },
+    "tooltip": {
+      "component": "HzTooltip",
+      "css": {
+        "width": 280,
+        "height": 70
+      },
+      "background": "surface",
+      "gpui": "Tooltip/WithShortcutBelow",
+      "files": {
+        "light": "tooltip-light.png",
+        "dark": "tooltip-dark.png"
+      }
+    },
+    "popover": {
+      "component": "HzPopover",
+      "css": {
+        "width": 320,
+        "height": 150
+      },
+      "background": "surface",
+      "gpui": "Popover/Default",
+      "files": {
+        "light": "popover-light.png",
+        "dark": "popover-dark.png"
+      }
+    },
+    "dialog": {
+      "component": "HzDialog",
+      "css": {
+        "width": 600,
+        "height": 340
+      },
+      "background": "canvas",
+      "gpui": "Dialog/RenameFile",
+      "files": {
+        "light": "dialog-light.png",
+        "dark": "dialog-dark.png"
+      }
+    },
+    "menu": {
+      "component": "HzMenu, HzDropdownMenu",
+      "css": {
+        "width": 300,
+        "height": 310
+      },
+      "background": "surface",
+      "gpui": "DropdownMenu/Default",
+      "files": {
+        "light": "menu-light.png",
+        "dark": "menu-dark.png"
+      }
+    },
+    "command-palette": {
+      "component": "HzCommandPalette",
+      "css": {
+        "width": 600,
+        "height": 588
+      },
+      "background": "canvas",
+      "gpui": "CommandPalette/EmptyQueryGrouped",
+      "files": {
+        "light": "command-palette-light.png",
+        "dark": "command-palette-dark.png"
+      }
+    },
+    "command-palette-query": {
+      "component": "HzCommandPalette",
+      "css": {
+        "width": 600,
+        "height": 400
+      },
+      "background": "canvas",
+      "gpui": "CommandPalette/QueryWithMatches",
+      "files": {
+        "light": "command-palette-query-light.png",
+        "dark": "command-palette-query-dark.png"
+      }
+    },
+    "model-picker": {
+      "component": "HzModelPicker",
+      "css": {
+        "width": 360,
+        "height": 330
+      },
+      "background": "surface",
+      "gpui": "ModelPicker/Open",
+      "files": {
+        "light": "model-picker-light.png",
+        "dark": "model-picker-dark.png"
+      }
+    },
+    "select": {
+      "component": "HzSelect",
+      "css": {
+        "width": 520,
+        "height": 74
+      },
+      "background": "surface",
+      "gpui": "Select/Default",
+      "files": {
+        "light": "select-light.png",
+        "dark": "select-dark.png"
+      }
+    },
+    "select-open": {
+      "component": "HzSelect",
+      "css": {
+        "width": 300,
+        "height": 250
+      },
+      "background": "surface",
+      "gpui": "Select/Open",
+      "files": {
+        "light": "select-open-light.png",
+        "dark": "select-open-dark.png"
+      }
+    },
+    "split-button": {
+      "component": "HzSplitButton",
+      "css": {
+        "width": 300,
+        "height": 70
+      },
+      "background": "surface",
+      "gpui": "SplitButton/Variants",
+      "files": {
+        "light": "split-button-light.png",
+        "dark": "split-button-dark.png"
+      }
+    },
+    "button-group": {
+      "component": "HzButtonGroup, HzToggleButton",
+      "css": {
+        "width": 300,
+        "height": 162
+      },
+      "background": "surface",
+      "gpui": "ButtonGroup/Attached",
+      "files": {
+        "light": "button-group-light.png",
+        "dark": "button-group-dark.png"
+      }
     }
   }
 }

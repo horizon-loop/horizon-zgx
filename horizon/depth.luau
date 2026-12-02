@@ -229,6 +229,7 @@ function M.live_key(props: { [any]: any }, state: { [string]: any }?): { [any]: 
 			right = 0,
 			bottom = 0,
 			rounded = props.rounded,
+			corners = props.corners,
 			pointer_events = "none",
 			aria_hidden = true,
 			bg = function(): string
@@ -260,6 +261,38 @@ end
 -- The way to paint any `horizon.gradient.*`: zgx's `gradient` takes no tokens.
 function M.fill(group: string): Recipe
 	return vertical(group)
+end
+
+-- The web's `bg-hz-ai`: `linear-gradient(110deg, ai-1, ai-2 55%, ai-3)`.
+-- zgx's `gradient` takes no theme colours (docs/Gaps.md), so a fill shader
+-- draws CSS's angled gradient line from the three tokens, premultiplied.
+local AI = ui.shader([[
+fn fill(input: FillInput) -> vec4<f32> {
+	let a = radians(110.0);
+	let dir = vec2<f32>(sin(a), -cos(a));
+	let len = abs(input.size.x * sin(a)) + abs(input.size.y * cos(a));
+	let t = clamp(dot(input.p - input.size * 0.5, dir) / max(len, 1.0) + 0.5, 0.0, 1.0);
+	let c0 = input.params[0];
+	let c1 = input.params[1];
+	let c2 = input.params[2];
+	let p0 = vec4<f32>(c0.rgb * c0.a, c0.a);
+	let p1 = vec4<f32>(c1.rgb * c1.a, c1.a);
+	let p2 = vec4<f32>(c2.rgb * c2.a, c2.a);
+	var p = mix(p1, p2, (t - 0.55) / 0.45);
+	if (t < 0.55) {
+		p = mix(p0, p1, t / 0.55);
+	}
+	return vec4<f32>(p.rgb / max(p.a, 0.00001), p.a);
+}]])
+
+-- The fill props of the AI gradient (web `bg-hz-ai`): the ai button, a bot
+-- avatar, a solid ai badge.
+function M.ai_fill(): Recipe
+	return {
+		bg_shader = AI,
+		shader_params = { "$horizon.color.ai_1", "$horizon.color.ai_2", "$horizon.color.ai_3" },
+		shader_clock = false,
+	}
 end
 
 -- Adds `kind`'s recipe to `props` (its own keys win; `hover` and `active`

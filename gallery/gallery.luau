@@ -23,7 +23,9 @@ ui.shared("horizon.gallery.stories", ids)
 local only: string = ui.shared("horizon.gallery.story", ""):peek()
 local only_theme: string = ui.shared("horizon.gallery.theme", "dark"):peek()
 
--- A story's box in one theme, at its size, on its background.
+-- A story's box in one theme, at its size, on its background. Stories are
+-- still specimens (native `hzStaticRendering`): what would loop (a spinner,
+-- a live dot, a status pulse) rests (`horizon.static`).
 local function boxed(story: stories.Story, theme: "dark" | "light", id: string?): Node
 	return HzTheme {
 		theme = theme,
@@ -32,6 +34,7 @@ local function boxed(story: stories.Story, theme: "dark" | "light", id: string?)
 			w = story.w,
 			h = story.h,
 			bg = story.bg,
+			provide = { ["horizon.static"] = true },
 			story.build(),
 		},
 	}

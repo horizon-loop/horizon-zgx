@@ -50,6 +50,8 @@ pub fn fonts() -> Vec<FontData> {
 /// A host for `script`, as Apollo gives one: the library as the `horizon`
 /// package (so `@horizon/…` resolves outside the script's directory).
 fn host(runtime: &zgx::reactive::Runtime, script: &Path) -> ScriptHost {
+    // Agent: Review. Reduced motion, as the web references are shot: nothing loops (flowing edges, spinners).
+    zgx::theme::Themes::of(runtime).override_reduced_motion(Some(true));
     ScriptHost::new(runtime, script).package("horizon", repo().join("horizon"))
 }
 

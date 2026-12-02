@@ -52,4 +52,61 @@ function M.of(name: Tone): Pair
 	return found
 end
 
+-- Display step (ZgxDisplay). HorizonDesktop's `HzTone` (web lib/tone.ts),
+-- what HzBadge, HzDeltaPill, HzProgressBar, HzSparkline and HzStat colour
+-- by: `neutral accent success warning danger info ai`. Unlike the native
+-- pairs above, neutral is muted ink on hover_2 and ai keeps body text (its
+-- hue goes on icons and strokes only).
+export type DesktopTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info" | "ai"
+
+export type Palette = {
+	-- The soft tint (web TONE_TINT) and the text on it, and on a plain surface (TONE_FG).
+	tint: string,
+	fg: string,
+	-- The saturated hue as a glyph or stroke colour (TONE_TEXT).
+	glyph: string,
+	-- The solid fill (TONE_FILL; neutral is ink; ai's is the gradient, its middle here) and text on it (FILL_TEXT).
+	fill: string,
+	on_fill: string,
+	-- A 1-point outline's colour (Badge OUTLINE_BORDER).
+	line: string,
+}
+
+local function palette(name: string, tint: string, fg: string): Palette
+	local hue = `$horizon.color.{name}`
+	return { tint = tint, fg = fg, glyph = hue, fill = hue, on_fill = "$horizon.color.on_fill", line = hue }
+end
+
+local DESKTOP: { [DesktopTone]: Palette } = {
+	neutral = {
+		tint = "$horizon.color.hover_2",
+		fg = "$horizon.color.fg_muted",
+		glyph = "$horizon.color.fg_subtle",
+		fill = "$horizon.color.ink",
+		on_fill = "$horizon.color.on_ink",
+		line = "$horizon.color.line_strong",
+	},
+	accent = palette("accent", "$horizon.color.accent_tint", "$horizon.color.accent_fg"),
+	success = palette("success", "$horizon.color.success_tint", "$horizon.color.success_fg"),
+	warning = palette("warning", "$horizon.color.warning_tint", "$horizon.color.warning_fg"),
+	danger = palette("danger", "$horizon.color.danger_tint", "$horizon.color.danger_fg"),
+	info = palette("info", "$horizon.color.info_tint", "$horizon.color.info_fg"),
+	ai = {
+		tint = "$horizon.depth.ai_tint",
+		fg = "$horizon.color.fg",
+		glyph = "$horizon.color.ai_2",
+		fill = "$horizon.color.ai_2",
+		on_fill = "$horizon.color.on_fill",
+		line = "$horizon.color.ai_2",
+	},
+}
+
+-- The desktop palette of `name` (token strings).
+function M.desktop(name: DesktopTone): Palette
+	local found = DESKTOP[name]
+	assert(found, `tone: no desktop tone "{name}"`)
+	return found
+end
+-- end Display step
+
 return M

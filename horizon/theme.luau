@@ -69,6 +69,101 @@ function M.setup(options: Options?)
 				-- (utilities.css hz-ai-ring, Gaps.md).
 				clear = "alpha({horizon.color.fg}, 0)",
 				ai_ring = "alpha({horizon.color.ai_2}, 0.8)",
+				-- Feedback/Data step. A callout's hairline ring (web lib/tone.ts
+				-- TONE_RING, `ring-hz-<tone>/25`; neutral is the line itself);
+				-- the data grid's header (DataGrid.tsx `bg-hz-panel/90`).
+				ring_accent = "alpha({horizon.color.accent}, 0.25)",
+				ring_success = "alpha({horizon.color.success}, 0.25)",
+				ring_warning = "alpha({horizon.color.warning}, 0.25)",
+				ring_danger = "alpha({horizon.color.danger}, 0.25)",
+				ring_info = "alpha({horizon.color.info}, 0.25)",
+				ring_ai = "alpha({horizon.color.ai_2}, 0.25)",
+				grid_header = "alpha({horizon.color.panel}, 0.9)",
+				-- Display step (ZgxDisplay). A sparkline's area fill, its tone's
+				-- glyph colour fading from 28% to nothing (Sparkline.tsx area
+				-- gradient `stopOpacity` 0.28 → 0; ai fades ai_2).
+				spark = {
+					neutral = { top = "alpha({horizon.color.fg_subtle}, 0.28)", bottom = "alpha({horizon.color.fg_subtle}, 0)" },
+					accent = { top = "alpha({horizon.color.accent}, 0.28)", bottom = "alpha({horizon.color.accent}, 0)" },
+					success = { top = "alpha({horizon.color.success}, 0.28)", bottom = "alpha({horizon.color.success}, 0)" },
+					warning = { top = "alpha({horizon.color.warning}, 0.28)", bottom = "alpha({horizon.color.warning}, 0)" },
+					danger = { top = "alpha({horizon.color.danger}, 0.28)", bottom = "alpha({horizon.color.danger}, 0)" },
+					info = { top = "alpha({horizon.color.info}, 0.28)", bottom = "alpha({horizon.color.info}, 0)" },
+					ai = { top = "alpha({horizon.color.ai_2}, 0.28)", bottom = "alpha({horizon.color.ai_2}, 0)" },
+				},
+				-- end Display step
+				-- Overlays step (ZgxOverlays). The live dot's halo and glow
+				-- (tactile.css hz-live-dot: `0 0 0 2px` at 25%, `0 0 8px` at 60%
+				-- of its colour); an ai pulse ring, ai_2 at 45% (motion.css
+				-- hz-ring-pulse, HzAgentStatus); the primary split button's
+				-- divider, the on-ink colour at 30% (SplitButton.tsx).
+				live_dot_live = "0 0 0 2 alpha({horizon.color.live}, 0.25), 0 0 8 0 alpha({horizon.color.live}, 0.6)",
+				live_dot_ai = "0 0 0 2 alpha({horizon.color.ai_2}, 0.25), 0 0 8 0 alpha({horizon.color.ai_2}, 0.6)",
+				pulse_ai = "alpha({horizon.color.ai_2}, 0.45)",
+				split_divider = "alpha({horizon.color.on_ink}, 0.3)",
+				-- end Overlays step
+				-- Review step (ZgxReview). The workflow graph's dot grid, line_strong
+				-- at 80% (utilities.css hz-grid-bg).
+				grid_dot = "alpha({horizon.color.line_strong}, 0.8)",
+				-- end Review step
+				-- Agent cards (ZgxBig). A picked answer row (Question.tsx
+				-- `bg-hz-accent/7`); a flagged excerpt line by severity
+				-- (ReviewFinding.tsx SEVERITY `bg-hz-danger/11`, `bg-hz-warning/12`,
+				-- `bg-hz-info/11`).
+				pick = "alpha({horizon.color.accent}, 0.07)",
+				flag_blocker = "alpha({horizon.color.danger}, 0.11)",
+				flag_major = "alpha({horizon.color.warning}, 0.12)",
+				flag_minor = "alpha({horizon.color.info}, 0.11)",
+				-- end Agent cards
+				-- Agent step (ZgxAgent). A streaming answer's fading tail (web
+				-- motion.css `hz-stream-tail`, a mask from opaque to clear over its
+				-- last 3.5em), seven characters stepping down: step n is the ink at
+				-- (n - 0.5) / 7, 1 the last character (markdown.luau, Gaps.md).
+				tail = {
+					["1"] = "alpha({horizon.color.fg}, 0.0714)",
+					["2"] = "alpha({horizon.color.fg}, 0.2143)",
+					["3"] = "alpha({horizon.color.fg}, 0.3571)",
+					["4"] = "alpha({horizon.color.fg}, 0.5)",
+					["5"] = "alpha({horizon.color.fg}, 0.6429)",
+					["6"] = "alpha({horizon.color.fg}, 0.7857)",
+					["7"] = "alpha({horizon.color.fg}, 0.9286)",
+				},
+				tail_muted = {
+					["1"] = "alpha({horizon.color.fg_muted}, 0.0714)",
+					["2"] = "alpha({horizon.color.fg_muted}, 0.2143)",
+					["3"] = "alpha({horizon.color.fg_muted}, 0.3571)",
+					["4"] = "alpha({horizon.color.fg_muted}, 0.5)",
+					["5"] = "alpha({horizon.color.fg_muted}, 0.6429)",
+					["6"] = "alpha({horizon.color.fg_muted}, 0.7857)",
+					["7"] = "alpha({horizon.color.fg_muted}, 0.9286)",
+				},
+				-- The AI shimmer on live labels (utilities.css `hz-ai-shimmer`, at
+				-- rest as reduced motion leaves it: fg_muted into ai_text_1 across
+				-- the text) as one colour, halfway between (zgx text gradients take
+				-- no theme colours: Gaps.md).
+				shimmer = "mix({horizon.color.fg_muted}, {horizon.color.ai_text_1}, 0.5)",
+				-- end Agent step
+				-- Agent: Blueprint (ZgxBig.ZgxBlueprint). Blueprint.tsx's mixes:
+				-- the agent chip (`bg-hz-ai-2/12`), a nested group (`bg-hz-surface/45`),
+				-- the current step's ring and halo (NODE_CURRENT `0 0 0 2px accent,
+				-- 0 0 0 6px accent 18%`), the current edge's glow (`drop-shadow(0 0 4px
+				-- accent 70%)`), flow chips' ring
+				-- (`ring-hz-accent/35`), past step dots (`bg-hz-accent/50`), the
+				-- minimap (`bg-hz-surface/85`).
+				bp_agent = "alpha({horizon.color.ai_2}, 0.12)",
+				bp_group = "alpha({horizon.color.surface}, 0.45)",
+				bp_ring = "0 0 0 2 {horizon.color.accent}, 0 0 0 6 alpha({horizon.color.accent}, 0.18)",
+				bp_glow = "0 0 4 0 alpha({horizon.color.accent}, 0.7)",
+				bp_chip_ring = "alpha({horizon.color.accent}, 0.35)",
+				bp_past = "alpha({horizon.color.accent}, 0.5)",
+				bp_minimap = "alpha({horizon.color.surface}, 0.85)",
+				-- end Agent: Blueprint
+				-- Shell (ZgxShell.ShellEditor). The code editor's breakpoint dot:
+				-- its ring when set (CodeEditor.tsx `ring-2 ring-hz-danger/20`) and
+				-- its fill on hover (`group-hover/bp:bg-hz-danger/30`).
+				editor_breakpoint_ring = "0 0 0 2 alpha({horizon.color.danger}, 0.2)",
+				editor_breakpoint_hover = "alpha({horizon.color.danger}, 0.3)",
+				-- end Shell (ShellEditor)
 			},
 		},
 	}
