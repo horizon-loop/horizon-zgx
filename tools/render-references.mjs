@@ -35,6 +35,10 @@ const OUT = join(ROOT, "docs/reference");
 const WEB = resolve(process.env.HORIZON_UI_DIR ?? join(ROOT, "../horizon-ui"));
 const CHROMIUM = process.env.CHROMIUM_PATH ?? "/Applications/Chromium.app/Contents/MacOS/Chromium";
 const THEMES = ["light", "dark"];
+/* The locale A2UI's DateTimeInput (a browser date input) formats in: `24.12.2026`. Pinned so references don't follow the
+ * machine; the harness pins the gallery to the same (harness/src/lib.rs `LOCALE`). German, not English: on macOS
+ * Chromium formats in the system's own locale, region settings and all, when the asked-for language is the system's. */
+const LOCALE = "de-DE";
 
 /* Each story's horizon-gpui kitchensink counterpart (`kitchensink shot <Component/Story>`), where one exists: shown
  * beside the web and zgx shots in the report sheets, never scored (the web is the reference; GPUI sits 1 to 5% off
@@ -320,8 +324,9 @@ let browser, server;
 try {
   const served = await serve(tmp);
   server = served.server;
-  browser = await chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {});
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  const launch = { args: [`--lang=${LOCALE}`], ...(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}) };
+  browser = await chromium.launch(launch);
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce", locale: LOCALE });
   await page.goto(`${served.base}?list=1`);
   const stories = JSON.parse(await page.locator("#stories").textContent());
   if (args.includes("--list")) {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- A2UI DateTimeInput shows the locale's short date and time as Chromium's input does (`24.12.2026`,
+  `12/24/2026, 02:30 PM`; was ISO), reads that form or ISO back and writes ISO (`horizon/a2ui/locale.luau`). The
+  locale is the shared `horizon.a2ui.locale` (the host sets it, to the system's locale in an app), else the app's
+  `ui.locale`, else en-US. The harness and tools/render-references.mjs pin de-DE.
+
 ## 0.4.0 — 2026-12-03
 
 An A2UI 1.0 renderer: agents draw HorizonUI surfaces in zgx. One export more, 146 in all (`HzA2uiSurface`, and the

@@ -614,9 +614,10 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
 - **No network.** Image draws `data:` URLs (`ui.decode_image`) and relative paths; an `http(s)` URL draws a still
   stand-in (the image glyph on the inset fill, the variant's box, named by `description`). A host that fetches can
   hand pictures over as `host:<name>` images.
-- **DateTimeInput** is an ISO text field (`YYYY-MM-DD`, `HH:MM`, `YYYY-MM-DDTHH:MM`) with a calendar or clock glyph,
-  validated as typed (only a valid moment is written back); the web's `<input type="date">` shows the browser's
-  locale date (`24.12.2026`) and opens Chromium's picker.
+- **The system's locale.** DateTimeInput shows the locale's short form as Chromium's input does (`24.12.2026`), but
+  zgx gives scripts no reading of the system's locale: it comes from the host (`ui.shared("horizon.a2ui.locale")`) or
+  the app's locale files (`ui.locale`), else en-US. Chromium also pads each date field by 1px a side (the web's
+  `24.12.2026` is about 6px wider) and opens its picker.
 - **Text in Markdown** (a Text matching the web's markdown hint) draws HzMarkdown, whose ink is fg; the web's
   `text-inherit` takes the surroundings' (muted in a tab panel). Body Text inherits as the web's does.
 - **Button labels** are HzButton titles (the size's type, text.base at md); the web draws the child Text's view

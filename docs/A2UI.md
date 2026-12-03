@@ -13,6 +13,10 @@
   - The Basic Catalog's 18: `render/basic.luau`.
   - HorizonUI's 49: `render/horizon/` (13 controls, 14 display, 8 structure, 14 agent components).
   - Every HorizonUI icon name (173) draws its glyph. An unknown name draws nothing, as on the web.
+- **Dates and times:** DateTimeInput shows the locale's short form as Chromium's date and time inputs do
+  (`horizon/a2ui/locale.luau`, horizon-gpui's `locale.rs` table): `12/24/2026, 02:30 PM` in en-US, `24/12/2026` in
+  en-GB, `24.12.2026, 14:30` in de-DE and ro-RO. It reads that form or ISO back and writes ISO 8601. The locale is
+  the shared `horizon.a2ui.locale` when the host sets it, else the app's (`ui.locale`, with locale files), else en-US.
 - **Conformance** (`tests/a2ui.test.luau`): **478 cases pass, 21 are skipped, 0 fail.** The cases are:
   - the A2UI project's 14 core suites;
   - the Basic Catalog's 43 examples;
@@ -38,13 +42,17 @@
   them.
 - **`caught_up`:** call `session:caught_up()` once the inbox is drained. It ends a reload's replay; a replay still
   short of the recorded count is dropped then.
+- **Locale:** Rust sets `ui.shared("horizon.a2ui.locale")` to the system's locale (macOS: the current `NSLocale`'s
+  identifier, region settings included, as `en_US@rg=rozzzz`), so dates read as in the user's browser.
 
 ## Gaps (docs/Gaps.md, "A2UI renderer")
 
 - **No media player or network:**
   - Video and AudioPlayer draw a row with an Open link.
   - Image draws `data:` URLs and local paths; a remote image draws a still stand-in, as do remote avatars.
-- **DateTimeInput** is an ISO text field. The web shows the browser's locale date picker.
+- **The system's locale** reaches DateTimeInput only from the host (`horizon.a2ui.locale`) or the app's locale files:
+  zgx gives scripts no reading of it, so an app with neither shows en-US. Chromium's input also pads each date
+  field by 1px a side, so the web's date is a few pixels wider.
 - **Props read once rebuild the component when they change.** These props are titles, options and labels; the
   rebuilt component loses its focus and local view state. Values, checks, `disabled` and streamed data change in
   place.
@@ -72,7 +80,8 @@ v0.4.0 closed these gaps:
 
 Each story draws the same stream with horizon-ui's renderer (`@horizonloop/a2ui`) as the web reference. Fixture
 stories use the web parity page's frame: a 760 column with 24 padding, on the canvas. The contact form uses 560 with
-16 padding.
+16 padding. Dates are in de-DE: tools/render-references.mjs runs Chromium with `--lang=de-DE`, and the harness sets
+`horizon.a2ui.locale` to the same.
 
 The score is the share of pixels off by more than 24/255 at 2x, with a bar of 3%. To reproduce:
 

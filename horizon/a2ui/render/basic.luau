@@ -8,6 +8,7 @@
 -- draws differently is in docs/Gaps.md (A2UI).
 
 local F = require("../functions")
+local L = require("../locale")
 local render = require("./init")
 local a2icons = require("./icon_names")
 local icons = require("../../icons")
@@ -771,61 +772,64 @@ register("Slider", function(ctx): Node
 	end)
 end)
 
--- ISO 8601 as the web's date and time inputs write them.
-local DATE = "^%d%d%d%d%-%d%d%-%d%d$"
-local TIME = "^%d%d:%d%d$"
-local TIME_SECONDS = "^%d%d:%d%d:%d%d$"
-
-local function valid_moment(text: string, date: boolean, time: boolean): boolean
-	if text == "" then
-		return true
-	end
-	if date and time then
-		local d, t = string.match(text, "^(.-)T(.*)$")
-		return d ~= nil and string.find(d, DATE) ~= nil and (string.find(t, TIME) or string.find(t, TIME_SECONDS)) ~= nil
-	elseif time then
-		return string.find(text, TIME) ~= nil or string.find(text, TIME_SECONDS) ~= nil
-	end
-	return string.find(text, DATE) ~= nil and F.DateTime.parse(text) ~= nil
-end
-
 register("DateTimeInput", function(ctx): Node
-	return ctx:rebuild(shape(ctx, { "enableDate", "enableTime" }), function(): Node
-		local time = ctx:read("enableTime") == true
-		local date = ctx:read("enableDate") == true or not time
-		local text = ui.use_state(F.to_text(ctx:read("value", "")))
-		-- The data into the field, and valid edits back.
-		ui.effect(function()
-			local node = ctx.node:get()
+	local key = shape(ctx, { "enableDate", "enableTime" })
+	-- Built again in another locale.
+	return ctx:rebuild(function()
+		return key() .. "|" .. L.tag()
+	end, function(k): Node
+		local kind = L.kind(ctx:read("enableDate") == true, ctx:read("enableTime") == true)
+		-- Web: the browser's date or time input, showing the locale's short
+		-- form (`24.12.2026`, `12/24/2026, 02:30 PM`); the data model keeps ISO
+		-- 8601. A value that is no moment of the kind shows as written.
+		local locale = L.for_tag(string.match(k, "|([^|]*)$") or "")
+		local function value_of(node): string
 			local v = node and node.props.value
-			local s = if v == nil then "" else F.to_text(v)
-			if s ~= text:peek() and valid_moment(s, date, time) then
-				text:set(s)
+			return if v == nil then "" else F.to_text(v)
+		end
+		local function shown(v: string): string
+			return locale:format(kind, v) or v
+		end
+		local last = F.to_text(ctx:read("value", ""))
+		local text = ui.use_state(shown(last))
+		-- The data into the field when it changes, unless the field already
+		-- holds that moment (as typed).
+		ui.effect(function()
+			local v = value_of(ctx.node:get())
+			if v ~= last then
+				last = v
+				if locale:parse(kind, text:peek()) ~= v then
+					text:set(shown(v))
+				end
 			end
 		end)
+		-- The shown form or ISO goes back as ISO, an emptied field as "";
+		-- anything else stays in the field as an error.
 		ui.effect(function()
 			local s = text:get()
-			local node = ctx.node:peek()
-			local v = node and node.props.value
-			if valid_moment(s, date, time) and s ~= (if v == nil then "" else F.to_text(v)) then
-				ctx:write("value", s)
+			local iso = locale:parse(kind, s)
+			if iso == nil and string.find(s, "^%s*$") then
+				iso = ""
+			end
+			if iso ~= nil and iso ~= value_of(ctx.node:peek()) then
+				ctx:write("value", iso)
 			end
 		end)
 		local checks = ctx:checks()
-		local placeholder = if date and time then "YYYY-MM-DDTHH:MM" elseif time then "HH:MM" else "YYYY-MM-DD"
 		return field(
 			ctx,
 			HzField {
-				placeholder = placeholder,
+				placeholder = locale:placeholder(kind),
 				text = text,
 				validation = function(): string?
 					local c = checks:get()
-					if not valid_moment(text:get(), date, time) or (c ~= nil and not c.valid) then
+					local s = text:get()
+					if (locale:parse(kind, s) == nil and not string.find(s, "^%s*$")) or (c ~= nil and not c.valid) then
 						return "error"
 					end
 					return nil
 				end,
-				trailing = icons.svg(if date then "calendar" else "clock", {
+				trailing = icons.svg(if kind == "time" then "clock" else "calendar", {
 					size = MEDIA_ICON,
 					tint = "$horizon.color.fg_subtle",
 				}),

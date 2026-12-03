@@ -93,6 +93,10 @@ pub struct Shot<'a> {
 /// cropped to.
 const VIEW: (f32, f32) = (1200., 1200.);
 
+/// The locale A2UI's DateTimeInput formats in (the shared `horizon.a2ui.locale`), as tools/render-references.mjs
+/// pins Chromium.
+const LOCALE: &str = "de-DE";
+
 /// Text drawn as the web references draw it: Horizon's root sets
 /// `-webkit-font-smoothing: antialiased`, so Chromium on macOS doesn't
 /// thicken glyph strokes. zgx's Core Text glyphs follow macOS's font
@@ -164,6 +168,8 @@ pub fn take(shot: &Shot, out: &Path) -> Result<PathBuf, String> {
     let app = TestApp::try_new(|runtime| {
         let host = host(runtime, &script);
         host.shared("horizon.gallery.story", Value::Str(shot.story.into()));
+        // The web references' locale (tools/render-references.mjs `LOCALE`).
+        host.shared("horizon.a2ui.locale", Value::Str(LOCALE.into()));
         host.shared("horizon.gallery.theme", Value::Str(shot.theme.into()));
         host.shared("zgx.window.size", zgx_script::window_size_value(VIEW.0, VIEW.1));
         host
