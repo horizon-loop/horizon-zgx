@@ -93,6 +93,17 @@ ICONS = {
     # text-cursor-input; the others it draws are above: hash, globe, fileText, squareTerminal, image, pin, close).
     "textCursor": "text-cursor-input",
     # end Web overlays
+    # A2UI (ZgxA2uiCore): the Basic Catalog's Icon names the web renderer draws (horizon-ui
+    # packages/a2ui/src/icons.tsx: HorizonUI Icons and Lucide glyphs) that no case above draws (web Icons.Home is
+    # Lucide house, Unlock lock-open; the rest are Lucide's own names).
+    "arrowLeft": "arrow-left", "arrowRight": "arrow-right", "calendar": "calendar", "phone": "phone",
+    "download": "download", "home": "house", "lock": "lock", "unlock": "lock-open", "mail": "mail", "menu": "menu",
+    "bellOff": "bell-off", "creditCard": "credit-card", "mapPin": "map-pin", "printer": "printer",
+    "rewind": "rewind", "fastForward": "fast-forward", "skipForward": "skip-forward", "skipBack": "skip-back",
+    "star": "star", "starHalf": "star-half", "starOff": "star-off", "heart": "heart", "heartOff": "heart-off",
+    "eyeOff": "eye-off", "shoppingCart": "shopping-cart", "volume1": "volume-1", "volume2": "volume-2",
+    "volumeOff": "volume-off", "volumeX": "volume-x",
+    # end A2UI
 }
 
 # The web Icon wrapper's stroke (src/icons/Icon.tsx `strokeWidth = 1.6`).

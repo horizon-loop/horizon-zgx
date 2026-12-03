@@ -60,7 +60,7 @@ jobs:
           python-version: "3.13"
 
       - name: Pillow (tools/compare.py)
-        run: python3 -m pip install pillow==12.1.1
+        run: python3 -m pip install pillow==12.1.1 pyyaml==6.0.3
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -78,6 +78,9 @@ jobs:
 
       - name: Icons are fresh
         run: python3 tools/icons.py --check
+
+      - name: A2UI catalogs and suites are fresh
+        run: python3 tools/a2ui_catalog.py --check && python3 tools/a2ui_suites.py --check
 
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install
@@ -172,7 +175,7 @@ jobs:
           python-version: "3.13"
 
       - name: Pillow (tools/compare.py)
-        run: python3 -m pip install pillow==12.1.1
+        run: python3 -m pip install pillow==12.1.1 pyyaml==6.0.3
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -189,6 +192,9 @@ jobs:
 
       - name: Icons are fresh
         run: python3 tools/icons.py --check
+
+      - name: A2UI catalogs and suites are fresh
+        run: python3 tools/a2ui_catalog.py --check && python3 tools/a2ui_suites.py --check
 
       - name: Install the pinned Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install

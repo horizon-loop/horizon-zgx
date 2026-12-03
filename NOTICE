@@ -16,3 +16,9 @@ SIL Open Font License 1.1.
 
 zgx (https://github.com/zeronsh/zgx), which the harness builds against, is Copyright its
 authors under the MIT License.
+
+tests/a2ui/spec/ holds files of the A2UI project (https://github.com/a2ui-project/a2ui), Copyright Google LLC,
+under the Apache License 2.0 (tests/a2ui/spec/LICENSE and ATTRIBUTION): its conformance suites, the A2UI 1.0 Basic
+Catalog and its examples, and the specification's contact form stream. horizon/a2ui/catalogs.luau embeds that Basic
+Catalog, and tests/fixtures/a2ui/*.luau are generated from those files. horizon/a2ui/regex_subset.luau ports the A2UI
+reference's restricted regex (through horizon-gpui's regex_subset.rs).

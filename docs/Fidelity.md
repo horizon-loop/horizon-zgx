@@ -203,3 +203,5 @@ the 35 added since are macOS-only so far (Gaps.md's "not measured").
 | `collapsible-variants` | 0.56% | 0.59% | within the bar |
 | `loader` | 0.26% | 0.33% | within the bar: the busy labels' rest gradients are a layer shader |
 | `skeleton` | 0.00% | 0.00% | exact: the sweep's rest pose, a fill shader |
+| `a2ui-basic-catalog-all` | 0.62% | 0.61% | within the bar: ISO date, HzButton label type (Gaps, A2UI) |
+| `a2ui-contact-form` | 0.33% | 0.33% | within the bar |

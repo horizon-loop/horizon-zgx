@@ -194,4 +194,9 @@ return {
 	HzDivider = require("@self/divider"),
 	HzScrollArea = require("@self/scroll_area"),
 	-- end Web data
+	-- A2UI (ZgxA2uiCore): the A2UI 1.0 renderer (horizon/a2ui/API.md): sessions, the surface view, the
+	-- component registry and the protocol core.
+	HzA2uiSurface = require("@self/a2ui").HzA2uiSurface,
+	a2ui = require("@self/a2ui"),
+	-- end A2UI
 }

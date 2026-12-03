@@ -318,6 +318,8 @@ Next to sibling checkouts of horizon-ui (with its `node_modules`) and horizon-na
 ```sh
 python3 tools/generate.py --check            # tokens and themes from ../horizon-ui (via ../horizon-native's maths)
 python3 tools/icons.py --check               # icons from ../horizon-ui's lucide-react
+python3 tools/a2ui_catalog.py --check        # horizon/a2ui's catalogs (Basic, ../horizon-ui's) and XID tables
+uv run tools/a2ui_suites.py --check          # A2UI conformance suites and fixtures as Luau (needs PyYAML)
 zgx run gallery/gallery.luau                 # the gallery, every story dark and light
 zgx lint horizon && zgx lint .               # the library alone, then with the gallery and tests
 zgx test .                                   # behaviour tests (tests/*.test.luau)

@@ -386,6 +386,12 @@ fn findings(path: &Path, source: &str) -> Vec<String> {
     let raw: Vec<&str> = source.lines().collect();
     let name = path.strip_prefix(repo()).unwrap_or(path).display().to_string();
     let mut out = Vec::new();
+    // The A2UI protocol core (horizon/a2ui/*.luau, not render/) draws nothing: its numbers are protocol limits,
+    // code points and indices (CONTRACT.md, Rules 3). Its colours are still checked.
+    let core = {
+        let rel = path.strip_prefix(repo()).unwrap_or(path);
+        rel.parent().is_some_and(|dir| dir.ends_with("horizon/a2ui"))
+    };
     // Whether each line is covered by a marker on a comment line above it.
     let mut covered = false;
     for (n, code) in parts.code.iter().enumerate() {
@@ -399,7 +405,7 @@ fn findings(path: &Path, source: &str) -> Vec<String> {
             covered = true;
         }
         for literal in numbers(code) {
-            if !plain(&literal) && !marked && !covered {
+            if !core && !plain(&literal) && !marked && !covered {
                 out.push(format!("{name}:{}: `{literal}`: a token, or an `{MARKER} <why>` comment", n + 1));
             }
         }

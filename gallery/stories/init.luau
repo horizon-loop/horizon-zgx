@@ -175,6 +175,9 @@ local modules: { { Story } } = {
 	require("@self/divider"),
 	require("@self/scroll_area"),
 	-- end Web data
+	-- A2UI (ZgxA2uiCore): surfaces drawn by horizon/a2ui's renderer.
+	require("@self/a2ui"),
+	-- end A2UI
 }
 
 local list: { Story } = {}

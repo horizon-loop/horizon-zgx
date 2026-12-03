@@ -2240,6 +2240,32 @@
         "light": "skeleton-light.png",
         "dark": "skeleton-dark.png"
       }
+    },
+    "a2ui-basic-catalog-all": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 900
+      },
+      "background": "canvas",
+      "gpui": "A2UI/BasicCatalogAll",
+      "files": {
+        "light": "a2ui-basic-catalog-all-light.png",
+        "dark": "a2ui-basic-catalog-all-dark.png"
+      }
+    },
+    "a2ui-contact-form": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 560,
+        "height": 720
+      },
+      "background": "canvas",
+      "gpui": "A2UI/ContactForm",
+      "files": {
+        "light": "a2ui-contact-form-light.png",
+        "dark": "a2ui-contact-form-dark.png"
+      }
     }
   }
 }

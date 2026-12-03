@@ -606,6 +606,29 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
 - **Minimap.** Blueprint's minimap is another thing (the diagram's boxes and the view, pressable), so HzBlueprint
   keeps its own; HzMinimap is the code editor's (`HzCodeEditor` doesn't show one, as the native).
 
+## A2UI renderer (ZgxA2uiCore)
+
+- **No player.** zgx has no video element and its `audio` feature is off by default, file-only and without controls:
+  Video and AudioPlayer draw a row naming the media (its description, or "Video · host") with an "Open" link
+  (HzLink: the system's handler opens it), where the web draws `<video controls>` / `<audio controls>`.
+- **No network.** Image draws `data:` URLs (`ui.decode_image`) and relative paths; an `http(s)` URL draws a still
+  stand-in (the image glyph on the inset fill, the variant's box, named by `description`). A host that fetches can
+  hand pictures over as `host:<name>` images.
+- **DateTimeInput** is an ISO text field (`YYYY-MM-DD`, `HH:MM`, `YYYY-MM-DDTHH:MM`) with a calendar or clock glyph,
+  validated as typed (only a valid moment is written back); the web's `<input type="date">` shows the browser's
+  locale date (`24.12.2026`) and opens Chromium's picker.
+- **Text in Markdown** (a Text matching the web's markdown hint) draws HzMarkdown, whose ink is fg; the web's
+  `text-inherit` takes the surroundings' (muted in a tab panel). Body Text inherits as the web's does.
+- **Button labels** are HzButton titles (the size's type, text.base at md); the web draws the child Text's view
+  (text-hz-md) inside the button.
+- **Modal triggers.** zgx gives a click to the innermost handler, so a Button trigger opens its Modal through a
+  context the Modal provides (the button's own action runs too, as on the web); a non-button trigger opens it from
+  the wrapper's click.
+- **Reloads** run the app script again: a session is rebuilt from the messages the app replays; user edits not yet
+  echoed by the agent are lost.
+- **Conformance skips** (21, each with its reason in tests/fixtures/a2ui_conformance.luau): horizon-gpui's 12, plus
+  v0.9-only cases. `rpc_functions.yaml` (`handle_rpc`, host-registered test functions) is not run, as in horizon-gpui.
+
 ## Lint
 
 - `zgx lint a b` lints each path as an app of its own, and an app's `zgx.json` packages aren't read: linted alone,

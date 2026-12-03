@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A2UI 1.0 renderer (`horizon/a2ui/`, API in `horizon/a2ui/API.md`): sessions (`a2ui.session`), the protocol core
+  ported from horizon-gpui's `horizon-a2ui` (messages, validation, data model, bindings, `@call` functions, the
+  restricted regex, checks, actions, agent calls), `HzA2uiSurface`, a renderer registry, and the Basic Catalog's 18
+  components on horizon-zgx components. Conformance: 478 cases pass, 21 skipped with reasons
+  (`tests/a2ui.test.luau`); stories `a2ui-basic-catalog-all` and `a2ui-contact-form` with web references.
+- `HzField { secure = true }` (password fields); icons for the Basic Catalog's names (`home`, `mail`, `calendar`…).
+
 ## 0.3.0 — 2026-12-03
 
 22 exports more, 145 in all: the web library's components with no HorizonDesktop counterpart, for zgx at

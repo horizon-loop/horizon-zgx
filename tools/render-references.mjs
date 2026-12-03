@@ -234,6 +234,10 @@ const GPUI = {
   loader: "Loader/Variants",
   skeleton: "Skeleton/ListItem",
   // end Web overlays
+  // A2UI (ZgxA2uiCore): horizon-gpui's A2UI kitchensink stories (crates/kitchensink/src/stories/a2ui).
+  "a2ui-basic-catalog-all": "A2UI/BasicCatalogAll",
+  "a2ui-contact-form": "A2UI/ContactForm",
+  // end A2UI
 };
 
 if (!existsSync(join(WEB, "package.json"))) throw new Error(`no horizon-ui at ${WEB} (set HORIZON_UI_DIR)`);
@@ -261,7 +265,11 @@ function run(cmd, args, opts = {}) {
 async function serve(tmp) {
   const entry = join(tmp, "entry.css");
   const css = join(tmp, "horizon-ui.css");
-  writeFileSync(entry, `@import "${join(WEB, "src/styles/index.css")}";\n@source "${PAGES}";\n`);
+  // The A2UI references draw with horizon-ui's A2UI renderer (packages/a2ui/src): its classes are compiled too.
+  writeFileSync(
+    entry,
+    `@import "${join(WEB, "src/styles/index.css")}";\n@source "${PAGES}";\n@source "${join(WEB, "packages/a2ui/src")}";\n`,
+  );
   run(join(WEB, "node_modules/.bin/tailwindcss"), ["-i", entry, "-o", css], { cwd: WEB, stdio: "ignore" });
   const modules = join(WEB, "node_modules");
   const inline = {
@@ -274,6 +282,8 @@ async function serve(tmp) {
       alias: [
         { find: "virtual:horizon-ui.css", replacement: css },
         { find: "@horizonloop/ui", replacement: join(WEB, "src/index.ts") },
+        // The A2UI renderer from its sources (the package's `main` is its unbuilt dist/).
+        { find: "@horizonloop/a2ui", replacement: join(WEB, "packages/a2ui/src/index.ts") },
         // The page's own imports resolve to the web repo's React, the one its components use.
         { find: /^react(\/.*)?$/, replacement: `${join(modules, "react")}$1` },
         { find: /^react-dom(\/.*)?$/, replacement: `${join(modules, "react-dom")}$1` },

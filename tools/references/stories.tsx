@@ -2335,6 +2335,7 @@ import { OVERLAYS } from "./overlays"; // Overlays
 import { WEB_INPUTS } from "./web_inputs"; // Web inputs
 import { WEB_DATA } from "./web_data"; // Web data
 import { WEB_OVERLAYS } from "./web_overlays"; // Web overlays
+import { A2UI } from "./a2ui"; // A2UI
 
 export const STORIES: ReferenceStory[] = [
   {
@@ -2380,4 +2381,5 @@ export const STORIES: ReferenceStory[] = [
   ...WEB_INPUTS, // Web inputs (tools/references/web_inputs.tsx)
   ...WEB_DATA, // Web data (tools/references/web_data.tsx)
   ...WEB_OVERLAYS, // Web overlays (tools/references/web_overlays.tsx)
+  ...A2UI, // A2UI (tools/references/a2ui.tsx)
 ];

@@ -15,7 +15,8 @@
 -- the form field's when not given), `clearable` (a clear button while
 -- filled, which calls `on_clear`), `mono` text, and `trailing` /
 -- `empty_trailing` nodes after the text (the latter only while it is empty:
--- a shortcut hint).
+-- a shortcut hint), and `secure` (a password field: a bullet per character,
+-- web `type="password"`).
 
 local control = require("@self/control")
 local icons = require("@self/icons")
@@ -35,6 +36,7 @@ export type Props = {
 	mono: boolean?,
 	trailing: Node?,
 	empty_trailing: Node?,
+	secure: boolean?,
 }
 
 -- hz-literal: the leading icon's edge (web `[&_svg]:size-4`), the clear
@@ -130,6 +132,7 @@ return ui.component(function(props: Props): Node
 				w = 0,
 				min_w = 0,
 				read_only = is_disabled,
+				secure = props.secure,
 				disabled = is_disabled,
 				on_focus = function()
 					focused:set(true)
