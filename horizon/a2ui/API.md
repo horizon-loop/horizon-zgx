@@ -35,7 +35,25 @@ return a2ui.HzA2uiSurface { session = session, surface = "main", w_full = true }
 - `session:surface_ids()`, `session:snapshot(id)`, `session:subscribe(fn(id)) -> unsubscribe`,
   `session:capabilities(include_inline)` (`a2uiRendererCapabilities`), `session.processor` (the protocol core).
 - A session lives as long as the script that made it. After a reload the app replays its messages (they are
-  deterministic), so keep them, not the session.
+  deterministic), so keep them, not the session. To keep the user's edits too, give the session an `id` (below).
+
+### Reloads
+
+`a2ui.session { id = "chat", … }` keeps a record in `ui.state` (or in `store = { get(key), set(key, record?) }`):
+how many messages the session applied and their rolling hash, a journal of the user's data model writes (two-way
+bindings, local function calls in actions; each after the message it followed, coalesced to the last value per path
+between two messages) and each surface's agent calls. The session made after a reload, given the same id, replays:
+
+- it applies each journaled write after the same message, so agent updates and user edits interleave as they did;
+- it sends nothing (no `callAgentFunction` or `error` again) and draws nothing until it reaches the recorded count,
+  then takes the agent calls back (calls made before the reload settle when their answers arrive; nothing is asked
+  twice) and draws once;
+- messages that differ from the recorded ones (another hash) drop the journal: the session goes on as a fresh one;
+- `session:caught_up()` says the app has replayed everything it had: a replay still short of the recorded count is
+  dropped then (a user's first action says it too).
+
+Past `journal_cap` (2000) distinct edits the record is dropped and the session keeps nothing more. Without an id
+nothing is kept (a reload starts from the messages alone).
 
 ### In Zeron's app (Apollo)
 
@@ -45,6 +63,7 @@ to a host action. This glue belongs to the app, never to `horizon/`:
 ```lua
 local inbox = ui.shared("apollo.a2ui.inbox", {} :: { { seq: number, text: string } })
 local session = a2ui.session {
+	id = "apollo.chat", -- stable across reloads: the user's edits survive them
 	on_send = function(_, text) ui.invoke("a2ui.send", text) end,
 	open_url = function(url) ui.open_url(url) end,
 }
@@ -56,6 +75,7 @@ ui.effect(function()
 			session:process(entry.text)
 		end
 	end
+	session:caught_up() -- the inbox is drained: a reload's replay is over
 end)
 ```
 

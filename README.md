@@ -299,6 +299,10 @@ files are if not in the `horizon` package or `horizon/themes/`.
 - The library uses no network, no plugin APIs, no host calls (`ui.call`, `ui.invoke`), no zgx `ui.toast`, no
   `ui.load_font`; its shared state keys are `horizon.*`; nothing animates on mount or reload, and idle frames cost
   nothing (`harness/tests/rules.rs` checks the last three on every story).
+- A2UI (`horizon/a2ui/API.md`): the app owns the transport. Rust appends the agent's messages to a shared inbox
+  (`apollo.a2ui.inbox`), an app-level effect drains it into `a2ui.session { id = "apollo.chat", … }` and calls
+  `session:caught_up()` once drained; `on_send` hands outbound messages to a host action. The `id` makes the user's
+  edits survive reloads (the session replays the inbox, applies its journal of edits, and sends nothing again).
 
 ## Layout
 

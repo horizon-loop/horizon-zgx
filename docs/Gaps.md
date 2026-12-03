@@ -624,10 +624,62 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
 - **Modal triggers.** zgx gives a click to the innermost handler, so a Button trigger opens its Modal through a
   context the Modal provides (the button's own action runs too, as on the web); a non-button trigger opens it from
   the wrapper's click.
-- **Reloads** run the app script again: a session is rebuilt from the messages the app replays; user edits not yet
-  echoed by the agent are lost.
+- **Reloads** run the app script again: a session is rebuilt from the messages the app replays. With an `id` it
+  keeps the user's edits (a journal replayed in place, API.md "Reloads"); focus and the caret are lost, as on any
+  zgx reload, and a replay of other messages than the recorded ones starts fresh (a pending call may be asked again).
 - **Conformance skips** (21, each with its reason in tests/fixtures/a2ui_conformance.luau): horizon-gpui's 12, plus
   v0.9-only cases. `rpc_functions.yaml` (`handle_rpc`, host-registered test functions) is not run, as in horizon-gpui.
+<!-- A2UI structure (A2uiZgxStructure): PropertyGrid, Timeline, Tree, ResourceTable, DataGrid, ProgressSteps, Accordion, Stepper -->
+- **Props read once.** Hz props read at build (DataGrid `columns`, `selectable`, `resizableColumns`, `stickyHeader`,
+  `density`, `maxHeight`; Tree `indentGuides`; PropertyGrid `collapsibleGroups`; ProgressSteps `orientation`;
+  Accordion `items`/`type`/`variant`; Stepper `steps`/`children`) rebuild the component when the agent changes them,
+  so its local view state (sort, dragged widths, open groups and sections, the Tree's open folders) starts again;
+  React keeps it. Rows, items, nodes and steps sent as data change in place, as on the web.
+<!-- end A2UI structure -->
+<!-- A2UI display (A2uiZgxDisplay): Badge, Tag, ResourceChip, Avatar, AvatarStack, StatusPill, DeltaPill, Stat, Sparkline, ProgressBar, InlineAlert, Banner, EmptyState, ErrorCard -->
+- **Tag** is the web's neutral chip (hover_2, muted `text.sm`, the `cat-N` dot, the icon, a 14 round "Remove <label>"
+  button) composed from tokens in the renderer: HzTag is a status label in a tone, with neither categorical dots nor a
+  remove button.
+- **Remote pictures.** Avatar `src`, AvatarStack people's `src` and ResourceChip `avatarUrl` are not drawn (no
+  network): the initials / monogram stand in, as HzAvatar and HzResourceChip do (Display, above).
+- **ProgressBar's label row** (label muted, rounded percent subtle and tabular, 6 over the bar) is composed in the
+  renderer: HzProgressBar is the web's bar without it. The catalog's `ink` tone is HzProgressBar's `neutral`; the bar
+  is a role image ("Indexing, 30 percent"), zgx having no progressbar role.
+- **Props read once** (Badge, Tag, ResourceChip, Avatar, AvatarStack, StatusPill, DeltaPill, Stat, InlineAlert,
+  EmptyState) rebuild the component when they change: drawn at once, as the web's re-render. ProgressBar's value and
+  Sparkline's data follow in place, so the fill eases and the line draws in on a change, never on mount. Banner's
+  dismissal and ErrorCard's open trace live in the instance and outlive a rebuild.
+<!-- end A2UI display -->
+<!-- A2UI controls (A2uiZgxInputs): Tray, IconButton, ButtonGroup, SegmentedControl, Link, FormField, TextArea, NumberField, RadioGroup, Switch, Select, TagInput, FileDrop -->
+- **SegmentedControl `disabled`.** HzSegmented has no disabled state, for the control or an option: every option
+  stays choosable, where the web dims them and takes no clicks.
+- **`required` on Select and TagInput** draws nothing (zgx has no `aria-required`); a FormField around them with
+  `required` draws its `*`, as on the web.
+- **NumberField `mono`** has no effect: HzNumberField draws its digits in the field's tabular sans.
+- **TextArea `autoGrow: false`** fixes the area at `minRows` lines (it scrolls past them); the web's textarea keeps
+  its `rows` and the user's resize handle.
+- **IconButton** with an icon name the set lacks draws the `circle` glyph (HzIconButton needs one); the web draws
+  none.
+- **FileDrop** sends `{files: [{name, size, type}]}` as the web does, with zgx's `File` type (empty when unknown).
+  `accept` filters the dialog by its extensions only: media types (`image/*`) aren't enforced.
+- **Props read once** (labels, options, placeholders, sizes, `minRows`…) rebuild the control when the agent changes
+  them, so an input being edited loses its focus and caret then; values, checks, `disabled`, `selected`, `loading`,
+  FileDrop's `status` and `progress` change in place.
+<!-- end A2UI controls -->
+<!-- A2UI agents (A2uiZgxAgent): Markdown, CodeBlock, ToolRun, PlanChecklist, PermissionPrompt, DiffReview, DecisionCard, AgentStatus, TokenUsage, WorkflowGraph, InsightCarousel, Blueprint, Question, ReviewFinding -->
+- **CodeBlock `wrap`** has no effect: HzCodeBlock's lines never wrap (long ones scroll sideways, the web's default).
+  `filename` shows the generic file glyph where the web draws the file kind's icon, and the diff tints follow
+  `language: "diff"` (or `variant: "diff"` with no language), where the web tints `variant: "diff"` lines alone.
+- **DiffReview** colours each file by HzDiffReview's file-kind languages; the web's renderer maps extensions itself
+  (`ts`, `kt`, `go`, `rs`, `py`, `json`, `sh`…), so a kind outside both tables reads plain on one side only.
+- **ToolRun `args`** keep no key order (the resolved props are plain tables): HzToolRun lists the arguments sorted
+  by key, where the web lists them as sent.
+- **Props read once** (titles, options, items, nodes, flows, insights, a ToolRun's `call`, AgentStatus and
+  TokenUsage numbers, PermissionPrompt's `action` and `decidedNote`, the DiffReview files' hunks) rebuild the
+  component when the agent changes them, so it loses its focus and local state then (a DiffReview's view, a
+  Question's opened rows, an InsightCarousel's page); two-way values (`value`, `status`, `active`, `flow`, `step`,
+  `level`, hunk statuses), `thread`, `findings`, `streaming`, `disabled` and CodeBlock `applied` change in place.
+<!-- end A2UI agents -->
 
 ## Lint
 

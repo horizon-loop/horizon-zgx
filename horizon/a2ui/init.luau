@@ -11,10 +11,19 @@
 
 local render = require("@self/render")
 require("@self/render/basic")
+require("@self/render/horizon")
 
 return table.freeze({
 	-- Sessions and their surfaces' views.
-	session = require("@self/session").new,
+	-- With an `id` and no `store`, the session keeps its record in `ui.state`.
+	session = function(options: any?)
+		local o = options
+		if o ~= nil and o.id ~= nil and o.store == nil then
+			o = table.clone(o)
+			o.store = render.state_store()
+		end
+		return require("@self/session").new(o)
+	end,
 	HzA2uiSurface = render.HzA2uiSurface,
 	-- Component renderers: `register(name, render(ctx) -> Node)`.
 	register = render.register,

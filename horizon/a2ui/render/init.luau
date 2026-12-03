@@ -483,6 +483,19 @@ M.HzA2uiSurface = ui.component(function(props: SurfaceProps): Node
 	return ui.column(box)
 end)
 
+-- A session record store backed by `ui.state` (kept across reloads, private
+-- to this library's render module): what `a2ui.session { id = … }` uses.
+function M.state_store()
+	return {
+		get = function(key: string): any
+			return ui.state(key, nil :: any):peek()
+		end,
+		set = function(key: string, record: any)
+			ui.state(key, nil :: any):set(record)
+		end,
+	}
+end
+
 M.label_of = label_of
 M.icon_of = icon_of
 

@@ -366,7 +366,8 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 - Props: `title: string`, `icon = "file"`, `badge: string?`, `lines`: `{ { text, kind = "context" | "add" | "remove",
   number? } | { hunk = string } }` (native `HzDiffLine`, `HzDiffHunk`); desktop extras `code`, `language`,
-  `show_line_numbers`.
+  `show_line_numbers`; web extras `max_height`, `label`, `on_copy`, `on_insert`, `on_apply` (Insert ghost and Apply
+  ai buttons after Copy) and `applied` (a success "Applied" badge before Copy, in Apply's place).
 - Native (`Components/HzCode.swift:85`): an `HzCard` with no padding; a header (icon, mono title, optional `HzTag`
   badge, all `fg_muted`, a `line` below); lines in mono with a 16-wide sign column (" ", "+", "−") in fg_muted /
   success_fg / danger_fg on clear / success_tint / danger_tint; hunk headers on `hover` with a `line` above. Desktop

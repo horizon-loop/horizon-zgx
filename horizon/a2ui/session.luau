@@ -43,6 +43,16 @@ export type Options = {
 	functions: { [string]: (args: any, ctx: any) -> any }?,
 	-- The value lists hold for JSON null in snapshots (default false; pass ui.null).
 	null: any?,
+	-- Keeping the user's edits across reloads (see "Reloads" in API.md): a stable
+	-- id the app gives this session, and where its record lives (`get(key)`,
+	-- `set(key, record?)`; `a2ui.session` gives one backed by `ui.state` when only
+	-- `id` is set). Without an id nothing is kept: a reload starts from the
+	-- replayed messages alone.
+	id: string?,
+	store: { get: (key: string) -> any, set: (key: string, record: any) -> () }?,
+	-- The most distinct edits the journal keeps (default 2000); past it the
+	-- journal is dropped and this session keeps nothing more.
+	journal_cap: number?,
 }
 
 function M.new(options: Options?)
@@ -65,7 +75,22 @@ function M.new(options: Options?)
 		snapshots = {},
 		listeners = {},
 		next_listener = 0,
+		-- Reloads: messages applied and their rolling hash, the journal of user
+		-- writes, and the replay state while a reload catches up.
+		seq = 0,
+		hash = { 0, 0 },
+		journal = {},
+		journal_cap = o.journal_cap or 2000,
+		recording = false,
+		replaying = false,
+		muted = false,
+		hooked = setmetatable({}, { __mode = "k" }),
 	}, Session)
+	if o.id ~= nil and o.store ~= nil then
+		self.store = o.store
+		self.key = `a2ui:{o.id}`
+		self:_load()
+	end
 	return self
 end
 
@@ -76,16 +101,289 @@ end
 -- `ui.json.decode`). Returns the errors (also sent to the agent as `error`
 -- messages); messages before a failing one stay applied.
 function Session:process(input: any): { any }
-	local errors
+	local errors = {}
 	if type(input) == "string" then
-		errors = self.processor:process_str(input)
+		local value = J.try_decode(input)
+		if value ~= nil then
+			local err = self:_process_value(value)
+			if err then
+				table.insert(errors, err)
+			end
+		else
+			-- JSON Lines: a failing line doesn't stop the lines after it.
+			for _, line in string.split(input, "\n") do
+				line = string.gsub(string.gsub(line, "^%s+", ""), "%s+$", "")
+				if line ~= "" then
+					local parsed, problem = J.try_decode(line)
+					local err
+					if parsed == nil then
+						self:_count(line)
+						err = self.processor:report(E.parse(`Invalid JSON: {problem}`))
+						self:_replay_step()
+					else
+						err = self:_process_value(parsed)
+					end
+					if err then
+						table.insert(errors, err)
+					end
+				end
+			end
+		end
 	else
-		local value = J.from_plain(input, self.null)
-		local err = self.processor:process(value)
-		errors = if err then { err } else {}
+		local err = self:_process_value(J.from_plain(input, self.null))
+		if err then
+			table.insert(errors, err)
+		end
 	end
 	self:changed()
+	self:_save()
 	return errors
+end
+
+-- One envelope, an array of them or a `{"messages": […]}` wrapper (the
+-- processor's `process`, one envelope at a time so each is counted, hashed
+-- and followed by the journal's writes on a replay). Stops at the first failure.
+function Session:_process_value(value: any): any?
+	local list = if J.is_array(value) then value else nil
+	if list == nil and J.is_object(value) and J.is_array(value.messages) then
+		list = value.messages
+	end
+	if list then
+		for _, item in list do
+			local err = self:_process_value(item)
+			if err then
+				return err
+			end
+		end
+		return nil
+	end
+	self:_count(J.encode(value))
+	local err = self.processor:process(value)
+	self:_replay_step()
+	return err
+end
+
+-- ---- Reloads: the journal of user writes ----
+--
+-- A reload runs the app again, which replays its messages into a new
+-- session. With an id and a store, the session keeps a record: how many
+-- messages it applied (`seq`) and their rolling hash, the user's writes, each
+-- after the message it followed (coalesced: the last value per path between
+-- two messages), and each surface's agent calls. A new session with that
+-- record replays: it applies each recorded write after the same message, sends
+-- nothing and redraws nothing until it reaches the recorded `seq`, then takes
+-- the agent calls back (so nothing is asked twice) and draws. A replay whose
+-- messages differ (another hash) drops the record.
+
+-- Two polynomial hashes over the messages' bytes (primes under 2^31, so
+-- every step stays exact in a double).
+local P1, P2 = 2147483629, 2147483587
+
+function Session:_count(text: string)
+	self.seq += 1
+	local h1, h2 = self.hash[1], self.hash[2]
+	local n = #text
+	local i = 1
+	while i <= n do
+		local j = math.min(i + 255, n)
+		for _, b in { string.byte(text, i, j) } do
+			h1 = (h1 * 131 + b) % P1
+			h2 = (h2 * 137 + b) % P2
+		end
+		i = j + 1
+	end
+	-- A separator, so message boundaries count.
+	self.hash = { (h1 * 131 + 10) % P1, (h2 * 137 + 10) % P2 }
+end
+
+function Session:_hash_text(): string
+	return string.format("%08x%08x", self.hash[1], self.hash[2])
+end
+
+function Session:_load()
+	local record = self.store.get(self.key)
+	if type(record) ~= "table" or type(record.seq) ~= "number" or record.seq <= 0 then
+		return
+	end
+	self.replaying = true
+	self.muted = true
+	self.target = record.seq
+	self.target_hash = record.hash
+	self.recorded_calls = record.calls or {}
+	self.pending_writes = {}
+	for _, entry in record.writes or {} do
+		table.insert(self.pending_writes, table.clone(entry))
+	end
+	self.next_write = 1
+end
+
+-- After each message on a replay: the writes recorded after it, then the end
+-- of the replay when the recorded count is reached.
+function Session:_replay_step()
+	if not self.replaying then
+		return
+	end
+	local now = self:_hash_text()
+	while self.replaying do
+		local entry = self.pending_writes[self.next_write]
+		if entry == nil or entry.after > self.seq then
+			break
+		end
+		self.next_write += 1
+		if entry.after < self.seq or entry.hash ~= now then
+			-- Not the messages that were recorded.
+			self:_finish_replay(false)
+			return
+		end
+		local surface = self.processor:surface(entry.surface)
+		if surface then
+			local ok, value = pcall(J.decode, entry.value)
+			if ok and pcall(surface.data.set, surface.data, entry.path, value) then
+				surface.version += 1
+				table.clear(surface.reported)
+				self:_journal(entry.surface, entry.path, value)
+			end
+		end
+	end
+	if self.replaying and self.seq >= self.target then
+		self:_finish_replay(now == self.target_hash)
+	end
+end
+
+-- Ends a replay: with the record's agent calls back when it matched, else
+-- with the record dropped. Draws once, still muted (what the replay would
+-- send again was sent before the reload), then lets messages out.
+function Session:_finish_replay(matched: boolean)
+	self.replaying = false
+	if matched then
+		for _, surface in self.processor.surfaces do
+			local calls = self.recorded_calls[surface.id]
+			if calls then
+				local agent = surface.agent
+				agent.next_id = math.max(agent.next_id, calls.next_id or 0)
+				table.clear(agent.in_flight)
+				table.clear(agent.pending)
+				table.clear(agent.settled)
+				for key, id in calls.in_flight or {} do
+					agent.in_flight[key] = id
+				end
+				for id, key in calls.pending or {} do
+					agent.pending[id] = key
+				end
+				for key, settled in calls.settled or {} do
+					agent.settled[key] = { ok = settled.ok, outcome = J.decode(settled.outcome), call_id = settled.call_id }
+				end
+			end
+		end
+	else
+		-- Other messages than the recorded ones: a fresh session from here, which
+		-- sends what it needs (a call the agent had may be asked again).
+		table.clear(self.journal)
+		self.muted = false
+	end
+	self.pending_writes = nil
+	self.recorded_calls = nil
+	self:changed()
+	self.muted = false
+	self:_save()
+end
+
+-- The app has replayed everything it had: a replay still short of the
+-- recorded count had other messages, so its record is dropped.
+function Session:caught_up()
+	if self.replaying then
+		self:_finish_replay(false)
+	end
+end
+
+-- Records a user write after the current message (coalesced per path).
+function Session:_journal(surface_id: string, path: string, value: any)
+	if self.store == nil or self.disabled then
+		return
+	end
+	for i, entry in self.journal do
+		if entry.after == self.seq and entry.surface == surface_id and entry.path == path then
+			table.remove(self.journal, i)
+			break
+		end
+	end
+	table.insert(self.journal, {
+		after = self.seq,
+		hash = self:_hash_text(),
+		surface = surface_id,
+		path = path,
+		value = J.encode(value),
+	})
+	if #self.journal > self.journal_cap then
+		-- Too many edits to keep: nothing is kept for this session.
+		self.disabled = true
+		table.clear(self.journal)
+		self.store.set(self.key, nil)
+	end
+end
+
+-- Writes the record (nothing while replaying: the old one stands until the
+-- replay has caught up).
+function Session:_save()
+	if self.store == nil or self.disabled or self.replaying then
+		return
+	end
+	local calls = {}
+	for _, surface in self.processor.surfaces do
+		local agent = surface.agent
+		local settled = {}
+		for key, s in agent.settled do
+			settled[key] = { ok = s.ok, outcome = J.encode(J.from_plain(s.outcome)), call_id = s.call_id }
+		end
+		calls[surface.id] = {
+			next_id = agent.next_id,
+			in_flight = table.clone(agent.in_flight),
+			pending = table.clone(agent.pending),
+			settled = settled,
+		}
+	end
+	local writes = {}
+	for i, entry in self.journal do
+		writes[i] = table.clone(entry)
+	end
+	self.store.set(self.key, { seq = self.seq, hash = self:_hash_text(), writes = writes, calls = calls })
+end
+
+-- Data model writes the user makes (bindings, local function calls in
+-- actions) go to the journal: each surface's model records its writes while
+-- the session runs one.
+function Session:_hook_writes()
+	for _, surface in self.processor.surfaces do
+		local data = surface.data
+		if not self.hooked[data] then
+			self.hooked[data] = true
+			local base = getmetatable(data).__index.set
+			local id = surface.id
+			data.set = function(model, path: string, value: any)
+				local changed = base(model, path, value)
+				if self.recording then
+					self:_journal(id, path, value)
+				end
+				return changed
+			end
+		end
+	end
+end
+
+-- Runs `f` as the user's: its data model writes are journaled. A user acting
+-- before a replay caught up means the replay had other messages.
+function Session:_as_user(f: () -> ...any): ...any
+	self:caught_up()
+	self:_hook_writes()
+	self.recording = true
+	local result = table.pack(pcall(f))
+	self.recording = false
+	self:changed()
+	self:_save()
+	if not result[1] then
+		error(result[2], 0)
+	end
+	return table.unpack(result, 2, result.n)
 end
 
 -- ---- Snapshots ----
@@ -201,6 +499,11 @@ end
 -- After anything that may have changed a surface: snapshots rebuilt where
 -- the surface's version moved, listeners told, outbound messages sent.
 function Session:changed()
+	if self.replaying then
+		-- Batched: one draw when the replay catches up; nothing goes out.
+		self:flush()
+		return
+	end
 	local seen = {}
 	for _, surface in self.processor.surfaces do
 		seen[surface.id] = true
@@ -227,6 +530,12 @@ end
 function Session:flush()
 	local processor = self.processor
 	if not processor:has_outbound() then
+		return
+	end
+	if self.muted then
+		-- A replay: what it would send was sent before the reload.
+		processor:drain_outbox()
+		processor:drain_effects()
 		return
 	end
 	local outbox = processor:drain_outbox()
@@ -258,9 +567,9 @@ end
 -- Two-way binding: writes `value` (plain Luau, or a J value) at the absolute
 -- pointer `path` of `surface_id`'s data model.
 function Session:write(surface_id: string, path: string, value: any): any?
-	local err = self.processor:write(surface_id, path, { path = "/", indices = {} }, J.from_plain(value, self.null))
-	self:changed()
-	return err
+	return self:_as_user(function()
+		return self.processor:write(surface_id, path, { path = "/", indices = {} }, J.from_plain(value, self.null))
+	end)
 end
 
 -- Runs the action held at property `key` of the instance `node` (a snapshot
@@ -268,28 +577,28 @@ end
 -- as `action.metadata`. Returns the event sent (nil for a local function call)
 -- and an error.
 function Session:dispatch(surface_id: string, node, key: string, metadata: any?)
-	local event, err = self.processor:dispatch_action(
-		surface_id,
-		node.id,
-		key,
-		scope_of(node),
-		if metadata ~= nil then J.from_plain(metadata, self.null) else nil
-	)
-	self:changed()
-	return event, err
+	return self:_as_user(function()
+		return self.processor:dispatch_action(
+			surface_id,
+			node.id,
+			key,
+			scope_of(node),
+			if metadata ~= nil then J.from_plain(metadata, self.null) else nil
+		)
+	end)
 end
 
 -- Runs an action value (a J value or plain table) on behalf of `node`.
 function Session:run_action(surface_id: string, node, action: any, metadata: any?)
-	local event, err = self.processor:run_action(
-		surface_id,
-		node.id,
-		J.from_plain(action, self.null),
-		scope_of(node),
-		if metadata ~= nil then J.from_plain(metadata, self.null) else nil
-	)
-	self:changed()
-	return event, err
+	return self:_as_user(function()
+		return self.processor:run_action(
+			surface_id,
+			node.id,
+			J.from_plain(action, self.null),
+			scope_of(node),
+			if metadata ~= nil then J.from_plain(metadata, self.null) else nil
+		)
+	end)
 end
 
 -- `a2uiRendererCapabilities` (a J value) for the transport's metadata.

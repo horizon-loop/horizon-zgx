@@ -21,7 +21,12 @@
 -- `horizon.code.copied` ms. Without a `title` the header shows the language
 -- alone (web: no `filename`), as HzMarkdown's fences and HzToolRun's results
 -- do; `max_height` caps the body, which then scrolls (web `maxHeight`).
+-- `on_insert` adds an Insert button after Copy, `on_apply` an Apply one
+-- (variant ai); `applied` (a value, a state or a function) swaps Apply for
+-- an "Applied" success badge before Copy (web `onInsert`, `onApply`,
+-- `applied`).
 
+local HzBadge = require("@self/badge")
 local HzButton = require("@self/button")
 local HzTag = require("@self/tag")
 local icons = require("@self/icons")
@@ -44,6 +49,11 @@ export type Props = {
 	max_height: number?,
 	-- The body's accessible name (web `label`).
 	label: string?,
+	-- Insert and Apply buttons after Copy (web `onInsert`, `onApply`).
+	on_insert: (() -> ())?,
+	on_apply: (() -> ())?,
+	-- Applied: a success badge in Apply's place (a value, a state or a function).
+	applied: any?,
 }
 
 local SIGN = { context = " ", add = "+", remove = "\u{2212}" }
@@ -244,6 +254,10 @@ return ui.component(function(props: Props): Node
 		ui.scroll_x { ui.column { table.unpack(rows) } },
 	}
 
+	local function applied(): boolean
+		return control.value(props.applied) == true
+	end
+
 	return ui.column {
 		role = "group",
 		label = props.title or `{language or "plain"} code`,
@@ -288,6 +302,9 @@ return ui.component(function(props: Props): Node
 				else nil,
 			ui.div { grow = 1 },
 			if props.badge then HzTag { text = props.badge } else nil,
+			ui.show(applied, function(): Node
+				return HzBadge { text = "Applied", tone = "success", size = "sm", icon = "check" }
+			end),
 			ui.show(
 				copied,
 				HzButton {
@@ -307,6 +324,16 @@ return ui.component(function(props: Props): Node
 					action = copy,
 				}
 			),
+			if props.on_insert
+				then HzButton { title = "Insert", variant = "ghost", size = "sm", action = props.on_insert }
+				else nil,
+			if props.on_apply
+				then ui.show(function(): boolean
+					return not applied()
+				end, function(): Node
+					return HzButton { title = "Apply", variant = "ai", size = "sm", action = props.on_apply }
+				end)
+				else nil,
 		},
 		-- The body (web `py-2.5 font-hz-mono text-hz-sm leading-5`, rows
 		-- `min-w-max`): long lines scroll sideways, and down past `max_height`.
