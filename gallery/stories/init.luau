@@ -131,6 +131,15 @@ local modules: { { Story } } = {
 	require("@self/parameter_panel"),
 	require("@self/link"),
 	-- end Inputs
+	-- Web inputs (ZgxWebInputs).
+	require("@self/combobox"),
+	require("@self/inline_edit"),
+	require("@self/inline_suggestion"),
+	require("@self/shortcut_input"),
+	require("@self/color_swatch_picker"),
+	require("@self/pagination"),
+	require("@self/counter"),
+	-- end Web inputs
 	-- Overlays (ZgxOverlays).
 	require("@self/kbd"),
 	require("@self/key"),
@@ -148,6 +157,24 @@ local modules: { { Story } } = {
 	-- Feedback/Data (ZgxFeedbackData).
 	require("@self/feedback_data"),
 	-- end Feedback/Data
+	-- Web overlays (ZgxWebOverlays).
+	require("@self/confirm_popover"),
+	require("@self/hover_card"),
+	require("@self/selection_toolbar"),
+	require("@self/context_tray"),
+	require("@self/collapsible"),
+	require("@self/loader"),
+	require("@self/skeleton"),
+	-- end Web overlays
+	-- Web data (ZgxWebData).
+	require("@self/change_table"),
+	require("@self/filtered_table"),
+	require("@self/minimap"),
+	require("@self/agent_live_view"),
+	require("@self/stack"),
+	require("@self/divider"),
+	require("@self/scroll_area"),
+	-- end Web data
 }
 
 local list: { Story } = {}

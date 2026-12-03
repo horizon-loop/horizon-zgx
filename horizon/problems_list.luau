@@ -29,7 +29,7 @@ local control = require("@self/control")
 local icons = require("@self/icons")
 local roving = require("@self/roving")
 local tone = require("@self/tone")
-local CountBubble = require("@self/count_bubble")
+local HzCounter = require("@self/counter")
 local HzFileIcon = require("@self/file_icon")
 local HzIconButton = require("@self/icon_button")
 
@@ -425,7 +425,7 @@ local HzProblemsList = ui.component(function(props: Props): Node
 			ui.presence(function(): number
 				return r().count or 0
 			end, function(count: number): Node
-				return CountBubble { count = count }
+				return HzCounter.render({ count = count }, { hidden = true })
 			end, { shrink = 0 }),
 		})
 	end

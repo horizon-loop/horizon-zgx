@@ -1493,6 +1493,94 @@ ring for a validation. It also carries HzFormField's context (`horizon.form_fiel
   `href` with the system handler; its context menu opens or copies it. Focus look is zgx's link focus.
 - Web: `Link` (`components/actions/Link.tsx`). Story `link` (520×60 on surface). GPUI: `Link/Variants`.
 
+### Web inputs (ZgxWebInputs)
+
+The web library's remaining inputs, pickers and small counts, none with a desktop or native counterpart: the web's
+names, Hz prefixed, its props in snake_case. Sizes off the shared scales are `horizon.combobox.*`, `.suggestion.*`,
+`.shortcut.*`, `.swatch.*`, `.pagination.*`, `.counter.*` (tools/generate.py, read from the web components). Tests:
+`tests/web_inputs.test.luau` (fixture `tests/fixtures/web_inputs.luau`). Zgx differences in docs/Gaps.md, Web inputs.
+
+### HzCombobox — `combobox.luau`
+
+- Props: `options` (`{ value, label, icon?, description?, disabled? }` or plain strings), `selection` (state of a
+  value), `is_presented` (state of the tray), `placeholder`, `empty_text = "No matches"`, `size = "md"`, `disabled`,
+  `validation`, `label`, `id`. `HzCombobox.List { options, query?, selection, active, empty_text?, pick?, min_w? }` is
+  the open tray alone; `.filter(options, query)`, `.normalise(options)`.
+- HzField's well (heights `control_sm`/`field`/`field_lg`) holding the input (role combobox; the chosen label at rest)
+  and a 20 round toggle (16 chevron, `fg_subtle`, `fg` under the pointer; not a Tab stop). Typing filters (a label
+  holding the text, any case) and opens a tray (`hz-tray`, radius tray, 8 in, at most 256 tall, scrolling, at least
+  the well's width): `size.list_row` rows (10 in, 16 icon `fg_subtle`, label with its first match semibold,
+  description `text.sm` `fg_subtle`, a 14 check on the chosen one), the active row a raised keycap; "No matches"
+  otherwise. Focus stays in the input: Down/Up open and move (wrapping, over enabled rows), Return chooses, Escape
+  closes and restores the chosen label, as leaving does; a click chooses.
+- Web: `Combobox` (`components/inputs/Combobox.tsx`). Stories `combobox` (520×74 on surface), `combobox-open`
+  (300×276). GPUI: `Combobox/Default`, `Combobox/Open`.
+
+### HzInlineEdit — `inline_edit.luau`
+
+- Props: `text` (state, or a value it keeps), `placeholder = "Untitled"`, `disabled`, `validation`, `label`, `id`.
+- At rest a `control_sm` button, radius chip, 6 in, `text.md` (`fg`; the placeholder `fg_subtle` while empty), one
+  truncated line, the `hover` fill under the pointer, the focus ring. A click or Return opens an input in the field
+  well (radius chip), `max(length, 6) + 2` `ch` wide; Return or blur commits, Escape cancels; Return and Escape put
+  focus back on the text.
+- Web: `InlineEdit` (`components/inputs/InlineEdit.tsx`). Story `inline-edit` (360×180 on surface). GPUI:
+  `InlineEdit/Default`.
+
+### HzInlineSuggestion — `inline_suggestion.luau`
+
+- Props: `before`, `suggestion` (code strings: values, states or functions), `language = "plain"` (syntax.luau's),
+  `on_accept`, `on_reject`, `on_next`, `index = 1`, `total = 1`, `id`.
+- A surface card (radius card, elevation 1, 10 above and below) of mono `text.base` lines 21 tall, numbered in a 40
+  gutter (`text.xs` `fg_subtle`, tabular); `before` coloured by `language`, the suggestion italic `fg_subtle` with a
+  2-point AI bar, the card in the AI ring, and a tray of key hints (Tab accept, Esc dismiss, ⌥↓ next (i/n) with
+  more than one) over its bottom edge, 12 from the end. Pending, the group (focusable, role group) owns Tab (accept),
+  Escape (dismiss: the lines go) and Option+Down (`on_next`); then nothing. A new `suggestion` is pending again.
+- Web: `InlineSuggestion` (`components/ai/InlineSuggestion.tsx`). Story `inline-suggestion` (560×212 on surface).
+  GPUI: `InlineSuggestion/SecondOfThree`.
+
+### HzShortcutInput — `shortcut_input.luau`
+
+- Props: `keys` (list state of key labels, or a list it keeps), `placeholder = "Not set"`, `disabled`, `validation`,
+  `label` (default the form field's, else "Keyboard shortcut"), `id`. `HzShortcutInput.key_label(key, code)`.
+- The field well, `size.field` tall, at least 160 wide, the keys as md HzKbd keycaps or the placeholder
+  (`fg_subtle`). Focused it records (`capture_keys`): "Press keys…" (`fg_muted`), the modifiers held as they go down
+  (⌘ ⌥ ⌃ ⇧), and a key with them sets `keys` to the modifiers and the physical key (Option+P records P); an accent
+  ring pulses out (at rest under reduced motion or `horizon.static`). Backspace alone clears, Escape alone ends
+  recording, Tab moves on.
+- Web: `ShortcutInput` (`components/inputs/ShortcutInput.tsx`). Story `shortcut-input` (360×166 on surface). GPUI:
+  `ShortcutInput/Default`.
+
+### HzColorSwatchPicker — `color_swatch_picker.luau`
+
+- Props: `colors` (categorical names, default `cat_1` … `cat_8`), `labels` (names by colour; default Blue, Violet,
+  Pink, Orange, Amber, Green, Teal, Slate), `selection` (state of a colour name, or a value it keeps), `disabled`,
+  `label`.
+- A wrapping radiogroup of 20 circles 8 apart in `horizon.color.cat_*`; the chosen one ringed 2 in `fg`, 2 off
+  (`depth.swatch_ring`); 95% bright under the pointer, 90% pressed; focus ring 4 off. One Tab stop; arrows move and
+  choose (Radix); click or Space chooses.
+- Web: `ColorSwatchPicker` (`components/inputs/ColorSwatchPicker.tsx`). Story `color-swatch-picker` (300×96 on
+  surface). GPUI: `ColorSwatchPicker/States`.
+
+### HzPagination — `pagination.luau`
+
+- Props: `page` (1-based state, or a value it keeps), `page_count = 1`, `siblings = 1`, `label = "Pagination"`.
+  `HzPagination.entries(page, count, siblings)` gives the pages and gaps shown.
+- Ghost HzIconButtons (Previous / Next page, off at the ends) around the pages: first and last always, `siblings`
+  each side of the current, "…" (`fg_subtle`, 24 wide) for two or more skipped. Pages `control_md` squares at least, 8
+  in, radius control, `text.base` tabular: the current a raised keycap (`selected`), the rest `fg_muted`, `hover_2`
+  and `fg` under the pointer; 4 apart. A step that disables its own key moves focus to the current page.
+- Web: `Pagination` (`components/overlays/Pagination.tsx`). Story `pagination` (420×154 on surface). GPUI:
+  `Pagination/Positions`.
+
+### HzCounter — `counter.luau`
+
+- Props: `count = 0`, `max = 99` (above it reads `max+`), `tone = "neutral"` (`neutral accent danger`).
+  `HzCounter.render(props, { small?, hidden? })` is the shell's bubble (the dock badge's size; kept from assistive
+  technology), which HzTabs, HzDockBar and HzProblemsList show.
+- A pill 16 tall and at least as wide, 4 in, 10-point semibold tabular: neutral `fg_muted` on `hover_2`, accent and
+  danger `on_fill` on the solid fill. Not interactive.
+- Web: `Counter` (`components/data/Counter.tsx`). Story `counter` (300×56 on surface). GPUI: `Counter/Tones`.
+
 
 ### Overlays (ZgxOverlays)
 
@@ -1545,8 +1633,8 @@ trigger, dialog dismissal, palette filtering and hotkey, select and model picker
 - Props: `text: string`, `shortcut: { string }?`, `side = "top"` (`top bottom left right`), `is_enabled = true`
   (false leaves it out, e.g. a trigger whose menu is open), the trigger as a child. `HzTooltip.props(text, { shortcut?,
   side?, is_enabled? })` returns the props to merge into any node (no wrapper); `HzTooltip.Bubble { text, shortcut? }`
-  is the bubble alone (mocks); `HzTooltip.card(node, { side? })` the props of a hover card (an interactive tooltip,
-  the web's HoverCard), its content painted by the caller.
+  is the bubble alone (mocks); `HzTooltip.card(node, { side?, align?, offset?, delay? })` the props of a hover card
+  (an interactive tooltip, the web's HoverCard: HzHoverCard), its content painted by the caller.
 - Desktop (`Components/Overlays/HzTooltip.swift:7`): the `tooltip` fill, radius control, 10 × 6 in, `text.sm` in
   `tooltip_fg`, elevation 3; shortcut keys 8 after, mono, 2 apart, at 60%. Opens after the pointer rests
   `horizon.tooltip.delay` (400 ms) or as keyboard focus arrives, 6 off, centred; leaves on pointer exit, press or
@@ -1689,3 +1777,162 @@ trigger, dialog dismissal, palette filtering and hotkey, select and model picker
   ghost button sunk (key-down) while on, `selected`; a click toggles. Hovered/focused button not raised (Gaps).
 - Web: `ButtonGroup` (`components/actions/ButtonGroup.tsx`), `ToggleButton` (`components/actions/ToggleButton.tsx`).
   Story `button-group` (300×162 on surface). GPUI: `ButtonGroup/Attached`.
+
+<!-- Web overlays (ZgxWebOverlays): HzConfirmPopover, HzHoverCard, HzSelectionToolbar, HzContextTray, HzCollapsible,
+HzLoader, HzSkeleton -->
+
+### Web overlays (ZgxWebOverlays)
+
+horizon-ui components with no HorizonDesktop counterpart in the earlier steps: two anchored overlays built on HzPopover
+and HzTooltip.card, the selection toolbar and context tray of the agent surfaces, the generic disclosure, and the busy
+indicators. Tests: `tests/web_overlays.test.luau` on `tests/fixtures/web_overlays.luau`. Their sizes and times are
+`horizon.confirm_popover.*`, `.hover_card.*`, `.selection_toolbar.*`, `.context_tray.*`, `.loader.*`, `.skeleton.*`
+(`tools/web_overlays_tokens.py`). Zgx differences are in docs/Gaps.md, Web overlays.
+
+### HzConfirmPopover — `confirm_popover.luau`
+
+- Props: `title?`, `description?`, `confirm_label = "Confirm"`, `cancel_label = "Cancel"`, `tone = "danger"` (`danger
+  accent`), `on_confirm`, `is_presented` (state; its own by default), `trigger(toggle) -> Node`.
+  `HzConfirmPopover.Panel { … }` is the panel alone.
+- Web (`components/feedback/ConfirmPopover.tsx`): an HzPopover `horizon.confirm_popover.width` (280) wide, 12 in,
+  below the trigger, start-aligned, 6 off; title `text.md` medium, description 4 under in `text.sm` `fg_muted`, then
+  12 under, at the end, a small ghost Cancel and the confirm button in the tone's variant, 8 apart. Either closes it
+  (confirm then calls `on_confirm`); Escape and a click outside close it; focus opens on Cancel and returns to the
+  trigger. Stories `confirm-popover` (320×150 on surface), `confirm-popover-accent` (320×120). GPUI:
+  `ConfirmPopover/Danger`, `ConfirmPopover/Accent`.
+
+### HzHoverCard — `hover_card.luau`
+
+- Props: `trigger: Node`, `side = "bottom"`, `open_delay` (ms; default `horizon.hover_card.delay`, 400), content
+  children. `HzHoverCard.Panel { … }` is the card alone.
+- Web (`components/overlays/HoverCard.tsx`): HzTooltip.card (zgx's interactive tooltip) holding HzPopover's surface
+  (`popover` depth), `horizon.hover_card.width` (300) wide, 16 in, `text.md`; start-aligned, 8 off, flipping. Opens
+  after the rest or on keyboard focus; the pointer can move into it; Escape closes it. Story `hover-card` (360×230 on
+  surface: an HzResourceChip and the open card). GPUI: `HoverCard/Default`.
+
+### HzSelectionToolbar — `selection_toolbar.luau`
+
+- Props: `text`, `actions` (`{ id, label, icon?, shortcut?, ai? }`; `HzSelectionToolbar.defaults` the web's five),
+  `on_action(id, text)` (`"describe"` for the prompt), `open = true` (a boolean or a state), `anchor = "above"`
+  (`above below`). `HzSelectionToolbar.keys_of(shortcut)` splits a shortcut into keycaps.
+- Web (`components/ai/SelectionToolbar.tsx`): a pill tray `horizon.selection_toolbar.h` (48) tall, 16 / 6 in, 6
+  apart: "Describe edits" (32 tall, 14 pen `fg_subtle`, `text.sm` `fg_muted`, `fg` on hover) and small ghost
+  HzButtons, AI ones leading with the sparkle in `ai_2`, shortcuts trailing as HzKbd keys (leading ⌘⇧⌥⌃ each a
+  key). The selected text (mono `text.base` on `selected`, radius chip, 4 in) 8 below (or above), centred. One Tab
+  stop, Left/Right/Home/End (`focus_group`), role toolbar "Selection actions". Stories `selection-toolbar` (600×120
+  on canvas), `selection-toolbar-below` (520×120). GPUI: `SelectionToolbar/Above`,
+  `SelectionToolbar/BelowWithShortcuts`.
+
+### HzContextTray — `context_tray.luau`
+
+- Props: `items` (a list or a state of one; `{ id, kind, label, detail?, tokens?, file_kind?, pinned? }`, `kind` in
+  `file selection symbol url doc terminal image`), `on_remove(id)`, `on_pin_change(id, pinned)`, `layout = "row"`
+  (`row grid`).
+- Web (`components/ai/ContextTray.tsx`): keyed `ui.each` (key `id`) of cards `horizon.context_tray.card` (200) wide:
+  `card` depth, 10 in, rows 4 apart; kind glyph (HzFileIcon for files, else a 16 icon `fg_muted`) and label
+  (`text.base` medium); detail (`text.sm` `fg_muted`) and tokens (mono `text.xs` `fg_subtle`, tabular, `1.2k`).
+  Hover lifts a point to elevation 2. Pin and Remove (20 square, radius chip, 14 glyphs, `hover` fill) top right,
+  shown on hover or focus within; a pinned card's pin always (`inset`, `fg`, filled, `pressed`). Row: one sideways
+  scrolling line, 8 apart, 4 in; grid: as many 200 columns as fit. Stories `context-tray` (680×110 on canvas),
+  `context-tray-grid` (680×180). GPUI: `ContextTray/Row`, `ContextTray/Grid`.
+
+### HzCollapsible — `collapsible.luau`
+
+- Props: `title`, `is_open` (state or initial boolean; default closed), `meta?`, `variant = "default"` (`default
+  caps link`), `role?`, content children.
+- Web (`components/overlays/Collapsible.tsx`): through `disclosure.luau` (shared with HzErrorCard's `link` and
+  HzPropertyGrid's `caps`): `default` a `size.control_lg` row, 8 in, radius control, `text.base` medium, `hover_2` on
+  hover, a 16 chevron `fg_subtle` turning 90° open (`horizon.duration.1`); `meta` `text.sm` `fg_subtle` at the end.
+  The content's height eases open and shut (`horizon.duration.3`) on a change only. A button with `expanded`.
+  Stories `collapsible` (360×110 on surface, open), `collapsible-variants` (360×150, each variant closed). GPUI:
+  `Collapsible/Open`, `Collapsible/CapsGroup`.
+
+### HzLoader — `loader.luau`
+
+- Props: `variant = "wave"` (`wave dots orbit arc`), `label?`, `tone = "accent"` (`accent ai`).
+- Web (`components/feedback/Loader.tsx`): wave four 3 × 14 bars 3 apart, dots three 6-point 4 apart (both the tone's
+  fill: accent, or the AI gradient), orbit two dots on an 18 `line_strong` ring, arc a three-quarter stroke over an
+  18 `hover_2` ring (`accent` / `ai_2`); the label 10 after in `text.sm`, the busy text (`hz-shimmer-text`,
+  `hz-ai-shimmer`) as a layer shader. Moving while shown (bars and dots staggered, orbit and arc turning, the band
+  sweeping, at the web's periods); at rest under reduced motion or `horizon.static`. Role status, named by the
+  label. Story `loader` (260×150 on surface). GPUI: `Loader/Variants`.
+
+### HzSkeleton — `skeleton.luau`
+
+- Props: `width` (points or a percentage), `height`, `radius = "chip"` (`chip control card full`), `lines` (default
+  3, or 1 when a width or height is given).
+- Web (`components/feedback/Skeleton.tsx`): rows `horizon.skeleton.line` (10) tall, 8 apart, the last of several 60%
+  wide; `hz-animate-skeleton` as a fill shader (`pressed` band over `hover_2`) sweeping every
+  `horizon.skeleton.sweep_ms` on the frame clock while shown, at its rest pose under reduced motion or
+  `horizon.static` (the gallery). Decorative. Story `skeleton` (320×140 on surface). GPUI: `Skeleton/ListItem`.
+
+<!-- end Web overlays -->
+
+<!-- Web data (ZgxWebData) -->
+### Web data (ZgxWebData)
+
+Web-only components (horizon-ui has them, horizon-native doesn't): props are the web's in snake_case. Specimens are
+the design previews' (`.design-sync/previews/*.tsx`); references in `tools/references/web_data.tsx`. Sizes the web
+writes as classes are `horizon.change_table.*`, `.filter.*`, `.minimap.*`, `.live_view.*`, `.scroll_area.*`
+(`tools/web_data_tokens.py`).
+
+### HzChangeTable — `change_table.luau`
+
+- Props: `rows` (`{ id, field, before, after, change }`, `change` `added removed modified unchanged`; a list or a
+  state, keyed by `id`), `show_unchanged = true` (a value, state or function), `label` (default "Changes").
+- Web: `ChangeTable` (`components/data/ChangeTable.tsx`): a card with a panel header (caps Field / Before / After),
+  columns 1 : 1.5 : 1.5, mono sm cells at least `size.row` tall, before/after tinted and struck by the change, a
+  2-point VCS marker. Stories `change-table`, `change-table-changes` (640×222, 640×196 on canvas). GPUI:
+  `ChangeTable/AllFields`, `ChangeTable/ChangesOnly`.
+
+### HzFilteredTable — `filtered_table.luau`
+
+- Props: `columns`, `rows` (HzDataGrid's), `filters` (state of `{ id, field, op, value }`) / `default_filters`,
+  `menu_open` / `default_menu_open`, `label`. `HzFilteredTable.matches(columns, row, chips)` is the rule.
+- Web: `FilteredTable` (`components/data/FilteredTable.tsx`): pill chips (header, op, a value input as wide as its
+  text, remove), a secondary sm "Filter" HzDropdownMenu adding a "contains" chip (its value takes focus), then
+  HzDataGrid with the sm "No rows match these filters" empty state. Stories `filtered-table`, `filtered-table-empty`
+  (734×172, 734×264 on canvas). GPUI: `FilteredTable/OneChip`, `FilteredTable/NoMatch`.
+
+### HzMinimap — `minimap.luau`
+
+- Props: `lines` (syntax.luau / HzCodeEditor lines, list or state) or `code` + `language`; `viewport` (`{ from, to }`,
+  value, state or function). Decorative.
+- Web: `Minimap` (`components/shell/Minimap.tsx`): 64 wide, 8 in, a 2-point bar row per line at 40% (`char` 0.8 a
+  character, `pitch` 3), the viewport a chip-radius `hover` box. HzBlueprint keeps its own minimap (another thing).
+  Story `minimap` (381×172 on canvas). GPUI: `Minimap/Viewports`.
+
+### HzAgentLiveView — `agent_live_view.luau`
+
+- Props: `agent_name`, `task`, `state = "acting"` (HzAgentStatus's), `frame` (node), `log` (`{ time, text }`, list or
+  state), `progress` (0–100), `on_pause`, `on_stop`, `on_take_over`. `HzAgentLiveView.MockBrowser { url?, cursor?,
+  active? }` is the web's stand-in page; `HzAgentLiveView.entry_keys(log)` its keys.
+- Web: `AgentLiveView` (`components/ai/AgentLiveView.tsx`): window-radius card (shadow 3, ai ring live / hairline
+  ring), HzAgentStatus header with an ai LIVE HzBadge (`leading` HzLiveDot), xs HzProgressBar, the frame on the well
+  beside a 240 action log (HzScrollArea, newest fg, new entries slide up), sm Pause / Take over / Stop and the
+  percentage. Uses HzSkeleton. Stories `agent-live-view`, `agent-live-view-done` (760×442 on canvas). GPUI:
+  `AgentLiveView/Acting`, `AgentLiveView/Done`.
+
+### HzStack, HzInline — `stack.luau`
+
+- Props: `gap` (the web's steps 0 1 2 3 4 6 8, default 2, or a space token), `align` (Stack stretch, Inline
+  center), Inline `justify` (`start center end between`) and `wrap`; everything else is the column's / row's.
+- Web: `Stack`, `Inline` (`components/foundations/Stack.tsx`). Stories `stack`, `stack-gaps`, `inline-justify`,
+  `inline-wrap`, `inline-icons`. GPUI: `Stack/*`, `Inline/*`.
+
+### HzDivider — `divider.luau`
+
+- Props: `orientation = "horizontal"`, `variant = "solid"` (`dashed`: line_strong), `label` (caps xs fg_subtle split).
+- Web: `Divider` (`components/foundations/Divider.tsx`). Stories `divider`, `divider-label` (360×120, 360×102).
+  GPUI: `Divider/DarkTheme`, `Divider/WithLabel`.
+
+### HzScrollArea — `scroll_area.luau`
+
+- Props: `max_height`, `horizontal`; everything else is zgx's `scroll` (`rounded`, `bg`, `offset`, `follow`…).
+- Web: `ScrollArea` (`components/foundations/ScrollArea.tsx`, Radix `type="hover"`): zgx's scrollbar styled as the
+  web's thin overlay thumb, shown on hover or scroll. Stories `scroll-area`, `scroll-area-log` (320×194, 320×152).
+  GPUI: `ScrollArea/FileListScroll`, `ScrollArea/LogOutput`.
+
+Portal and VisuallyHidden have no component: zgx's layers (`ui.popover`, `ui.modal`) and accessibility props
+(`label`, `aria_hidden`, `live`) cover them.
+<!-- end Web data -->

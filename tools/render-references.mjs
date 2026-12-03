@@ -193,6 +193,47 @@ const GPUI = {
   "split-button": "SplitButton/Variants",
   "button-group": "ButtonGroup/Attached",
   // end Overlays
+  // Web inputs (ZgxWebInputs).
+  combobox: "Combobox/Default",
+  "combobox-open": "Combobox/Open",
+  "inline-edit": "InlineEdit/Default",
+  "inline-suggestion": "InlineSuggestion/SecondOfThree",
+  "shortcut-input": "ShortcutInput/Default",
+  "color-swatch-picker": "ColorSwatchPicker/States",
+  pagination: "Pagination/Positions",
+  counter: "Counter/Tones",
+  // end Web inputs
+  // Web data (ZgxWebData).
+  stack: "Stack/BuildSummary",
+  "stack-gaps": "Stack/Gaps",
+  "inline-justify": "Inline/Justify",
+  "inline-wrap": "Inline/Wrap",
+  "inline-icons": "Inline/IconAndLabel",
+  divider: "Divider/DarkTheme",
+  "divider-label": "Divider/WithLabel",
+  "scroll-area": "ScrollArea/FileListScroll",
+  "scroll-area-log": "ScrollArea/LogOutput",
+  "change-table": "ChangeTable/AllFields",
+  "change-table-changes": "ChangeTable/ChangesOnly",
+  "filtered-table": "FilteredTable/OneChip",
+  "filtered-table-empty": "FilteredTable/NoMatch",
+  minimap: "Minimap/Viewports",
+  "agent-live-view": "AgentLiveView/Acting",
+  "agent-live-view-done": "AgentLiveView/Done",
+  // end Web data
+  // Web overlays (ZgxWebOverlays).
+  "confirm-popover": "ConfirmPopover/Danger",
+  "confirm-popover-accent": "ConfirmPopover/Accent",
+  "hover-card": "HoverCard/Default",
+  "selection-toolbar": "SelectionToolbar/Above",
+  "selection-toolbar-below": "SelectionToolbar/BelowWithShortcuts",
+  "context-tray": "ContextTray/Row",
+  "context-tray-grid": "ContextTray/Grid",
+  collapsible: "Collapsible/Open",
+  "collapsible-variants": "Collapsible/CapsGroup",
+  loader: "Loader/Variants",
+  skeleton: "Skeleton/ListItem",
+  // end Web overlays
 };
 
 if (!existsSync(join(WEB, "package.json"))) throw new Error(`no horizon-ui at ${WEB} (set HORIZON_UI_DIR)`);

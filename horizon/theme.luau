@@ -164,6 +164,18 @@ function M.setup(options: Options?)
 				editor_breakpoint_ring = "0 0 0 2 alpha({horizon.color.danger}, 0.2)",
 				editor_breakpoint_hover = "alpha({horizon.color.danger}, 0.3)",
 				-- end Shell (ShellEditor)
+				-- Web inputs step (ZgxWebInputs). A chosen colour swatch's ring
+				-- (ColorSwatchPicker.tsx `ring-2 ring-hz-fg ring-offset-2
+				-- ring-offset-hz-surface`); the recording shortcut input's pulse,
+				-- the accent at 45% (motion.css hz-ring-pulse over `text-hz-accent`).
+				swatch_ring = "0 0 0 2 {horizon.color.surface}, 0 0 0 4 {horizon.color.fg}",
+				pulse_accent = "alpha({horizon.color.accent}, 0.45)",
+				-- end Web inputs step
+				-- Web data step (ZgxWebData). HzScrollArea's thumb at rest and
+				-- under the pointer (ScrollArea.tsx `bg-hz-fg/20 hover:bg-hz-fg/35`).
+				scroll_thumb = "alpha({horizon.color.fg}, 0.2)",
+				scroll_thumb_hover = "alpha({horizon.color.fg}, 0.35)",
+				-- end Web data step
 			},
 		},
 	}

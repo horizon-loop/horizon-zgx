@@ -15,9 +15,10 @@
 -- no focus and lets the pointer through. `is_enabled = false` leaves it out
 -- (a trigger whose menu is open).
 --
--- `HzTooltip.card(node, { side? })`: the props of a hover card (an
--- interactive tooltip the pointer can move into: the web's HoverCard
--- behaviour), `node` its content, painted by the caller.
+-- `HzTooltip.card(node, { side?, align?, offset?, delay? })`: the props of a
+-- hover card (an interactive tooltip the pointer can move into: the web's
+-- HoverCard behaviour), `node` its content, painted by the caller (HzHoverCard
+-- is the finished one).
 
 local control = require("@self/control")
 
@@ -100,14 +101,23 @@ function M.props(text: string, options: Options?): { [string]: any }
 	}
 end
 
--- A hover card's props: `node` shown `side` of the trigger, 6 off, once the
--- pointer rests (or focus arrives); the pointer can move into it.
-function M.card(node: Node, options: { side: Side? }?): { [string]: any }
+-- A hover card's props: `node` shown `side` of the trigger (default top),
+-- lined up by `align` (default centred), `offset` points off (default 6),
+-- once the pointer rests `delay` ms (default the tooltip's) or focus
+-- arrives; the pointer can move into it.
+function M.card(
+	node: Node,
+	options: { side: Side?, align: ("start" | "center" | "end")?, offset: number?, delay: number? }?
+): { [string]: any }
+	local opts = options or {}
+	local at = placement(opts.side)
+	at.align = opts.align or at.align
+	at.offset = opts.offset or at.offset
 	return {
 		tooltip = node,
 		tooltip_interactive = true,
-		tooltip_placement = placement(options and options.side),
-		tooltip_delay = ui.theme.get("horizon.tooltip.delay") :: number,
+		tooltip_placement = at,
+		tooltip_delay = opts.delay or (ui.theme.get("horizon.tooltip.delay") :: number),
 	}
 end
 

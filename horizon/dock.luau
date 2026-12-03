@@ -28,7 +28,7 @@
 -- radius); inside an HzAppFrame slot it renders flush and the slot owns
 -- that chrome. Hide calls `on_hide` and, in a frame, collapses the slot.
 
-local CountBubble = require("@self/count_bubble")
+local HzCounter = require("@self/counter")
 local HzIconButton = require("@self/icon_button")
 local HzTabs = require("@self/tabs").HzTabs
 local HzTooltip = require("@self/tooltip")
@@ -222,7 +222,7 @@ local HzDockBar = ui.component(function(props: BarProps): Node
 							absolute = true,
 							top = offset,
 							right = offset,
-							CountBubble { count = item.badge, small = true },
+							HzCounter.render({ count = item.badge }, { small = true, hidden = true }),
 						}
 					)
 				end

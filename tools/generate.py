@@ -26,6 +26,8 @@ import sys
 from pathlib import Path
 
 import shell_tokens  # Shell step (ZgxShell): tools/shell_tokens.py, next to this file
+import web_data_tokens  # Web data step (ZgxWebData): tools/web_data_tokens.py, next to this file
+import web_overlays_tokens  # Web overlays step (ZgxWebOverlays): tools/web_overlays_tokens.py, next to this file
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS_LUAU = ROOT / "horizon" / "tokens.luau"
@@ -103,11 +105,14 @@ def model(native, web):
     d["overlays"] = overlays_metrics(web)  # Overlays step (ZgxOverlays)
     d["nav_tabs"] = nav_tabs_metrics(web)  # Navigation step (ZgxNavigation.NavTabs)
     d["inputs"] = inputs_metrics(web)  # Inputs step (ZgxInputs)
+    d["web_inputs"] = web_inputs_metrics(web)  # Web inputs step (ZgxWebInputs)
     d["review"] = review_metrics(web)  # Review step (ZgxBig.ZgxReview)
     d["shell"] = shell_tokens.shell_metrics(gen, d, web, tw_class, name)  # Shell step (ZgxShell, tools/shell_tokens.py)
     d["blueprint"] = blueprint_metrics(web)  # Agent: Blueprint (ZgxBig.ZgxBlueprint)
     d["agent"] = agent_metrics(web)  # Agent cards (ZgxBig)
     d["chat"] = chat_metrics(web)  # Agent step (ZgxAgent: chat, thought trace, tools, meters, plan, permission)
+    d["web_data"] = web_data_tokens.web_data_metrics(web)  # Web data step (ZgxWebData)
+    d["web_overlays"] = web_overlays_tokens.web_overlays_metrics(web, tw_class)  # Web overlays step (ZgxWebOverlays)
     return gen, d
 
 
@@ -315,6 +320,53 @@ def inputs_metrics(web):
     # ParameterPanel.tsx: the switches' column sits `pt-3.5` (14) under its hairline.
     return {"parameter": {"options_top": tw_class(options.group(0), "pt")}}
 # --- end Inputs step ---
+
+
+# --- Web inputs step (ZgxWebInputs): free sizes of HzCombobox, HzInlineSuggestion, HzShortcutInput,
+# HzColorSwatchPicker, HzPagination and HzCounter that no shared token holds (`horizon.combobox.*`, `.suggestion.*`,
+# `.shortcut.*`, `.swatch.*`, `.pagination.*`, `.counter.*`), each read from the web component that defines it
+# (Tailwind spacing is 4 a step). ---
+def web_inputs_metrics(web):
+    comp = web / "src/components"
+
+    def classes(rel, pattern):
+        m = re.search(pattern, (comp / rel).read_text())
+        assert m, f"{rel}: no match for {pattern}"
+        return m.group(0).strip('"')
+
+    combo = "inputs/Combobox.tsx"
+    toggle = classes(combo, r'"flex size-[\d.]+ shrink-0 items-center justify-center rounded-full[^"]*"')
+    tray = classes(combo, r'"hz-overlay-motion z-50 max-h-[\d.]+[^"]*"')
+    hint = "ai/InlineSuggestion.tsx"
+    code = classes(hint, r'"overflow-x-auto rounded-hz-card[^"]*"')
+    gutter = classes(hint, r'"w-[\d.]+ shrink-0 select-none[^"]*"')
+    bar = classes(hint, r'"absolute inset-y-0 left-0 w-[\d.]+ bg-hz-ai"')
+    hints = classes(hint, r'"hz-animate-pop-in hz-tray[^"]*"')
+    recorder = classes("inputs/ShortcutInput.tsx", r'"inline-flex min-w-[\d.]+ cursor-pointer[^"]*"')
+    swatch = classes("inputs/ColorSwatchPicker.tsx", r'"size-[\d.]+ rounded-full hz-focus-ring[^"]*"')
+    gap = classes("overlays/Pagination.tsx", r'"grid h-hz-control-md min-w-[\d.]+ place-items-center[^"]*"')
+    bubble = classes("data/Counter.tsx", r'"inline-flex h-[\d.]+ min-w-[\d.]+ shrink-0[^"]*"')
+    return {
+        # Combobox.tsx: the options toggle `size-5`; the tray's `max-h-64`.
+        "combobox": {"toggle": tw_class(toggle, "size"), "max_h": tw_class(tray, "max-h")},
+        # InlineSuggestion.tsx: the code's `leading-[21px]`; the line-number gutter `w-10`; a ghost line's ai bar
+        # `w-0.5`; the key hints' tray `h-6`.
+        "suggestion": {
+            "line": float(re.search(r"leading-\[(\d+)px\]", code).group(1)),
+            "gutter": tw_class(gutter, "w"),
+            "bar": tw_class(bar, "w"),
+            "hints": tw_class(hints, "h"),
+        },
+        # ShortcutInput.tsx: the recorder's `min-w-40`.
+        "shortcut": {"min_w": tw_class(recorder, "min-w")},
+        # ColorSwatchPicker.tsx: a swatch's `size-5`.
+        "swatch": {"size": tw_class(swatch, "size")},
+        # Pagination.tsx: the skipped pages' "…" `min-w-6`.
+        "pagination": {"gap": tw_class(gap, "min-w")},
+        # Counter.tsx: the bubble's `h-4` (and `min-w-4`), its `text-[10px] leading-none`.
+        "counter": {"h": tw_class(bubble, "h"), "text": float(re.search(r"text-\[(\d+)px\]", bubble).group(1))},
+    }
+# --- end Web inputs step ---
 
 
 # --- Overlays step (ZgxOverlays): free sizes and times of the dialogs, popovers, tooltips, menus, command palette,
@@ -717,7 +769,6 @@ def nav_bars_metrics(web):
 def nav_tabs_metrics(web):
     comp = web / "src/components"
     tabs = (comp / "overlays/Tabs.tsx").read_text()
-    counter = (comp / "data/Counter.tsx").read_text()
     crumbs = (comp / "overlays/Breadcrumbs.tsx").read_text()
 
     def classes(source, pattern):
@@ -728,7 +779,6 @@ def nav_tabs_metrics(web):
     trigger = {v: {s: classes(tabs, rf'{v}: \{{[^}}]*{s}: "([^"]*)"') for s in ("sm", "md")}
                for v in ("pill", "underline")}
     close = classes(tabs, r'"relative z-10 -ml-1[^"]*"')
-    bubble = classes(counter, r'"inline-flex h-4 min-w-4[^"]*"')
     return {
         "tabs": {
             # TRIGGER: each tab's height per variant and size (`h-6 h-7` pill, `h-8 h-9` underline).
@@ -738,8 +788,6 @@ def nav_tabs_metrics(web):
             "bar": tw_class(classes(tabs, r'underline: "(bottom-0[^"]*)"'), "h"),
             # The close button: `size-4`, pulled `-ml-1` into the tab's trailing padding.
             "close": {"size": tw_class(close, "size"), "pull": -tw_class(close.replace(" -ml-", " ml-"), "ml")},
-            # Counter.tsx: the bubble's `h-4` (and `min-w-4`), its `text-[10px] leading-none`.
-            "counter": {"h": tw_class(bubble, "h"), "text": float(re.search(r"text-\[(\d+)px\]", bubble).group(1))},
         },
         # Breadcrumbs.tsx CRUMB: `h-6 max-w-48`.
         "breadcrumbs": {"h": tw_class(classes(crumbs, r'md: "([^"]*)"'), "h"),
@@ -774,11 +822,14 @@ def metric_tokens(d):
         **d["overlays"],  # Overlays step (ZgxOverlays)
         **d["nav_tabs"],  # Navigation step (ZgxNavigation.NavTabs)
         **d["inputs"],  # Inputs step (ZgxInputs)
+        **d["web_inputs"],  # Web inputs step (ZgxWebInputs)
         **d["shell"],  # Shell step (ZgxShell)
         **d["review"],  # Review step (ZgxBig.ZgxReview)
         **d["blueprint"],  # Agent: Blueprint (ZgxBig.ZgxBlueprint)
         **d["agent"],  # Agent cards (ZgxBig)
         **d["chat"],  # Agent step (ZgxAgent)
+        **d["web_data"],  # Web data step (ZgxWebData)
+        **d["web_overlays"],  # Web overlays step (ZgxWebOverlays)
     }
 
 

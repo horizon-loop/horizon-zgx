@@ -26,6 +26,9 @@ export type Props = {
 	variant: Variant?,
 	size: Size?,
 	icon: icons.Name?,
+	-- A node in the icon's place (web Badge children before the text: the
+	-- live view's LIVE dot). Web data step (ZgxWebData).
+	leading: Node?,
 }
 
 -- Per size (Badge.tsx SIZE): height, side padding, icon edge.
@@ -65,7 +68,9 @@ return ui.component(function(props: Props): Node
 		p.border = 1
 		p.border_color = colors.line
 	end
-	if props.icon then
+	if props.leading then
+		table.insert(p, props.leading)
+	elseif props.icon then
 		table.insert(
 			p,
 			icons.svg(props.icon, {

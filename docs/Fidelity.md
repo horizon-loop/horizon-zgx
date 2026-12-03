@@ -167,3 +167,14 @@ diff panel shows.
 | `select-open` | 0.06% | 0.07% | within the bar |
 | `split-button` | 1.23% | 1.31% | within the bar |
 | `button-group` | 1.16% | 1.24% | within the bar |
+| `confirm-popover` | 1.07% | 1.19% | within the bar |
+| `confirm-popover-accent` | 0.92% | 1.03% | within the bar |
+| `hover-card` | 1.47% | 1.55% | within the bar |
+| `selection-toolbar` | 1.47% | 1.30% | within the bar |
+| `selection-toolbar-below` | 0.93% | 0.93% | within the bar |
+| `context-tray` | 1.12% | 1.14% | within the bar |
+| `context-tray-grid` | 1.11% | 1.14% | within the bar |
+| `collapsible` | 0.51% | 0.52% | within the bar |
+| `collapsible-variants` | 0.56% | 0.59% | within the bar |
+| `loader` | 0.26% | 0.33% | within the bar: the busy labels' rest gradients are a layer shader |
+| `skeleton` | 0.00% | 0.00% | exact: the sweep's rest pose, a fill shader |

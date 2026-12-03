@@ -21,6 +21,7 @@
 -- state of one, shown with a keyed `ui.each` (key: `value`).
 
 local control = require("@self/control")
+local HzCounter = require("@self/counter")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 
@@ -74,32 +75,6 @@ local INK = ui.variants {
 	},
 	defaults = { chosen = false },
 }
-
--- The count bubble (web `Counter`, neutral): 16 tall, at least as wide,
--- tabular 10-point semibold, muted on the hover-2 tint.
-local function counter(count: number): Node
-	return ui.row {
-		h = "$horizon.tabs.counter.h",
-		min_w = "$horizon.tabs.counter.h",
-		px = "$horizon.space.4",
-		shrink = 0,
-		items = "center",
-		justify = "center",
-		rounded = "$radius.full",
-		bg = "$horizon.color.hover_2",
-		control.text {
-			-- hz-literal: the web's `max = 99`.
-			if count > 99 then "99+" else tostring(count),
-			literal = true,
-			font = "$horizon.font.sans",
-			text_size = "$horizon.tabs.counter.text",
-			line_height = "$horizon.tabs.counter.text",
-			weight = "$horizon.weight.semibold",
-			tabular = true,
-			color = "$horizon.color.fg_muted",
-		},
-	}
-end
 
 local HzTabs = ui.component(function(props: Props): Node
 	local variant = props.variant or "pill"
@@ -236,7 +211,7 @@ local HzTabs = ui.component(function(props: Props): Node
 			}
 		)
 		if item.count then
-			table.insert(trigger, counter(item.count))
+			table.insert(trigger, HzCounter { count = item.count })
 		end
 		local slot: { [any]: any } = { ref = ref(slots, value), items = "center", shrink = 0, ui.row(trigger) }
 		if item.is_closable then

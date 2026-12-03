@@ -159,6 +159,13 @@ against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also export
 | `HzFileDrop` | `file_drop.luau` | `FileDrop` |
 | `HzParameterPanel` | `parameter_panel.luau` | `ParameterPanel` |
 | `HzLink` | `link.luau` | `Link` |
+| `HzCombobox` | `combobox.luau` | `Combobox` |
+| `HzInlineEdit` | `inline_edit.luau` | `InlineEdit` |
+| `HzInlineSuggestion` | `inline_suggestion.luau` | `InlineSuggestion` |
+| `HzShortcutInput` | `shortcut_input.luau` | `ShortcutInput` |
+| `HzColorSwatchPicker` | `color_swatch_picker.luau` | `ColorSwatchPicker` |
+| `HzPagination` | `pagination.luau` | `Pagination` |
+| `HzCounter` | `counter.luau` | `Counter` |
 
 ### Overlays
 
@@ -179,6 +186,33 @@ against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also export
 | `HzSelect` | `select.luau` | `Select` |
 | `HzSplitButton` | `split_button.luau` | `SplitButton` |
 | `HzButtonGroup`, `HzToggleButton` | `button_group.luau` | `ButtonGroup` |
+
+### Web overlays, disclosure and busy states
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzConfirmPopover` | `confirm_popover.luau` | `ConfirmPopover` |
+| `HzHoverCard` | `hover_card.luau` | `HoverCard` |
+| `HzSelectionToolbar` | `selection_toolbar.luau` | `SelectionToolbar` |
+| `HzContextTray` | `context_tray.luau` | `ContextTray` |
+| `HzCollapsible` | `collapsible.luau` | `Collapsible` |
+| `HzLoader` | `loader.luau` | `Loader` |
+| `HzSkeleton` | `skeleton.luau` | `Skeleton` |
+
+### Web data and layout
+
+| Component | Module | Web counterpart |
+| --- | --- | --- |
+| `HzChangeTable` | `change_table.luau` | `ChangeTable` |
+| `HzFilteredTable` | `filtered_table.luau` | `FilteredTable` |
+| `HzMinimap` | `minimap.luau` | `Minimap` |
+| `HzAgentLiveView` | `agent_live_view.luau` | `AgentLiveView` (and its `MockBrowser`) |
+| `HzStack`, `HzInline` | `stack.luau` | `Stack`, `Inline` |
+| `HzDivider` | `divider.luau` | `Divider` |
+| `HzScrollArea` | `scroll_area.luau` | `ScrollArea` |
+
+`Portal` and `VisuallyHidden` have no component: zgx's layers (`ui.popover`, `ui.modal`) put content above the
+page, and its accessibility props (`label`, `aria_hidden`, `live`) name or announce what isn't shown.
 
 ## Install
 

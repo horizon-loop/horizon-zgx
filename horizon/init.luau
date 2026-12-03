@@ -146,6 +146,15 @@ return {
 	HzParameterPanel = require("@self/parameter_panel"),
 	HzLink = require("@self/link"),
 	-- end Inputs
+	-- Web inputs (ZgxWebInputs).
+	HzCombobox = require("@self/combobox"),
+	HzInlineEdit = require("@self/inline_edit"),
+	HzInlineSuggestion = require("@self/inline_suggestion"),
+	HzShortcutInput = require("@self/shortcut_input"),
+	HzColorSwatchPicker = require("@self/color_swatch_picker"),
+	HzPagination = require("@self/pagination"),
+	HzCounter = require("@self/counter"),
+	-- end Web inputs
 	-- Overlays (ZgxOverlays).
 	HzKbd = require("@self/kbd"),
 	HzKey = require("@self/key"),
@@ -166,4 +175,23 @@ return {
 	HzButtonGroup = require("@self/button_group").HzButtonGroup,
 	HzToggleButton = require("@self/button_group").HzToggleButton,
 	-- end Overlays
+	-- Web overlays (ZgxWebOverlays): web-only overlays, disclosure and busy states.
+	HzConfirmPopover = require("@self/confirm_popover"),
+	HzHoverCard = require("@self/hover_card"),
+	HzSelectionToolbar = require("@self/selection_toolbar"),
+	HzContextTray = require("@self/context_tray"),
+	HzCollapsible = require("@self/collapsible"),
+	HzLoader = require("@self/loader"),
+	HzSkeleton = require("@self/skeleton"),
+	-- end Web overlays
+	-- Web data (ZgxWebData): data views, the minimap, the agent live view and the layout primitives.
+	HzChangeTable = require("@self/change_table"),
+	HzFilteredTable = require("@self/filtered_table"),
+	HzMinimap = require("@self/minimap"),
+	HzAgentLiveView = require("@self/agent_live_view"),
+	HzStack = require("@self/stack").HzStack,
+	HzInline = require("@self/stack").HzInline,
+	HzDivider = require("@self/divider"),
+	HzScrollArea = require("@self/scroll_area"),
+	-- end Web data
 }

@@ -86,6 +86,13 @@ ICONS = {
     # Keyboard; Edit is `edit` above).
     "palette": "palette", "keyboard": "keyboard",
     # end Navigation (NavSteps)
+    # Web data (ZgxWebData): HzAgentLiveView's Take over (web Icons.User, Lucide user).
+    "user": "user",
+    # end Web data
+    # Web overlays (ZgxWebOverlays): HzContextTray's selection glyph (web Icons.TextCursor, Lucide
+    # text-cursor-input; the others it draws are above: hash, globe, fileText, squareTerminal, image, pin, close).
+    "textCursor": "text-cursor-input",
+    # end Web overlays
 }
 
 # The web Icon wrapper's stroke (src/icons/Icon.tsx `strokeWidth = 1.6`).

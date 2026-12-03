@@ -2332,6 +2332,9 @@ const AGENT_CHAT: ReferenceStory[] = [
 
 import { FEEDBACK_DATA } from "./feedback_data"; // Feedback/Data
 import { OVERLAYS } from "./overlays"; // Overlays
+import { WEB_INPUTS } from "./web_inputs"; // Web inputs
+import { WEB_DATA } from "./web_data"; // Web data
+import { WEB_OVERLAYS } from "./web_overlays"; // Web overlays
 
 export const STORIES: ReferenceStory[] = [
   {
@@ -2374,4 +2377,7 @@ export const STORIES: ReferenceStory[] = [
   ...INPUTS, // Inputs
   ...FEEDBACK_DATA, // Feedback/Data (tools/references/feedback_data.tsx)
   ...OVERLAYS, // Overlays (tools/references/overlays.tsx)
+  ...WEB_INPUTS, // Web inputs (tools/references/web_inputs.tsx)
+  ...WEB_DATA, // Web data (tools/references/web_data.tsx)
+  ...WEB_OVERLAYS, // Web overlays (tools/references/web_overlays.tsx)
 ];

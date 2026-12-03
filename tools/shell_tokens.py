@@ -40,7 +40,6 @@ def shell_metrics(gen, d, web, tw_class, name):
     dock = read("shell/DockBar.tsx")
     dock_bar, dock_button = grab(dock, r'"flex w-[\d.]+ shrink-0 flex-col[^"]*"'), grab(dock, r'const BUTTON = "[^"]*"')
     dock_count = grab(dock, r'"absolute -right-[\d.]+ -top-[\d.]+ h-[\d.]+ min-w-[\d.]+ px-[\d.]+"')
-    counter = grab(read("data/Counter.tsx"), r'"inline-flex h-[\d.]+ min-w-[\d.]+ shrink-0[^"]*"')
     panel = grab(read("shell/DockPanel.tsx"), r'"flex h-[\d.]+ shrink-0 items-center gap-1 pl-[\d.]+ pr-[\d.]+"')
     tabs = read("shell/EditorTabs.tsx")
     strip, tab = grab(tabs, r'"flex h-[\d.]+ shrink-0 items-center gap-1 px-[\d.]+"'), grab(tabs, r'const TAB = "[^"]*"')
@@ -79,10 +78,9 @@ def shell_metrics(gen, d, web, tw_class, name):
                          "mark": tw_class(mark, "size"), "mark_text": px(mark, "text")},
             # chip.ts CHIP: `h-7`, its icons `[&_svg]:size-3.5`.
             "chip": {"h": tw_class(chip_cls, "h"), "icon": tw_class(chip_cls, "[&_svg]:size")},
-            # Counter.tsx: `h-4 min-w-4`, `text-[10px]`; the dock bar's badge, `h-3.5 min-w-3.5` set `-right-0.5
+            # The dock bar's count badge (an HzCounter, `horizon.counter.*`): `h-3.5 min-w-3.5` set `-right-0.5
             # -top-0.5`.
-            "counter": {"h": tw_class(counter, "h"), "text": px(counter, "text"),
-                        "dock": tw_class(dock_count, "h"), "dock_offset": tw_class(dock_count, "-right")},
+            "counter": {"dock": tw_class(dock_count, "h"), "dock_offset": tw_class(dock_count, "-right")},
             # DockBar.tsx: the bar's `w-11`; BUTTON `size-8`, its icon `[&_svg]:size-4`.
             "dock": {"w": tw_class(dock_bar, "w"), "button": float(grab(dock_button, r"grid size-([\d.]+)", 1)) * 4,
                      "icon": tw_class(dock_button, "[&_svg]:size")},

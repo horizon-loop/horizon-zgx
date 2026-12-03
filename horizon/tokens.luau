@@ -740,10 +740,6 @@ function M.declare_metrics()
 					size = 16,
 					pull = -4,
 				},
-				counter = {
-					h = 16,
-					text = 10,
-				},
 			},
 			breadcrumbs = {
 				h = 24,
@@ -751,6 +747,29 @@ function M.declare_metrics()
 			},
 			parameter = {
 				options_top = 14,
+			},
+			combobox = {
+				toggle = 20,
+				max_h = 256,
+			},
+			suggestion = {
+				line = 21,
+				gutter = 40,
+				bar = 2,
+				hints = 24,
+			},
+			shortcut = {
+				min_w = 160,
+			},
+			swatch = {
+				size = 20,
+			},
+			pagination = {
+				gap = 24,
+			},
+			counter = {
+				h = 16,
+				text = 10,
 			},
 			groove = {
 				length = 18,
@@ -768,8 +787,6 @@ function M.declare_metrics()
 					icon = 14,
 				},
 				counter = {
-					h = 16,
-					text = 10,
 					dock = 14,
 					dock_offset = 2,
 				},
@@ -942,6 +959,73 @@ function M.declare_metrics()
 			permission = {
 				pad = 18,
 				file = 22,
+			},
+			change_table = {
+				header = 32,
+				marker = 2,
+			},
+			filter = {
+				chip = 24,
+				remove = 16,
+				glyph = 12,
+			},
+			minimap = {
+				width = 64,
+				bar = 2,
+				gap = 1,
+				char = 0.8,
+				pitch = 3,
+			},
+			live_view = {
+				log = 240,
+				log_max = 256,
+				frame_min = 240,
+				bar = 32,
+				light = 10,
+				address = 20,
+				cursor = 14,
+				cursor_ring = 2,
+			},
+			scroll_area = {
+				strip = 10,
+				pad = 2,
+				fade = 150,
+			},
+			confirm_popover = {
+				width = 280,
+			},
+			hover_card = {
+				width = 300,
+				delay = 400,
+			},
+			selection_toolbar = {
+				h = 48,
+				item = 32,
+			},
+			context_tray = {
+				card = 200,
+				action = 20,
+				glyph = 14,
+				reveal = 44,
+			},
+			loader = {
+				bar_w = 3,
+				bar_h = 14,
+				bar_gap = 3,
+				bar_delay = 120,
+				dot = 6,
+				dot_delay = 160,
+				orbit = 18,
+				arc = 18,
+				wave_ms = 900,
+				dots_ms = 1400,
+				spin_ms = 800,
+				shimmer_ms = 2200,
+				ai_shimmer_ms = 2400,
+			},
+			skeleton = {
+				line = 10,
+				sweep_ms = 1800,
 			},
 		},
 	}

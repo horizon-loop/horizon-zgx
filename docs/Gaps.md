@@ -533,6 +533,79 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
 - **Chat thread.** It follows new content with the scroll view's `follow`; "Jump to latest" sets the offset at once
   (the web scrolls smoothly).
 
+## Web overlays: ConfirmPopover, HoverCard, SelectionToolbar, ContextTray, Collapsible, Loader, Skeleton (ZgxWebOverlays)
+
+- **Entry motion.** The web pops the confirm popover and hover card in (`hz-overlay-motion`), the selection
+  toolbar in (`hz-animate-pop-in`) and the context tray's cards in one after another (40 ms apart): here they
+  appear as zgx draws them, since nothing animates on mount (and zgx's popover and tooltip take no script motion;
+  Overlays, above).
+- **Hover card.** Built on zgx's interactive tooltip: it leaves after zgx's own grace for crossing between trigger
+  and card, not Radix's `closeDelay` of 150 ms, and it can't be held open from outside (the web's `open`), as
+  tooltips can't (Overlays, above). Its trigger must take the pointer (a button, a chip with an `action`): a bare
+  text doesn't, and never shows it.
+- **Collapsible.** One duration both ways (`horizon.duration.3`): the web shuts faster (`hz-collapse` over
+  `--hz-dur-2`), but zgx's `layout_duration` is one number (as HzAccordion's, Navigation above).
+- **Context tray.** The web reveals Pin and Remove on `:hover` and `:focus-within` with a transition; zgx has no
+  focus-within style and its interaction styles take no transition, so each card follows its own hover
+  (`on_hover`) and its buttons' focus (`on_focus`/`on_blur`), and shows or hides them, lifts and deepens its shadow
+  at once.
+- **Busy text and the skeleton sweep.** `text_gradient` and `gradient` take no theme colours (Materials, above), so
+  the loader's label and the skeleton are shaders over theme tokens: the label a layer shader recolouring its
+  glyphs (`hz-shimmer-text` / `hz-ai-shimmer`'s stops, sizes and periods), the skeleton a fill shader
+  (`hz-animate-skeleton`'s). Their rest poses (the gallery's, reduced motion's) are the web's exactly (the stories
+  score 0.3% and 0.00%); moving, the skeleton's CSS `ease-in-out` is a smoothstep (the shader has no cubic-bezier
+  solver), and both run phase-shifted so their clock's time 0 is the rest pose. The skeleton draws nothing until its
+  shader is ready (once per run, 70 to 360 ms on macOS): its fill is translucent, and a `bg` under it would double it.
+- **Loader stagger.** Each bar and dot owns its loop (`anime.animate` with the web's `animation-delay` as `delay`,
+  `loop`, `alternate`), cancelled with it; zgx's `ui.loop` takes no delay.
+
+## Web inputs: Combobox, InlineEdit, InlineSuggestion, ShortcutInput, ColorSwatchPicker, Pagination, Counter (ZgxWebInputs)
+
+- **Combobox tray placement.** The tray is zgx's `at_caret` popover (the one popover that leaves focus in the
+  field), so it opens at the input's caret rather than under the well's left edge; a tray long enough to scroll is the
+  well's width (a zgx `scroll` takes no width from its content). The `combobox-open` story shows the tray alone
+  (`HzCombobox.List`) under a closed combobox.
+- **No textbox or navigation role.** zgx's roles have neither: HzShortcutInput is a focusable `group` named by its
+  label (holding the keys' label or the placeholder), HzPagination a `group` labelled "Pagination". The recorder
+  takes every key with `capture_keys`; a modifier pressed alone reaches no `on_key`, so the held modifiers come from
+  `ui.modifiers`.
+- **Recording pulse.** The web's `hz-ring-pulse` box shadow (0 to 6 spread) is an accent layer behind the well
+  scaled out by `6` a side and faded (three `ui.loop`s), at rest under reduced motion or `horizon.static`.
+- **Inline edit width.** The web sizes the input in `ch`; here a hidden run of zeros in the field's own font
+  (`max(length, 6) + 2` of them) sizes it, which is the same measure.
+- **Inline suggestion.** The AI ring is the 1-point `depth.ai_ring` border (as the composer's), the ghost bar the AI
+  gradient shader; the key-hint tray shows at once (the web pops it in). Ghost lines are italic: Chromium has no
+  JetBrains Mono italic and slants the upright face, zgx draws the italic face the system offers (or its own
+  synthesis), so their glyphs differ (below).
+
+## Web data: ChangeTable, FilteredTable, Minimap, AgentLiveView, Stack, Inline, Divider, ScrollArea (ZgxWebData)
+
+- **No `separator` or `table` role.** zgx's roles have neither: HzDivider's plain lines are decorative
+  (`aria_hidden`), a labelled one a group named by its label; HzChangeTable is a `grid` of rows, cells and column
+  headers, each field cell named with its change (the web's VisuallyHidden). Upstream: `separator`, `table`.
+- **Strike-through is a span's.** zgx strikes runs, not texts, so a struck before-value is a one-span `ui.rich`.
+- **Dashed divider.** The web's `border-dashed` takes Chromium's pattern; HzDivider dashes 3 on, 3 off (its 1-pixel
+  pattern, a literal: no token holds a browser's dash).
+- **Filter chips.** zgx has no `ch` unit: a hidden "0" in the chips' type is measured once and the value input is
+  `max(len, 5)` of it wide. A keyed `each` box stretches across its parent and takes no width of its own, so the
+  chips sit in a row of their own (as wide as they are, wrapping inside it) before "+ Filter"; the web wraps chips
+  and button as one run. zgx has no `:focus-within`: the chip's glow follows its input's focus. A chip added from the
+  menu takes the keyboard a `horizon.duration.2` after the menu closes (once the menu has handed focus back to its
+  trigger), where the web's `onCloseAutoFocus` redirects it.
+- **Scroll area.** zgx's own scrollbar, styled (`platform = false`, a 6-point pill 2 from the edge, no track,
+  `fg` at 20%/35% through a scoped `scrollbar.thumb` / `.active`), shown while the pointer is over the area (`hint`)
+  or as it scrolls, lingering 600 ms (Radix's `scrollHideDelay`) and fading over `horizon.scroll_area.fade`. One
+  axis a view (`horizontal = true` for `scroll_x`), where Radix offers both bars on one viewport.
+- **Live view.** The live ring is `hz-ai-ring`'s 110° three-stop gradient as one colour (`depth.ai_ring`, ai_2 at
+  80%, as the composer's): border colours take no gradient. The mock browser's cursor walks `hz-cursor-path` only
+  outside the gallery (`horizon.static`) and reduced motion; while it walks, its place is a function of an eased
+  state (a script call a frame), as the tab thumb's. A new log entry slides up as it arrives (not on mount or
+  reload); the polite announcement is a transparent 1-point live text (no visually-hidden in zgx). The log scrolls
+  in an HzScrollArea (the web's native `hz-scrollbar`) and isn't scrolled to its end as entries come (`follow`
+  started it scrolled at mount, which the web doesn't).
+- **Minimap.** Blueprint's minimap is another thing (the diagram's boxes and the view, pressable), so HzBlueprint
+  keeps its own; HzMinimap is the code editor's (`HzCodeEditor` doesn't show one, as the native).
+
 ## Lint
 
 - `zgx lint a b` lints each path as an app of its own, and an app's `zgx.json` packages aren't read: linted alone,
@@ -564,3 +637,6 @@ A story is listed while it is over the bar on either platform; the rest of the s
 | `streamed-answer` | 3.96% / 3.70% | 4.03% / 3.77% | measured: Chromium grows the line holding the caret (an inline block) and the code run (another font), so every later line sits 2 device pixels lower than zgx's (Type, above); shifted down 2 device pixels the story scores 1.3%. Also the tail's seven stepped characters against the web's continuous mask |
 | `caret` | 2.98% / 3.02% | 3.17% / 3.19% | measured: Chromium grows the caret's line for the inline bar (Type, above), so the text sits 2 device pixels lower than zgx's; shifted down 2 device pixels the story scores 1.8%. The caret's x, height and place on the baseline match |
 | `review-finding-narrow` | 2.88% / 2.94% | 3.62% / 3.68% | glyph edges of 11 px JetBrains Mono over tinted rows (as `code-block`), the code's right-edge fade not drawn (Agent cards above), the line numbers without the baseline correction (Type, above), and the three actions sized by their labels rather than equal thirds (HzButton `tall`, Agent cards). Under the bar on macOS, over on Linux |
+| `inline-suggestion` | 4.15% / 4.31% | not measured | measured: the ghost lines (4–7) are italic; Chromium slants JetBrains Mono's upright glyphs (no italic face loaded), zgx draws a true italic (single-storey `a`, cursive forms), so a third of the code differs glyph by glyph (Web inputs, above). The upright lines, the ring, gutter and hint tray line up within a device pixel |
+| `agent-live-view` | 2.26% / 3.81% | not measured | measured on the sheet: the diff outlines the card's edge (the web's gradient ring against one colour, above) and the footer buttons' and log's glyph edges; layout lines up. Over in light only |
+| `agent-live-view-done` | 1.72% / 3.07% | not measured | as `agent-live-view`: the hairline ring and shadow edge of the window-radius card and glyph edges; over in light only |

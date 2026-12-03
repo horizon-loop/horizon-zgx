@@ -1785,6 +1785,461 @@
         "light": "button-group-light.png",
         "dark": "button-group-dark.png"
       }
+    },
+    "combobox": {
+      "component": "HzCombobox",
+      "css": {
+        "width": 520,
+        "height": 74
+      },
+      "background": "surface",
+      "gpui": "Combobox/Default",
+      "files": {
+        "light": "combobox-light.png",
+        "dark": "combobox-dark.png"
+      }
+    },
+    "combobox-open": {
+      "component": "HzCombobox",
+      "css": {
+        "width": 300,
+        "height": 276
+      },
+      "background": "surface",
+      "gpui": "Combobox/Open",
+      "files": {
+        "light": "combobox-open-light.png",
+        "dark": "combobox-open-dark.png"
+      }
+    },
+    "inline-edit": {
+      "component": "HzInlineEdit",
+      "css": {
+        "width": 360,
+        "height": 180
+      },
+      "background": "surface",
+      "gpui": "InlineEdit/Default",
+      "files": {
+        "light": "inline-edit-light.png",
+        "dark": "inline-edit-dark.png"
+      }
+    },
+    "inline-suggestion": {
+      "component": "HzInlineSuggestion",
+      "css": {
+        "width": 560,
+        "height": 212
+      },
+      "background": "surface",
+      "gpui": "InlineSuggestion/SecondOfThree",
+      "files": {
+        "light": "inline-suggestion-light.png",
+        "dark": "inline-suggestion-dark.png"
+      }
+    },
+    "shortcut-input": {
+      "component": "HzShortcutInput",
+      "css": {
+        "width": 360,
+        "height": 166
+      },
+      "background": "surface",
+      "gpui": "ShortcutInput/Default",
+      "files": {
+        "light": "shortcut-input-light.png",
+        "dark": "shortcut-input-dark.png"
+      }
+    },
+    "color-swatch-picker": {
+      "component": "HzColorSwatchPicker",
+      "css": {
+        "width": 300,
+        "height": 96
+      },
+      "background": "surface",
+      "gpui": "ColorSwatchPicker/States",
+      "files": {
+        "light": "color-swatch-picker-light.png",
+        "dark": "color-swatch-picker-dark.png"
+      }
+    },
+    "pagination": {
+      "component": "HzPagination",
+      "css": {
+        "width": 420,
+        "height": 154
+      },
+      "background": "surface",
+      "gpui": "Pagination/Positions",
+      "files": {
+        "light": "pagination-light.png",
+        "dark": "pagination-dark.png"
+      }
+    },
+    "counter": {
+      "component": "HzCounter",
+      "css": {
+        "width": 300,
+        "height": 56
+      },
+      "background": "surface",
+      "gpui": "Counter/Tones",
+      "files": {
+        "light": "counter-light.png",
+        "dark": "counter-dark.png"
+      }
+    },
+    "stack": {
+      "component": "HzStack, HzInline",
+      "css": {
+        "width": 320,
+        "height": 126
+      },
+      "background": "surface",
+      "gpui": "Stack/BuildSummary",
+      "files": {
+        "light": "stack-light.png",
+        "dark": "stack-dark.png"
+      }
+    },
+    "stack-gaps": {
+      "component": "HzStack, HzInline",
+      "css": {
+        "width": 379,
+        "height": 190
+      },
+      "background": "surface",
+      "gpui": "Stack/Gaps",
+      "files": {
+        "light": "stack-gaps-light.png",
+        "dark": "stack-gaps-dark.png"
+      }
+    },
+    "inline-justify": {
+      "component": "HzInline",
+      "css": {
+        "width": 340,
+        "height": 216
+      },
+      "background": "canvas",
+      "gpui": "Inline/Justify",
+      "files": {
+        "light": "inline-justify-light.png",
+        "dark": "inline-justify-dark.png"
+      }
+    },
+    "inline-wrap": {
+      "component": "HzInline",
+      "css": {
+        "width": 260,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "Inline/Wrap",
+      "files": {
+        "light": "inline-wrap-light.png",
+        "dark": "inline-wrap-dark.png"
+      }
+    },
+    "inline-icons": {
+      "component": "HzInline",
+      "css": {
+        "width": 340,
+        "height": 96
+      },
+      "background": "surface",
+      "gpui": "Inline/IconAndLabel",
+      "files": {
+        "light": "inline-icons-light.png",
+        "dark": "inline-icons-dark.png"
+      }
+    },
+    "divider": {
+      "component": "HzDivider",
+      "css": {
+        "width": 360,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "Divider/DarkTheme",
+      "files": {
+        "light": "divider-light.png",
+        "dark": "divider-dark.png"
+      }
+    },
+    "divider-label": {
+      "component": "HzDivider",
+      "css": {
+        "width": 360,
+        "height": 102
+      },
+      "background": "surface",
+      "gpui": "Divider/WithLabel",
+      "files": {
+        "light": "divider-label-light.png",
+        "dark": "divider-label-dark.png"
+      }
+    },
+    "scroll-area": {
+      "component": "HzScrollArea",
+      "css": {
+        "width": 320,
+        "height": 194
+      },
+      "background": "surface",
+      "gpui": "ScrollArea/FileListScroll",
+      "files": {
+        "light": "scroll-area-light.png",
+        "dark": "scroll-area-dark.png"
+      }
+    },
+    "scroll-area-log": {
+      "component": "HzScrollArea",
+      "css": {
+        "width": 320,
+        "height": 152
+      },
+      "background": "surface",
+      "gpui": "ScrollArea/LogOutput",
+      "files": {
+        "light": "scroll-area-log-light.png",
+        "dark": "scroll-area-log-dark.png"
+      }
+    },
+    "change-table": {
+      "component": "HzChangeTable",
+      "css": {
+        "width": 640,
+        "height": 222
+      },
+      "background": "canvas",
+      "gpui": "ChangeTable/AllFields",
+      "files": {
+        "light": "change-table-light.png",
+        "dark": "change-table-dark.png"
+      }
+    },
+    "change-table-changes": {
+      "component": "HzChangeTable",
+      "css": {
+        "width": 640,
+        "height": 196
+      },
+      "background": "canvas",
+      "gpui": "ChangeTable/ChangesOnly",
+      "files": {
+        "light": "change-table-changes-light.png",
+        "dark": "change-table-changes-dark.png"
+      }
+    },
+    "filtered-table": {
+      "component": "HzFilteredTable",
+      "css": {
+        "width": 734,
+        "height": 172
+      },
+      "background": "canvas",
+      "gpui": "FilteredTable/OneChip",
+      "files": {
+        "light": "filtered-table-light.png",
+        "dark": "filtered-table-dark.png"
+      }
+    },
+    "filtered-table-empty": {
+      "component": "HzFilteredTable",
+      "css": {
+        "width": 734,
+        "height": 264
+      },
+      "background": "canvas",
+      "gpui": "FilteredTable/NoMatch",
+      "files": {
+        "light": "filtered-table-empty-light.png",
+        "dark": "filtered-table-empty-dark.png"
+      }
+    },
+    "minimap": {
+      "component": "HzMinimap",
+      "css": {
+        "width": 381,
+        "height": 172
+      },
+      "background": "canvas",
+      "gpui": "Minimap/Viewports",
+      "files": {
+        "light": "minimap-light.png",
+        "dark": "minimap-dark.png"
+      }
+    },
+    "agent-live-view": {
+      "component": "HzAgentLiveView",
+      "css": {
+        "width": 760,
+        "height": 442
+      },
+      "background": "canvas",
+      "gpui": "AgentLiveView/Acting",
+      "files": {
+        "light": "agent-live-view-light.png",
+        "dark": "agent-live-view-dark.png"
+      }
+    },
+    "agent-live-view-done": {
+      "component": "HzAgentLiveView",
+      "css": {
+        "width": 760,
+        "height": 442
+      },
+      "background": "canvas",
+      "gpui": "AgentLiveView/Done",
+      "files": {
+        "light": "agent-live-view-done-light.png",
+        "dark": "agent-live-view-done-dark.png"
+      }
+    },
+    "confirm-popover": {
+      "component": "HzConfirmPopover",
+      "css": {
+        "width": 320,
+        "height": 150
+      },
+      "background": "surface",
+      "gpui": "ConfirmPopover/Danger",
+      "files": {
+        "light": "confirm-popover-light.png",
+        "dark": "confirm-popover-dark.png"
+      }
+    },
+    "confirm-popover-accent": {
+      "component": "HzConfirmPopover",
+      "css": {
+        "width": 320,
+        "height": 120
+      },
+      "background": "surface",
+      "gpui": "ConfirmPopover/Accent",
+      "files": {
+        "light": "confirm-popover-accent-light.png",
+        "dark": "confirm-popover-accent-dark.png"
+      }
+    },
+    "hover-card": {
+      "component": "HzHoverCard",
+      "css": {
+        "width": 360,
+        "height": 230
+      },
+      "background": "surface",
+      "gpui": "HoverCard/Default",
+      "files": {
+        "light": "hover-card-light.png",
+        "dark": "hover-card-dark.png"
+      }
+    },
+    "selection-toolbar": {
+      "component": "HzSelectionToolbar",
+      "css": {
+        "width": 600,
+        "height": 120
+      },
+      "background": "canvas",
+      "gpui": "SelectionToolbar/Above",
+      "files": {
+        "light": "selection-toolbar-light.png",
+        "dark": "selection-toolbar-dark.png"
+      }
+    },
+    "selection-toolbar-below": {
+      "component": "HzSelectionToolbar",
+      "css": {
+        "width": 520,
+        "height": 120
+      },
+      "background": "canvas",
+      "gpui": "SelectionToolbar/BelowWithShortcuts",
+      "files": {
+        "light": "selection-toolbar-below-light.png",
+        "dark": "selection-toolbar-below-dark.png"
+      }
+    },
+    "context-tray": {
+      "component": "HzContextTray",
+      "css": {
+        "width": 680,
+        "height": 110
+      },
+      "background": "canvas",
+      "gpui": "ContextTray/Row",
+      "files": {
+        "light": "context-tray-light.png",
+        "dark": "context-tray-dark.png"
+      }
+    },
+    "context-tray-grid": {
+      "component": "HzContextTray",
+      "css": {
+        "width": 680,
+        "height": 180
+      },
+      "background": "canvas",
+      "gpui": "ContextTray/Grid",
+      "files": {
+        "light": "context-tray-grid-light.png",
+        "dark": "context-tray-grid-dark.png"
+      }
+    },
+    "collapsible": {
+      "component": "HzCollapsible",
+      "css": {
+        "width": 360,
+        "height": 110
+      },
+      "background": "surface",
+      "gpui": "Collapsible/Open",
+      "files": {
+        "light": "collapsible-light.png",
+        "dark": "collapsible-dark.png"
+      }
+    },
+    "collapsible-variants": {
+      "component": "HzCollapsible",
+      "css": {
+        "width": 360,
+        "height": 150
+      },
+      "background": "surface",
+      "gpui": "Collapsible/CapsGroup",
+      "files": {
+        "light": "collapsible-variants-light.png",
+        "dark": "collapsible-variants-dark.png"
+      }
+    },
+    "loader": {
+      "component": "HzLoader",
+      "css": {
+        "width": 260,
+        "height": 150
+      },
+      "background": "surface",
+      "gpui": "Loader/Variants",
+      "files": {
+        "light": "loader-light.png",
+        "dark": "loader-dark.png"
+      }
+    },
+    "skeleton": {
+      "component": "HzSkeleton",
+      "css": {
+        "width": 320,
+        "height": 140
+      },
+      "background": "surface",
+      "gpui": "Skeleton/ListItem",
+      "files": {
+        "light": "skeleton-light.png",
+        "dark": "skeleton-dark.png"
+      }
     }
   }
 }
