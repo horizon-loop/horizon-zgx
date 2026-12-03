@@ -16,6 +16,7 @@
 
 -- (In an init.luau, `./` is the folder beside it: horizon/a2ui/.)
 local F = require("./functions")
+local J = require("./json")
 local control = require("../control")
 
 local M = {}
@@ -137,6 +138,18 @@ function Context:read(name: string, default: any?): any
 		return default
 	end
 	return v
+end
+
+-- A property now as an A2UI JSON value (`a2ui.json`: objects in the key order
+-- the agent sent, which the plain props lose; null as `J.NULL`), or nil when
+-- absent. For what lists an object's keys as sent (ToolRun's `args`).
+function Context:json(name: string): any
+	local node = self.node:peek()
+	local v = node and node.props[name]
+	if v == nil then
+		return nil
+	end
+	return J.from_plain(v, self.session.null, node.orders, "/" .. J.pointer_key(name))
 end
 
 -- A function reading a property, following it (for Hz props that take a

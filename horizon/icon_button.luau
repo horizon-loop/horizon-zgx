@@ -7,13 +7,14 @@
 --
 --   HzIconButton { icon = "back", label = "Back", action = go_back }
 --
--- `fill` (native) paints it as that HzButton variant instead, filled.
+-- `fill` (native) paints it as that HzButton variant instead, filled. With
+-- no `icon` the square draws empty (the web's IconButton without a glyph).
 
 local button = require("@self/button")
 local control = require("@self/control")
 
 export type Props = {
-	icon: button.Icon,
+	icon: button.Icon?,
 	label: string,
 	variant: ("ghost" | "secondary" | "ai")?,
 	size: control.Size?,

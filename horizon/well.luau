@@ -61,6 +61,18 @@ function M.validation(own: any, ctx: Context?): () -> Validation
 	end
 end
 
+-- What a required field says to assistive technology (web `aria-required`,
+-- which zgx lacks: its accessible description, read after the name), when
+-- its own `required` (a value) or its form field's is true; nil otherwise.
+-- Nothing is drawn: the visible `*` is HzFormField's label's.
+function M.required(own: any, ctx: Context?): string?
+	local v = control.value(own)
+	if v == nil and ctx then
+		v = control.value(ctx.required)
+	end
+	return if v == true then "Required" else nil
+end
+
 export type State = {
 	-- States the well follows: its input's focus and the pointer over it.
 	focused: any,

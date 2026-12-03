@@ -197,10 +197,6 @@ function M.resolve_component(env, def, component: any, scope)
 	return resolved
 end
 
-local function escape_key(key: string): string
-	return (string.gsub(string.gsub(key, "~", "~0"), "/", "~1"))
-end
-
 -- The instances a `ChildList` (or a single id) stands for: `{ id, scope }`
 -- pairs, ids in the same scope, or the template once per item of the bound
 -- list (per key of a bound object, in its order), each in the item's scope.
@@ -234,7 +230,7 @@ function M.expand_children(env, list: any, scope): { any }
 			local base = string.gsub(absolute, "/+$", "")
 			for index, key in J.keys(items) do
 				local item = Ev.item_scope(scope, absolute, index - 1)
-				item.path = `{base}/{escape_key(key)}`
+				item.path = `{base}/{J.pointer_key(key)}`
 				table.insert(out, { id = id, scope = item })
 			end
 		end

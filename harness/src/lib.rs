@@ -88,9 +88,10 @@ pub struct Shot<'a> {
     pub scale: f32,
 }
 
-/// The window the story is mounted in: room enough for any story, which
-/// the picture is then cropped to.
-const VIEW: (f32, f32) = (1200., 900.);
+/// The window the story is mounted in: room enough for any story (the
+/// tallest, `a2ui-review-finding`, is 1030), which the picture is then
+/// cropped to.
+const VIEW: (f32, f32) = (1200., 1200.);
 
 /// Text drawn as the web references draw it: Horizon's root sets
 /// `-webkit-font-smoothing: antialiased`, so Chromium on macOS doesn't

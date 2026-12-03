@@ -199,3 +199,18 @@ test("a2ui agents: WorkflowGraph sends nodeId; InsightCarousel pages", function(
 	expect(shows(app, "ERRORS")).to_be(true)
 	expect(shows(app, "LATENCY")).to_be(false)
 end)
+
+test("a2ui agents: ToolRun lists its args in the order the agent sent them", function()
+	local app = open("flow")
+	app:click('#surface >> role:button "Run the suite, Done"')
+	app:frames(30)
+	local tree = app:tree("#surface")
+	local zeta = string.find(tree, '"zeta"', 1, true)
+	local alpha = string.find(tree, '"alpha"', 1, true)
+	local mid = string.find(tree, '"mid"', 1, true)
+	expect(zeta ~= nil and alpha ~= nil and mid ~= nil).to_be(true)
+	expect(zeta < alpha and alpha < mid).to_be(true)
+	-- A nested object keeps its keys' order too (the web's `JSON.stringify`).
+	expect(tree).to_contain('text "{\\"b\\":1,\\"a\\":[true]}"')
+	expect(shows(app, "last first")).to_be(true)
+end)

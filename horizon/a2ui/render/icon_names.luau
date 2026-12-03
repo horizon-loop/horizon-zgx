@@ -84,6 +84,16 @@ local HORIZON = table.freeze({
 	GitBranch = "gitBranch",
 	ArrowLeft = "arrowLeft",
 	ArrowRight = "arrowRight",
+	-- (Glyphs the set holds under another name: web Icons.File is Lucide file,
+	-- Profiler activity, Context layers, Coverage shield-check, Expand
+	-- chevrons-up-down, Sparkle sparkle, Loader loader-circle.)
+	File = "filePlain",
+	Profiler = "activity",
+	Context = "layers",
+	Coverage = "shieldCheck",
+	Expand = "chevronsUpDown",
+	Sparkle = "spark",
+	Loader = "run",
 })
 
 -- The horizon icon an agent's name stands for, or nil (HorizonUI's name

@@ -2266,6 +2266,97 @@
         "light": "a2ui-contact-form-light.png",
         "dark": "a2ui-contact-form-dark.png"
       }
+    },
+    "a2ui-approval-card": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 410
+      },
+      "background": "canvas",
+      "gpui": "A2UI/ApprovalCard",
+      "files": {
+        "light": "a2ui-approval-card-light.png",
+        "dark": "a2ui-approval-card-dark.png"
+      }
+    },
+    "a2ui-run-summary": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 920
+      },
+      "background": "canvas",
+      "gpui": "A2UI/RunSummary",
+      "files": {
+        "light": "a2ui-run-summary-light.png",
+        "dark": "a2ui-run-summary-dark.png"
+      }
+    },
+    "a2ui-settings-form": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 640
+      },
+      "background": "canvas",
+      "gpui": "A2UI/SettingsForm",
+      "files": {
+        "light": "a2ui-settings-form-light.png",
+        "dark": "a2ui-settings-form-dark.png"
+      }
+    },
+    "a2ui-diff-review": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 630
+      },
+      "background": "canvas",
+      "gpui": "A2UI/DiffReview",
+      "files": {
+        "light": "a2ui-diff-review-light.png",
+        "dark": "a2ui-diff-review-dark.png"
+      }
+    },
+    "a2ui-blueprint": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 610
+      },
+      "background": "canvas",
+      "gpui": "A2UI/Blueprint",
+      "files": {
+        "light": "a2ui-blueprint-light.png",
+        "dark": "a2ui-blueprint-dark.png"
+      }
+    },
+    "a2ui-question": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 720
+      },
+      "background": "canvas",
+      "gpui": "A2UI/Question",
+      "files": {
+        "light": "a2ui-question-light.png",
+        "dark": "a2ui-question-dark.png"
+      }
+    },
+    "a2ui-review-finding": {
+      "component": "HzA2uiSurface",
+      "css": {
+        "width": 760,
+        "height": 1030
+      },
+      "background": "canvas",
+      "gpui": "A2UI/ReviewFinding",
+      "files": {
+        "light": "a2ui-review-finding-light.png",
+        "dark": "a2ui-review-finding-dark.png"
+      }
     }
   }
 }

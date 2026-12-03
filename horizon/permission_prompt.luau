@@ -216,8 +216,11 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 			},
 			HzBadge { text = risk.label, tone = risk.tone :: any, size = "sm" },
 		},
-		-- (The description's row stays, empty, without one: web.)
-		base(props.description or "", "$horizon.color.fg_muted"),
+		-- Without a description its row stays, empty and 0 tall, so the gaps
+		-- around it remain (web: an empty `div`).
+		if props.description and props.description ~= ""
+			then base(props.description, "$horizon.color.fg_muted")
+			else ui.div { w_full = true },
 		ui.column {
 			w_full = true,
 			gap = "$horizon.space.6",

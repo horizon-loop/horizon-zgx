@@ -11,10 +11,10 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 145 exports of v0.3.0 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+The 146 exports of v0.4.0 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
 [CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
 against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
-`control` and `tokens`.
+`control`, `tokens` and `a2ui` (below).
 
 ### Foundation
 
@@ -299,21 +299,44 @@ files are if not in the `horizon` package or `horizon/themes/`.
 - The library uses no network, no plugin APIs, no host calls (`ui.call`, `ui.invoke`), no zgx `ui.toast`, no
   `ui.load_font`; its shared state keys are `horizon.*`; nothing animates on mount or reload, and idle frames cost
   nothing (`harness/tests/rules.rs` checks the last three on every story).
-- A2UI (`horizon/a2ui/API.md`): the app owns the transport. Rust appends the agent's messages to a shared inbox
+- A2UI (below): the app owns the transport. Rust appends the agent's messages to a shared inbox
   (`apollo.a2ui.inbox`), an app-level effect drains it into `a2ui.session { id = "apollo.chat", … }` and calls
   `session:caught_up()` once drained; `on_send` hands outbound messages to a host action. The `id` makes the user's
   edits survive reloads (the session replays the inbox, applies its journal of edits, and sends nothing again).
+
+## A2UI
+
+`horizon.a2ui` renders [A2UI 1.0](https://a2ui.org/) surfaces an agent sends: a session applies the messages (the
+protocol core, a Luau port of horizon-gpui's `horizon-a2ui`) and `HzA2uiSurface` draws a surface with horizon-zgx
+components.
+
+```lua
+local session = horizon.a2ui.session { id = "chat", on_send = function(_, text) send_to_agent(text) end }
+session:process(text_from_agent)
+return horizon.HzA2uiSurface { session = session, surface = "main", w_full = true }
+```
+
+- **All 67 components** of the HorizonUI catalog (the Basic Catalog's 18 and HorizonUI's 49), mapped as horizon-ui's
+  web renderer maps them, with the Basic Catalog's functions and checks.
+- **Conformance:** the A2UI project's 14 core suites, the Basic Catalog's 43 examples, the specification's contact
+  form, HorizonUI's seven fixtures and basic-catalog-all: 478 cases pass, 21 are skipped with reasons, none fail.
+- **Reloads:** a session with an `id` keeps the user's edits and agent calls across zgx reloads.
+- **Parity:** stories for basic-catalog-all, the contact form and the seven fixtures, scored against
+  `@horizonloop/a2ui` drawing the same streams (horizon-gpui's beside).
+
+API: [horizon/a2ui/API.md](horizon/a2ui/API.md). Support, the Apollo glue, the gaps and the parity table:
+[docs/A2UI.md](docs/A2UI.md).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `horizon/` | the library (the only folder an app vendors): `init.luau`, `tokens.luau`, `icons.luau` and `themes/` (generated), `theme.luau` (HzTheme), `depth.luau` (hzDepth), `control.luau`, the components |
+| `horizon/` | the library (the only folder an app vendors): `init.luau`, `tokens.luau`, `icons.luau` and `themes/` (generated), `theme.luau` (HzTheme), `depth.luau` (hzDepth), `control.luau`, the components, `a2ui/` (the A2UI renderer) |
 | `gallery/` | every story in both themes (`zgx run gallery/gallery.luau`); `gallery/stories/` one module per component |
 | `tests/` | the Luau behaviour tests (`zgx test .`) and their fixtures |
 | `harness/` | a Rust crate on zgx at the pinned rev: the rule tests, and every story shot headless to PNGs (no window) |
 | `tools/` | `generate.py` (tokens), `icons.py` (icons), `render-references.mjs` + `references/` (web references), `compare.py` (scores, sheets) |
-| `docs/` | `Gaps.md`, `Fidelity.md`, and `reference/`: the web references (2x PNGs) and `manifest.json` |
+| `docs/` | `Gaps.md`, `Fidelity.md`, `A2UI.md`, and `reference/`: the web references (2x PNGs) and `manifest.json` |
 
 ## Develop
 

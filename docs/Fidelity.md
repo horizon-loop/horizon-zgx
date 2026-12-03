@@ -12,10 +12,10 @@ web | zgx | diff | horizon-gpui) are CI's `shots-macos` artifact.
 
 ## Summary (macOS, Metal)
 
-- **173 stories**, 346 shots (dark and light).
+- **180 stories**, 360 shots (dark and light); v0.4.0 adds the seven A2UI fixture stories, all within the bar.
 - **13 shots over the bar** (8 stories: `run-control`, `status-bar`, `editor-tabs`, `streamed-answer`, `caret`,
   `inline-suggestion`, `agent-live-view`, `agent-live-view-done`); every other story is within it in both themes.
-- **Mean score 1.05%.**
+- **Mean score 1.05%** (v0.3.0's 173 stories; the seven added score 0.35–1.98%).
 
 What is left over the bar is text rasterization in strips that are mostly text, Chromium's line-box growth, the web's
 slanted italic against a true one, the agent live view's gradient ring, and one element the web has and the native
@@ -205,3 +205,10 @@ the 35 added since are macOS-only so far (Gaps.md's "not measured").
 | `skeleton` | 0.00% | 0.00% | exact: the sweep's rest pose, a fill shader |
 | `a2ui-basic-catalog-all` | 0.62% | 0.61% | within the bar: ISO date, HzButton label type (Gaps, A2UI) |
 | `a2ui-contact-form` | 0.33% | 0.33% | within the bar |
+| `a2ui-approval-card` | 1.74% | 1.78% | within the bar: the pending card's AI ring (Gaps, Agent) |
+| `a2ui-run-summary` | 0.43% | 0.38% | within the bar |
+| `a2ui-settings-form` | 0.35% | 0.37% | within the bar |
+| `a2ui-diff-review` | 1.90% | 1.98% | within the bar |
+| `a2ui-blueprint` | 1.12% | 1.03% | within the bar |
+| `a2ui-question` | 0.99% | 1.02% | within the bar |
+| `a2ui-review-finding` | 1.22% | 1.25% | within the bar |

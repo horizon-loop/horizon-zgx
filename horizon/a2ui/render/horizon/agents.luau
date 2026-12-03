@@ -20,6 +20,7 @@
 -- ReviewFinding `{ findingId }` (and `text` for `onReply`).
 
 local render = require("../init")
+local J = require("../../json")
 local HzMarkdown = require("../../../markdown")
 local HzCodeBlock = require("../../../code_block")
 local HzToolRun = require("../../../tool_run").HzToolRun
@@ -119,18 +120,37 @@ end)
 
 -- ---- ToolRun ----
 
+-- `args` as HzToolRun's ordered `{ key, value }` list, in the order the agent
+-- sent the keys (a value that is no string as its JSON, keys as sent too: the
+-- web's `JSON.stringify`).
+local function arguments(args: any): { { key: string, value: string } }?
+	if not J.is_object(args) then
+		return nil
+	end
+	local out = {}
+	for _, k in J.keys(args) do
+		local v = args[k]
+		table.insert(out, { key = k, value = if type(v) == "string" then v else J.encode(v) })
+	end
+	return out
+end
+
 register("ToolRun", function(ctx): Node
-	return ctx:rebuild(shape(ctx, { "call" }), function(): Node
+	-- (Keyed on the call as sent, its keys' order included.)
+	return ctx:rebuild(function(): string
+		return if ctx.node:get() then J.encode(ctx:json("call") or J.NULL) else ""
+	end, function(): Node
 		local call = ctx:read("call")
 		if type(call) ~= "table" then
 			return ui.div { display = "none" }
 		end
+		local ordered = ctx:json("call")
 		return HzToolRun {
 			call = {
 				id = call.id or "",
 				tool = call.tool or "",
 				title = call.title,
-				args = call.args,
+				args = arguments(J.get(ordered, "args")),
 				result = call.result,
 				result_kind = call.resultKind,
 				status = call.status or "pending",

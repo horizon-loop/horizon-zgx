@@ -12,7 +12,9 @@
 -- last tag, each chip's × removes it. While the input has focus, the
 -- `suggestions` not taken that hold the typed text open in a tray at the
 -- caret: ArrowUp / ArrowDown move through them, Return adds the one
--- highlighted, Escape closes the tray.
+-- highlighted, Escape closes the tray. `required` (default the enclosing
+-- HzFormField's) draws nothing, as the web's: assistive technology hears
+-- "Required" after the input's name (the web's `aria-required`).
 
 local control = require("@self/control")
 local hzDepth = require("@self/depth")
@@ -26,6 +28,8 @@ export type Props = {
 	max: number?,
 	disabled: any?,
 	validation: any?,
+	-- Marks the tags as required to assistive technology.
+	required: boolean?,
 	label: string?,
 }
 
@@ -210,6 +214,7 @@ return ui.component(function(props: Props): Node
 	local input = ui.input(well.bare({
 		value = text,
 		label = props.label or (ctx and ctx.label) or "Tags",
+		description = well.required(props.required, ctx),
 		placeholder = function(): string
 			return if #tags:get() > 0 then "" else (props.placeholder or "Add tag…")
 		end,

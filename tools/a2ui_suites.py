@@ -122,16 +122,20 @@ def fixtures(web: Path, native: Path) -> str:
     return table(entries)
 
 
-def gallery_streams(native: Path) -> str:
-    """The streams the gallery's A2UI stories draw (the gallery package can't reach tests/)."""
+def gallery_streams(web: Path, native: Path) -> str:
+    """The streams the gallery's A2UI stories draw (the gallery package can't reach tests/): basic-catalog-all, the
+    contact form and HorizonUI's fixtures (by file stem)."""
     basic_all = native / "ios" / "Tests" / "HorizonA2UITests" / "Fixtures" / "basic-catalog-all.json"
     contact = SPEC / "specification" / "v1_0" / "test" / "cases" / "contact_form_example.jsonl"
     lines = [line for line in contact.read_text(encoding="utf-8").splitlines() if line.strip()]
     # All but the last line, which deletes the surface.
-    return table([
+    entries = [
         ("basic-catalog-all", compact(json.loads(basic_all.read_text(encoding="utf-8")))),
         ("contact-form", "\n".join(lines[:-1])),
-    ])
+    ]
+    for path in sorted((web / "a2ui" / "fixtures").glob("*.json")):
+        entries.append((path.stem, compact(json.loads(path.read_text(encoding="utf-8")))))
+    return table(entries)
 
 
 def main() -> int:
@@ -145,7 +149,7 @@ def main() -> int:
         OUT / "files.luau": files(),
         OUT / "examples.luau": examples(),
         OUT / "fixtures.luau": fixtures(args.web, args.native),
-        ROOT / "gallery" / "stories" / "a2ui_streams.luau": gallery_streams(args.native),
+        ROOT / "gallery" / "stories" / "a2ui_streams.luau": gallery_streams(args.web, args.native),
     }
     stale = []
     for path, text in outputs.items():

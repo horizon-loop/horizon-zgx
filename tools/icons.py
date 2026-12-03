@@ -103,6 +103,22 @@ ICONS = {
     "star": "star", "starHalf": "star-half", "starOff": "star-off", "heart": "heart", "heartOff": "heart-off",
     "eyeOff": "eye-off", "shoppingCart": "shopping-cart", "volume1": "volume-1", "volume2": "volume-2",
     "volumeOff": "volume-off", "volumeX": "volume-x",
+    # The rest of the HorizonUI icon set an agent may name in a catalog `icon` prop (horizon-ui src/icons/index.ts,
+    # by its names in camelCase: web Icons.Token is Lucide coins, Table table-2, Agent bot-message-square…), so no
+    # name draws nothing on zgx that the web draws; horizon/a2ui/render/icon_names.luau maps the names whose glyph
+    # is above under another name (Profiler activity, Context layers, File filePlain…).
+    "agent": "bot-message-square", "api": "webhook", "arrowUpRight": "arrow-up-right", "at": "at-sign",
+    "barChart": "chart-column", "bookmark": "bookmark", "brain": "brain", "breakpoint": "circle-dot",
+    "chart": "chart-line", "clipboard": "clipboard", "cloud": "cloud", "collapse": "chevrons-down-up",
+    "command": "command", "compass": "compass", "cut": "scissors", "diff": "diff", "drag": "grip-vertical",
+    "gitMerge": "git-merge", "gitPullRequest": "git-pull-request", "group": "group", "history": "history",
+    "key": "key-round", "list": "list", "locate": "locate-fixed", "logOut": "log-out", "mic": "mic",
+    "monitor": "monitor", "offline": "cloud-off", "package": "package", "panelBottom": "panel-bottom",
+    "panelRight": "panel-right", "pieChart": "chart-pie", "pinOff": "pin-off", "plug": "plug", "puzzle": "puzzle",
+    "redo": "redo-2", "save": "save", "server": "server", "slash": "slash-square", "sortAsc": "arrow-up-narrow-wide",
+    "sortDesc": "arrow-down-wide-narrow", "stepInto": "arrow-down-to-dot", "stepOut": "arrow-up-from-dot",
+    "stepOver": "redo-dot", "sun": "sun", "table": "table-2", "tag": "tag", "target": "target",
+    "thinking": "brain-circuit", "token": "coins", "ungroup": "ungroup", "users": "users",
     # end A2UI
 }
 

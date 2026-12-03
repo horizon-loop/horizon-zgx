@@ -19,7 +19,9 @@
 -- (the chosen option highlighted) and letters pick by typeahead; in the list
 -- the arrows (no wrap), Home and End move over enabled rows, Return or Space
 -- choose, letters jump by typeahead, Tab stays, Escape closes; focus goes
--- back to the trigger. Reads its validation from an enclosing HzFormField.
+-- back to the trigger. Reads its validation and `required` from an enclosing
+-- HzFormField. `required` draws nothing (as the web's): assistive technology
+-- hears "Required" after the name (the web's `aria-required`).
 -- `is_presented` (a state) controls the list from outside (a mock pins it).
 
 local control = require("@self/control")
@@ -44,6 +46,8 @@ export type Props = {
 	label: string?,
 	disabled: any?,
 	validation: any?,
+	-- Marks the choice as required to assistive technology (default the form field's).
+	required: boolean?,
 	id: string?,
 }
 
@@ -344,6 +348,7 @@ local HzSelect = ui.component(function(props: Props): Node
 		id = props.id,
 		role = "combobox",
 		label = props.label or (ctx and ctx.label) or props.placeholder or "Select",
+		description = well.required(props.required, ctx),
 		value = function(): string
 			local c = current()
 			return if c then c.label else ""

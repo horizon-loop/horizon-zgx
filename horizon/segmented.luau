@@ -8,6 +8,9 @@
 -- `selection` is 1-based (a state the control writes, or a plain index for
 -- one it keeps itself). The arrows move focus between the options (one Tab
 -- stop), Space and Return select; choosing the current option does nothing.
+-- `disabled` (a value, state or function) dims the options and the thumb
+-- (web `opacity-45`) and takes no choice; an option's own `disabled` does so
+-- for that option alone, which focus then skips.
 -- The thumb moves with `horizon.duration.3` / `horizon.ease.out` (the
 -- web's transition), at once under reduced motion; it is never animated as
 -- the control appears.
@@ -16,7 +19,7 @@ local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 
-export type Option = string | { value: any?, label: string, icon: icons.Name? }
+export type Option = string | { value: any?, label: string, icon: icons.Name?, disabled: boolean? }
 export type Props = {
 	options: { Option },
 	selection: any?,
@@ -25,6 +28,8 @@ export type Props = {
 	label: string?,
 	-- Share the width it is given equally between the options.
 	fills_width: boolean?,
+	-- The whole control: a value, state or function.
+	disabled: any?,
 }
 
 -- hz-literal: per size (web ITEM), label type and icon edge (`[&_svg]:size-3`,
@@ -55,17 +60,24 @@ return ui.component(function(props: Props): Node
 	local fills = props.fills_width == true
 	local item_h = `$horizon.segmented.item.{size}`
 	local inset = "$horizon.segmented.inset"
+	local function group_disabled(): boolean
+		return control.value(props.disabled) == true
+	end
 
 	local refs: { any } = {}
 	local items: { Node } = {}
 	for i, option in props.options do
 		local text: string = if type(option) == "string" then option else option.label
 		local icon: icons.Name? = if type(option) == "table" then option.icon else nil
+		local own_disabled = type(option) == "table" and option.disabled == true
+		local function is_disabled(): boolean
+			return own_disabled or group_disabled()
+		end
 		local function chosen(): boolean
 			return selection:get() == i
 		end
 		local function choose()
-			if selection:peek() ~= i then
+			if not is_disabled() and selection:peek() ~= i then
 				selection:set(i)
 			end
 		end
@@ -77,7 +89,16 @@ return ui.component(function(props: Props): Node
 			label = text,
 			checked = chosen,
 			selected = chosen,
-			focusable = true,
+			focusable = function(): boolean
+				return not is_disabled()
+			end,
+			disabled = is_disabled,
+			opacity = function(): number
+				return if is_disabled() then control.DISABLED_OPACITY else 1
+			end,
+			cursor = function(): string
+				return if is_disabled() then "not_allowed" else "default"
+			end,
 			variants = ITEM { chosen = chosen },
 			h = item_h,
 			px = `$horizon.segmented.px.{size}`,
@@ -148,7 +169,8 @@ return ui.component(function(props: Props): Node
 	end
 
 	-- The selected option's keycap (web `bg-hz-key shadow-hz-key`), under
-	-- the labels.
+	-- the labels; dimmed with the control (web `disabled && DISABLED`).
+	local can_dim = props.disabled ~= nil
 	local thumb = ui.show(
 		measured,
 		ui.div(hzDepth("key", {
@@ -162,6 +184,14 @@ return ui.component(function(props: Props): Node
 			aria_hidden = true,
 			w = moving(thumb_w),
 			x = moving(thumb_x),
+			-- A fill shader ignores `opacity`: a thumb that can be dimmed
+			-- paints as one layer, which the dimming fades whole.
+			layer = can_dim or nil,
+			opacity = if can_dim
+				then function(): number
+					return if group_disabled() then control.DISABLED_OPACITY else 1
+				end
+				else nil,
 		}))
 	)
 

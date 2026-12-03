@@ -442,6 +442,8 @@ function Session:node(surface, instance)
 		id = instance.id,
 		type = if type(name) == "string" then name else "",
 		props = props,
+		-- The key order of the objects in `props` (`J.orders`), which plain tables lose.
+		orders = J.orders(resolved.props),
 		paths = paths,
 		lists = lists,
 		suffix = suffix(instance.scope),

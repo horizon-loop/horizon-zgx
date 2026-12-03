@@ -10,6 +10,7 @@
 -- applies on Return or on leaving the field, kept to `min`…`max` and the
 -- step's decimals; text that isn't a number goes back to the value. The
 -- chevrons dim at the ends; they take no focus (web `tabIndex={-1}`).
+-- `mono` draws the number in the mono face (HzField's `mono`).
 
 local control = require("@self/control")
 local icons = require("@self/icons")
@@ -26,6 +27,8 @@ export type Props = {
 	label: string?,
 	validation: any?,
 	disabled: any?,
+	-- The number in `horizon.font.mono` (default the field's sans).
+	mono: boolean?,
 }
 
 -- hz-literal: the web's defaults (`min = 0`, `max = 100`, `step = 1`), a
@@ -174,7 +177,7 @@ return ui.component(function(props: Props): Node
 				end
 				return false
 			end,
-		}, false)),
+		}, props.mono == true)),
 	}, {
 		focused = focused,
 		hovered = hovered,

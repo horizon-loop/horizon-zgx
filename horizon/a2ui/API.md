@@ -87,7 +87,9 @@ Pure Luau, no `ui.*` (`a2ui.processor`, `a2ui.json`, `a2ui.catalog`, `a2ui.messa
 
 - **JSON values** (`json.luau`): objects keep key order (`J.object()`, write with `J.set`/`J.remove`, read `o[k]`,
   walk `J.keys(o)`), arrays are `J.array{…}` (from 1), `null` is `J.NULL`. `J.decode`, `J.encode`, `J.equal`,
-  `J.clone`, `J.to_plain`, `J.from_plain`.
+  `J.clone`, `J.to_plain`, `J.from_plain(t, null?, orders?)`; `J.orders(v)` is the key order of every object in `v`
+  by JSON Pointer (what `to_plain` drops; `from_plain` given it puts it back), `J.pointer_key(k)` a key as a pointer
+  segment.
 - **Errors** (`error.luau`) are raised (`E.raise`) and caught (`E.try`); public processor and session methods return
   them instead.
 - **Catalogs** load at run time from 1.0 documents (`catalog.from_json`); `catalogs.luau` holds the Basic and HorizonUI
@@ -115,8 +117,9 @@ type changes it is built again. Its props follow the data through `ctx`:
 
 | Method | What |
 | --- | --- |
-| `ctx.node` | a state of the instance's snapshot node: `{ id, type, props, paths, lists, checks, valid, messages, notices, a11y, scope }` (`props` resolved and plain; actions and child references as written) |
+| `ctx.node` | a state of the instance's snapshot node: `{ id, type, props, orders, paths, lists, checks, valid, messages, notices, a11y, scope }` (`props` resolved and plain; actions and child references as written; `orders` their objects' key order, `J.orders`) |
 | `ctx:read(name, default?)` | a prop now, not followed: for builds inside `ctx:rebuild` keyed on it |
+| `ctx:json(name)` | a prop now as an `a2ui.json` value, its objects in the key order the agent sent (ToolRun lists `args` so) |
 | `ctx:prop(name, default?)` | a function reading a prop, followed (pass it to Hz props that take a function) |
 | `ctx:text(name, default?)` | the same as display text |
 | `ctx:computed(fn(node))` | a computed of the node |

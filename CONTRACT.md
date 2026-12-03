@@ -206,9 +206,9 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 ### HzIconButton — `icon_button.luau`
 
-- Props: `icon`, `label: string` (accessibility and tooltip), `variant = "ghost"` (`ghost secondary ai`), `size =
-  "md"`, `is_on = false` (desktop `isSelected`), `fill` (native: a button variant painting it filled), `is_loading`,
-  `disabled`, `action`.
+- Props: `icon?` (none: the square draws empty, as the web's IconButton without a glyph), `label: string`
+  (accessibility and tooltip), `variant = "ghost"` (`ghost secondary ai`), `size = "md"`, `is_on = false` (desktop
+  `isSelected`), `fill` (native: a button variant painting it filled), `is_loading`, `disabled`, `action`.
 - Desktop: `Components/Actions/HzIconButton.swift:20`: a square at the control height, radius 8; selected paints the
   raised keycap. Native: 44 circle, `raised` when on.
 - Web: `IconButton` (`actions-button`, reference `icon-button`). GPUI: `IconButton/Variants`, `IconButton/Selected`,
@@ -216,8 +216,11 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 ### HzSegmented — `segmented.luau`
 
-- Props: `options: { string }` (or `{ value, label, icon? }`), `selection` (state, 1-based), `size = "md"`, `label`
-  (accessibility), `fills_width = false`.
+- Props: `options: { string }` (or `{ value, label, icon?, disabled? }`), `selection` (state, 1-based), `size = "md"`,
+  `label` (accessibility), `fills_width = false`, `disabled` (value, state or function; default false).
+- `disabled` (web `ToggleGroup` `disabled`): every option and the thumb at 45% (`DISABLED_OPACITY`), not focusable,
+  `not_allowed` cursor, no choice by click or key; an option's own `disabled` does the same for that option alone
+  (web `ToggleGroup.Item disabled`), and focus skips it.
 - Desktop: `HzSegmentedControl` (`Components/Actions/HzButtonGroup.swift:141`): a `well` track with 3 padding, items
   20/24/30 tall (whole control 26/30/36), the selected item a raised keycap thumb that slides; arrows move focus,
   Return/Space select. Native: sunken capsule track, raised thumb, spring on change, tapping the current item does
@@ -1433,7 +1436,8 @@ ring for a validation. It also carries HzFormField's context (`horizon.form_fiel
 ### HzNumberField — `number_field.luau`
 
 - Props: `value` (number state, or a value it keeps), `min = 0`, `max = 100`, `step = 1`, `unit?`, `size = "md"`,
-  `placeholder?`, `label?`, `validation`, `disabled`.
+  `placeholder?`, `label?`, `validation`, `disabled`, `mono = false` (the number in `horizon.font.mono`, as HzField's
+  `mono`; the web's NumberField takes the prop and draws its sans, Gaps).
 - No desktop counterpart: the well (role spinbutton with value, min, max, step) holding a textbox and stacked 20×14
   chevron keys (12 glyph, `fg_subtle`, the `hover` fill and `fg` under the pointer, radius chip, dimmed at their end,
   not focusable). ArrowUp/ArrowDown and the chevrons step; typed text applies on Return or blur, clamped and rounded
@@ -1444,7 +1448,9 @@ ring for a validation. It also carries HzFormField's context (`horizon.form_fiel
 ### HzTagInput — `tag_input.luau`
 
 - Props: `value` (list state of strings, or a list it keeps), `suggestions: { string }?`, `placeholder?`, `max?`,
-  `disabled`, `validation`, `label?`.
+  `disabled`, `validation`, `required?` (default the enclosing HzFormField's), `label?`.
+- `required` draws nothing, as the web's (`aria-required`): the input's accessible description says "Required"
+  (`well.required`; zgx has no required state).
 - No desktop counterpart: 22 chips with a 14 × remove button (role button) and an inline input (at least 64) in the
   well; chips are a keyed `ui.each`. Return or a comma adds the trimmed text (not a duplicate in any case, not past
   `max`); Backspace in an empty input removes the last tag. While focused, matching untaken suggestions open in a
@@ -1746,7 +1752,9 @@ trigger, dialog dismissal, palette filtering and hotkey, select and model picker
 ### HzSelect — `select.luau`
 
 - Props: `options` (`{ value, label, icon?, description?, disabled?, group? }` or plain strings), `selection` (state
-  of a value), `placeholder`, `size = "md"`, `is_presented` (state), `label`, `disabled`, `validation`, `id`.
+  of a value), `placeholder`, `size = "md"`, `is_presented` (state), `label`, `disabled`, `validation`, `required?`
+  (default the enclosing HzFormField's: drawn nothing, as the web's `aria-required`; the trigger's accessible
+  description says "Required"), `id`.
 - Desktop (`Components/Inputs/HzSelect.swift:37`): HzField's well (hover darkens, focus lifts to `surface` with the
   focus glow) showing the label or the placeholder in `fg_subtle`, a 16 chevron. The list 6 below in a tray (radius
   tray, 8 in) at least the trigger's width: `size.list_row` rows (10 in, 16 icon `fg_subtle`, label, description

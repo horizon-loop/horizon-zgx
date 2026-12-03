@@ -651,15 +651,10 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
   dismissal and ErrorCard's open trace live in the instance and outlive a rebuild.
 <!-- end A2UI display -->
 <!-- A2UI controls (A2uiZgxInputs): Tray, IconButton, ButtonGroup, SegmentedControl, Link, FormField, TextArea, NumberField, RadioGroup, Switch, Select, TagInput, FileDrop -->
-- **SegmentedControl `disabled`.** HzSegmented has no disabled state, for the control or an option: every option
-  stays choosable, where the web dims them and takes no clicks.
-- **`required` on Select and TagInput** draws nothing (zgx has no `aria-required`); a FormField around them with
-  `required` draws its `*`, as on the web.
-- **NumberField `mono`** has no effect: HzNumberField draws its digits in the field's tabular sans.
+- **NumberField `mono`** draws the number in the mono face (HzNumberField `mono`), as the catalog describes it;
+  horizon-ui's NumberField takes the prop and draws its sans (`mono: _mono`), as horizon-gpui's renderer does.
 - **TextArea `autoGrow: false`** fixes the area at `minRows` lines (it scrolls past them); the web's textarea keeps
   its `rows` and the user's resize handle.
-- **IconButton** with an icon name the set lacks draws the `circle` glyph (HzIconButton needs one); the web draws
-  none.
 - **FileDrop** sends `{files: [{name, size, type}]}` as the web does, with zgx's `File` type (empty when unknown).
   `accept` filters the dialog by its extensions only: media types (`image/*`) aren't enforced.
 - **Props read once** (labels, options, placeholders, sizes, `minRows`…) rebuild the control when the agent changes
@@ -672,8 +667,6 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
   `language: "diff"` (or `variant: "diff"` with no language), where the web tints `variant: "diff"` lines alone.
 - **DiffReview** colours each file by HzDiffReview's file-kind languages; the web's renderer maps extensions itself
   (`ts`, `kt`, `go`, `rs`, `py`, `json`, `sh`…), so a kind outside both tables reads plain on one side only.
-- **ToolRun `args`** keep no key order (the resolved props are plain tables): HzToolRun lists the arguments sorted
-  by key, where the web lists them as sent.
 - **Props read once** (titles, options, items, nodes, flows, insights, a ToolRun's `call`, AgentStatus and
   TokenUsage numbers, PermissionPrompt's `action` and `decidedNote`, the DiffReview files' hunks) rebuild the
   component when the agent changes them, so it loses its focus and local state then (a DiffReview's view, a

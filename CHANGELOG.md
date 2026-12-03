@@ -1,15 +1,46 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-03
+
+An A2UI 1.0 renderer: agents draw HorizonUI surfaces in zgx. One export more, 146 in all (`HzA2uiSurface`, and the
+`a2ui` namespace beside the helpers), for zgx at `b9e744d`. What it covers, the Apollo glue and its parity with the
+web renderer: [docs/A2UI.md](docs/A2UI.md).
 
 ### Added
 
 - A2UI 1.0 renderer (`horizon/a2ui/`, API in `horizon/a2ui/API.md`): sessions (`a2ui.session`), the protocol core
   ported from horizon-gpui's `horizon-a2ui` (messages, validation, data model, bindings, `@call` functions, the
-  restricted regex, checks, actions, agent calls), `HzA2uiSurface`, a renderer registry, and the Basic Catalog's 18
-  components on horizon-zgx components. Conformance: 478 cases pass, 21 skipped with reasons
-  (`tests/a2ui.test.luau`); stories `a2ui-basic-catalog-all` and `a2ui-contact-form` with web references.
+  restricted regex, checks, actions, agent calls), `HzA2uiSurface` and a renderer registry. Conformance: 478 cases
+  pass, 21 skipped with reasons, none fail (`tests/a2ui.test.luau`).
+- Renderers for all 67 components of the HorizonUI catalog: the Basic Catalog's 18 and HorizonUI's 49 (controls,
+  display, structure, agents: `render/horizon/`), following horizon-ui's web renderer (`packages/a2ui/src/views.tsx`):
+  its prop mapping and defaults, two-way values written back before an action fires, item metadata (`itemId`,
+  `nodeId`, `rowId`, `findingId`, `fileIndex`/`hunkId`/`decision`, `text`).
+- Reloads keep the user's edits: a session with an `id` journals its data model writes and agent calls in `ui.state`
+  and replays them in place after a reload, sending nothing again; `session:caught_up()` ends a replay.
+- Stories with web references (`@horizonloop/a2ui` drawing the same streams): `a2ui-basic-catalog-all`,
+  `a2ui-contact-form` and HorizonUI's seven fixtures (`a2ui-approval-card`, `a2ui-run-summary`, `a2ui-settings-form`,
+  `a2ui-diff-review`, `a2ui-blueprint`, `a2ui-question`, `a2ui-review-finding`) at the web parity page's width (760,
+  24 padding), each beside horizon-gpui's `A2UI/*` story in the sheets.
+- `HzSegmented`: `disabled`, for the control (a value, state or function) and per option: dimmed, unfocusable, no
+  choice (web ToggleGroup).
+- `HzSelect`, `HzTagInput`: `required` (default the enclosing HzFormField's): drawn nothing, as the web's
+  `aria-required`; the accessible description says "Required" (`well.required`).
+- `HzNumberField`: `mono` (the number in the mono face, as HzField's).
+- `HzIconButton`: `icon` is optional; without one the square draws empty (the web's IconButton without a glyph), so
+  an A2UI IconButton naming an icon the set lacks draws no stand-in circle.
+- `a2ui.json`: `J.orders`, `J.pointer_key` and `J.from_plain(t, null, orders)`; snapshot nodes carry `orders` and
+  renderers get `ctx:json(name)`, so ToolRun lists its `args` in the order the agent sent them (nested objects too).
+- `HzCodeBlock`: `on_insert`, `on_apply` and `applied` (the web CodeBlock's buttons).
 - `HzField { secure = true }` (password fields); icons for the Basic Catalog's names (`home`, `mail`, `calendar`…).
+
+### Changed
+
+- `HzPermissionPrompt` without a `description` keeps its row 0 tall (the web's empty `div`), where it drew an empty
+  text line.
+- `horizon/icons.luau` holds the whole HorizonUI icon set an A2UI `icon` prop may name (201 icons, 52 more); the
+  A2UI name table maps web `File` to `filePlain` (Lucide file), as the web draws it.
+- The harness mounts stories in a 1200×1200 window (was 900 tall), so stories up to 1030 tall shoot whole.
 
 ## 0.3.0 — 2026-12-03
 

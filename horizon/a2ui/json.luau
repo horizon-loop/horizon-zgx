@@ -78,6 +78,39 @@ function J.len(o: any): number
 	return if keys then #keys else 0
 end
 
+-- A key as a JSON Pointer segment (RFC 6901: `~` as `~0`, `/` as `~1`).
+function J.pointer_key(k: string): string
+	return (string.gsub(string.gsub(k, "~", "~0"), "/", "~1"))
+end
+
+-- The key order of every object in `v` that has two keys or more, by JSON
+-- Pointer from `v` (`""` for `v` itself, `"/call/args"`; array items from 0):
+-- what `J.to_plain` drops and `J.from_plain(t, null, orders)` puts back.
+function J.orders(v: any, pointer: string?, out: { [string]: { string } }?): { [string]: { string } }
+	local acc = out or {}
+	local at = pointer or ""
+	if type(v) ~= "table" or v == NULL then
+		return acc
+	end
+	if getmetatable(v) == ArrayMT then
+		for i, item in v do
+			J.orders(item, `{at}/{i - 1}`, acc)
+		end
+		return acc
+	end
+	local keys = order[v]
+	if keys == nil then
+		return acc
+	end
+	if #keys > 1 then
+		acc[at] = table.clone(keys)
+	end
+	for _, k in keys do
+		J.orders(v[k], `{at}/{J.pointer_key(k)}`, acc)
+	end
+	return acc
+end
+
 -- Sets `k` in object `o`, appending it to the order when new.
 function J.set(o: any, k: string, v: any)
 	if rawget(o, k) == nil then
@@ -484,7 +517,9 @@ end
 -- A Luau table (from `ui.json.decode` or written by hand) as a value: a table
 -- with a metatable (zgx's empty-object mark, `ui.object`) or string keys is an
 -- object, keys sorted; any other table a list. `null_value` (`ui.null`) is null.
-function J.from_plain(t: any, null_value: any?): any
+-- `orders` (`J.orders` of the value `t` was made from, `pointer` where `t` sits
+-- in it) puts each object's keys back in that order (keys it lacks sorted after).
+function J.from_plain(t: any, null_value: any?, orders: { [string]: { string } }?, pointer: string?): any
 	if t == nil or (null_value ~= nil and t == null_value) then
 		return NULL
 	end
@@ -501,10 +536,11 @@ function J.from_plain(t: any, null_value: any?): any
 			end
 		end
 	end
+	local at = pointer or ""
 	if not keyed then
 		local list = table.create(n)
 		for i = 1, n do
-			list[i] = J.from_plain(t[i], null_value)
+			list[i] = J.from_plain(t[i], null_value, orders, if orders then `{at}/{i - 1}` else nil)
 		end
 		return J.array(list)
 	end
@@ -513,13 +549,30 @@ function J.from_plain(t: any, null_value: any?): any
 		table.insert(keys, tostring(k))
 	end
 	table.sort(keys)
+	local first = orders and orders[at]
+	if first then
+		local placed: { [string]: boolean } = {}
+		local ordered = {}
+		for _, k in first do
+			if t[k] ~= nil then
+				table.insert(ordered, k)
+				placed[k] = true
+			end
+		end
+		for _, k in keys do
+			if not placed[k] then
+				table.insert(ordered, k)
+			end
+		end
+		keys = ordered
+	end
 	local o = J.object()
 	for _, k in keys do
 		local v = t[k]
 		if v == nil then
 			v = t[tonumber(k)]
 		end
-		J.set(o, k, J.from_plain(v, null_value))
+		J.set(o, k, J.from_plain(v, null_value, orders, if orders then `{at}/{J.pointer_key(k)}` else nil))
 	end
 	return o
 end

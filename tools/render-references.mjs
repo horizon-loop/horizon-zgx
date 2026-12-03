@@ -237,6 +237,13 @@ const GPUI = {
   // A2UI (ZgxA2uiCore): horizon-gpui's A2UI kitchensink stories (crates/kitchensink/src/stories/a2ui).
   "a2ui-basic-catalog-all": "A2UI/BasicCatalogAll",
   "a2ui-contact-form": "A2UI/ContactForm",
+  "a2ui-approval-card": "A2UI/ApprovalCard",
+  "a2ui-run-summary": "A2UI/RunSummary",
+  "a2ui-settings-form": "A2UI/SettingsForm",
+  "a2ui-diff-review": "A2UI/DiffReview",
+  "a2ui-blueprint": "A2UI/Blueprint",
+  "a2ui-question": "A2UI/Question",
+  "a2ui-review-finding": "A2UI/ReviewFinding",
   // end A2UI
 };
 

@@ -193,8 +193,8 @@ register("IconButton", function(ctx): Node
 		local loading = ctx:prop("loading", false)
 		local disabled = ctx:prop("disabled", false)
 		return HzIconButton {
-			-- (The web draws no glyph for an unknown name; zgx's button needs one.)
-			icon = a2icons.name(ctx:read("icon")) or "circle",
+			-- (An unknown name draws no glyph, as the web's.)
+			icon = a2icons.name(ctx:read("icon")),
 			label = text_of(ctx:read("label")) or "",
 			variant = size_of(ctx:read("variant"), ICON_VARIANTS, "ghost"),
 			size = size_of(ctx:read("size"), SIZES, "md"),
@@ -238,18 +238,27 @@ register("SegmentedControl", function(ctx): Node
 			return ""
 		end
 		local parts = { F.to_text(node.props.size or "") }
-		for _, option in options_of(node.props.options, { "icon" }) do
-			table.insert(parts, option.value .. "\0" .. option.label .. "\0" .. (option.icon or ""))
+		for _, option in options_of(node.props.options, { "icon", "disabled" }) do
+			table.insert(
+				parts,
+				option.value .. "\0" .. option.label .. "\0" .. (option.icon or "") .. "\0" .. tostring(
+					option.disabled == true
+				)
+			)
 		end
 		return table.concat(parts, "\n")
 	end
 	return ctx:rebuild(look, function(): Node
-		local options = options_of(ctx:read("options"), { "icon" })
+		local options = options_of(ctx:read("options"), { "icon", "disabled" })
+		for _, option in options do
+			option.disabled = option.disabled == true
+		end
 		-- (The web draws no checks under it: no `Field`.)
 		return HzSegmented {
 			options = options,
 			selection = index_binding(ctx, options),
 			size = size_of(ctx:read("size"), SIZES, "md"),
+			disabled = ctx:prop("disabled", false),
 			label = a11y_label(ctx),
 		}
 	end)
@@ -340,7 +349,7 @@ register("TextArea", function(ctx): Node
 end)
 
 register("NumberField", function(ctx): Node
-	return ctx:rebuild(shape(ctx, { "min", "max", "step", "unit", "size" }), function(): Node
+	return ctx:rebuild(shape(ctx, { "min", "max", "step", "unit", "size", "mono" }), function(): Node
 		local min = ctx:read("min")
 		min = if type(min) == "number" then min else 0
 		local max = ctx:read("max")
@@ -361,6 +370,7 @@ register("NumberField", function(ctx): Node
 				step = step,
 				unit = text_of(ctx:read("unit")),
 				size = size_of(ctx:read("size"), SIZES, "md"),
+				mono = ctx:read("mono") == true,
 				disabled = ctx:prop("disabled", false),
 				validation = invalid(ctx),
 				label = a11y_label(ctx),
@@ -431,7 +441,7 @@ register("Select", function(ctx): Node
 			return ""
 		end
 		local p = node.props
-		local parts = { F.to_text(p.size or ""), F.to_text(p.placeholder or "") }
+		local parts = { F.to_text(p.size or ""), F.to_text(p.placeholder or ""), tostring(p.required == true) }
 		for _, option in options_of(p.options, { "icon", "description", "disabled", "group" }) do
 			table.insert(
 				parts,
@@ -467,6 +477,8 @@ register("Select", function(ctx): Node
 				placeholder = text_of(ctx:read("placeholder")),
 				size = size_of(ctx:read("size"), SIZES, "md"),
 				disabled = ctx:prop("disabled", false),
+				-- (Unset: the FormField's around it, as the web's `useFieldWiring`.)
+				required = if ctx:read("required") == true then true else nil,
 				validation = invalid(ctx),
 				label = a11y_label(ctx),
 			}
@@ -475,7 +487,7 @@ register("Select", function(ctx): Node
 end)
 
 register("TagInput", function(ctx): Node
-	return ctx:rebuild(shape(ctx, { "suggestions", "placeholder", "max" }), function(): Node
+	return ctx:rebuild(shape(ctx, { "suggestions", "placeholder", "max", "required" }), function(): Node
 		local max = ctx:read("max")
 		return with_checks(
 			ctx,
@@ -485,6 +497,7 @@ register("TagInput", function(ctx): Node
 				placeholder = text_of(ctx:read("placeholder")),
 				max = if type(max) == "number" and max >= 1 then math.floor(max) else nil,
 				disabled = ctx:prop("disabled", false),
+				required = if ctx:read("required") == true then true else nil,
 				validation = invalid(ctx),
 				label = a11y_label(ctx),
 			}
