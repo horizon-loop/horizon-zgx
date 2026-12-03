@@ -1,7 +1,7 @@
 # Fidelity
 
 Every gallery story against its web reference (horizon-ui at desktop scale, rendered by Chromium inside `hz-root`:
-`docs/reference/`), for v0.2.0 at zgx `b9e744d`. The score is horizon-native's: the share of pixels whose largest
+`docs/reference/`), for v0.3.0 at zgx `b9e744d`. The score is horizon-native's: the share of pixels whose largest
 channel difference exceeds 24/255, the zgx shot (2x, Metal, Inter and JetBrains Mono, macOS font smoothing off,
 reduced motion) resized to the reference. The bar is 3% per story and theme; a story over it has a row with its
 measured cause in docs/Gaps.md ("Stories over the bar"), which is what lets `tools/compare.py` pass.
@@ -12,18 +12,19 @@ web | zgx | diff | horizon-gpui) are CI's `shots-macos` artifact.
 
 ## Summary (macOS, Metal)
 
-- **138 stories**, 276 shots (dark and light).
-- **9 shots over the bar** (5 stories: `run-control`, `status-bar`, `editor-tabs`, `streamed-answer`, `caret`); every
-  other story is within it in both themes.
-- **Mean score 1.08%.**
+- **173 stories**, 346 shots (dark and light).
+- **13 shots over the bar** (8 stories: `run-control`, `status-bar`, `editor-tabs`, `streamed-answer`, `caret`,
+  `inline-suggestion`, `agent-live-view`, `agent-live-view-done`); every other story is within it in both themes.
+- **Mean score 1.05%.**
 
-What is left over the bar is text rasterization in strips that are mostly text, Chromium's line-box growth, and one
-element the web has and the native doesn't (docs/Gaps.md); boxes, fills, shadows and colours line up, as each sheet's
-diff panel shows.
+What is left over the bar is text rasterization in strips that are mostly text, Chromium's line-box growth, the web's
+slanted italic against a true one, the agent live view's gradient ring, and one element the web has and the native
+doesn't (docs/Gaps.md); boxes, fills, shadows and colours line up, as each sheet's diff panel shows.
 
 **Linux** (Mesa's llvmpipe, CI's second job; measured in an Ubuntu 24.04 arm64 container): 14 shots over the bar
-(7 stories: the five above, `status-bar-progress` and `review-finding-narrow`, all in Gaps.md), mean
-1.36%; every score is within 1.7 points of macOS's, most within half a point.
+(7 stories: the first five above, `status-bar-progress` and `review-finding-narrow`, all in Gaps.md), mean
+1.36%; every score is within 1.7 points of macOS's, most within half a point. Measured for v0.2.0's 138 stories;
+the 35 added since are macOS-only so far (Gaps.md's "not measured").
 
 ## Scores
 
@@ -167,6 +168,30 @@ diff panel shows.
 | `select-open` | 0.06% | 0.07% | within the bar |
 | `split-button` | 1.23% | 1.31% | within the bar |
 | `button-group` | 1.16% | 1.24% | within the bar |
+| `combobox` | 0.05% | 0.03% | within the bar |
+| `combobox-open` | 0.13% | 0.13% | within the bar |
+| `inline-edit` | 0.03% | 0.05% | within the bar |
+| `inline-suggestion` | 4.15% | 4.31% | over: the ghost lines' italic, Chromium's slanted upright glyphs against zgx's true italic (Gaps) |
+| `shortcut-input` | 0.16% | 0.15% | within the bar |
+| `color-swatch-picker` | 1.26% | 1.29% | within the bar |
+| `pagination` | 0.36% | 0.37% | within the bar |
+| `counter` | 0.64% | 0.67% | within the bar |
+| `stack` | 1.19% | 1.23% | within the bar |
+| `stack-gaps` | 0.26% | 0.26% | within the bar |
+| `inline-justify` | 0.29% | 0.31% | within the bar |
+| `inline-wrap` | 0.77% | 0.75% | within the bar |
+| `inline-icons` | 0.07% | 0.10% | within the bar |
+| `divider` | 1.31% | 0.77% | within the bar |
+| `divider-label` | 0.92% | 0.21% | within the bar |
+| `scroll-area` | 1.99% | 1.91% | within the bar |
+| `scroll-area-log` | 1.26% | 1.29% | within the bar |
+| `change-table` | 0.94% | 0.98% | within the bar |
+| `change-table-changes` | 0.90% | 0.95% | within the bar |
+| `filtered-table` | 0.74% | 0.77% | within the bar |
+| `filtered-table-empty` | 0.51% | 0.51% | within the bar |
+| `minimap` | 0.64% | 0.79% | within the bar |
+| `agent-live-view` | 2.26% | 3.81% | over in light: the card's gradient ring edge and glyph edges (Gaps) |
+| `agent-live-view-done` | 1.72% | 3.07% | over in light: as `agent-live-view` (Gaps) |
 | `confirm-popover` | 1.07% | 1.19% | within the bar |
 | `confirm-popover-accent` | 0.92% | 1.03% | within the bar |
 | `hover-card` | 1.47% | 1.55% | within the bar |

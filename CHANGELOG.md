@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.0 — 2026-12-03
+
+22 exports more, 145 in all: the web library's components with no HorizonDesktop counterpart, for zgx at
+`b9e744d`.
+
+### Added
+
+- Inputs: `HzCombobox`, `HzInlineEdit`, `HzInlineSuggestion`, `HzShortcutInput`, `HzColorSwatchPicker`,
+  `HzPagination`, `HzCounter`.
+- Overlays, disclosure and busy states: `HzConfirmPopover`, `HzHoverCard`, `HzSelectionToolbar`, `HzContextTray`,
+  `HzCollapsible`, `HzLoader`, `HzSkeleton`.
+- Data and layout: `HzChangeTable`, `HzFilteredTable`, `HzMinimap`, `HzAgentLiveView`, `HzStack`, `HzInline`,
+  `HzDivider`, `HzScrollArea`.
+- `HzBadge`: `leading`, a node in the icon's place (the web Badge's children before the text, as the live view's
+  LIVE dot).
+- `HzTooltip.card(node, { side?, align?, offset?, delay? })`: `align` (default centred), `offset` (default 6) and
+  `delay` (ms, default the tooltip's); `HzHoverCard` is the finished card.
+- A story, web reference and test for every new component. `Portal` and `VisuallyHidden` have no component (README).
+
+### Changed
+
+- `HzCounter` replaces the three copies of the count bubble: `HzTabs`' counts, `HzDockBar`'s badges and
+  `HzProblemsList`'s counts draw through `HzCounter.render` (`count_bubble.luau` is gone).
+- The disclosure behind `HzErrorCard` (`link`) and `HzPropertyGrid` (`caps`) gains the web Collapsible's `default`
+  variant (a settings-row header), `meta` text at the header's end and `region`, whose space eases open and shut
+  (`horizon.duration.3`, nothing moving on mount, reload or under reduced motion); `HzCollapsible` draws through it.
+- Every web reference re-rendered in one run, so `docs/reference/manifest.json` lists every story.
+
 ## 0.2.0 — 2026-12-03
 
 101 exports more, 122 in all: HorizonDesktop's Shell, Navigation, Display, Feedback and data, Agent,
