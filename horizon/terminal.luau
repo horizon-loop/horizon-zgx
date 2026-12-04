@@ -13,7 +13,9 @@
 --
 -- `lines` is a list or a state of one; a state's rows are keyed by each
 -- line's `id` where it has one, else by position, so output appended to it
--- builds only the new rows. It's a styled view, as the native's is: zgx's
+-- builds only the new rows. `follow = true` keeps the newest output in
+-- view while the reader is at the bottom (zgx's scroll `follow`; the web's
+-- pane doesn't follow). It's a styled view, as the native's is: zgx's
 -- `ui.terminal` drives a live shell session, a host power (docs/Gaps.md).
 
 local control = require("@self/control")
@@ -30,6 +32,7 @@ export type Props = {
 	lines: any,
 	prompt: string?,
 	cwd: string?,
+	follow: boolean?,
 }
 
 local TONE = {
@@ -113,6 +116,7 @@ return ui.component(function(props: Props): Node
 	return ui.scroll {
 		role = "group",
 		label = "Terminal output",
+		follow = props.follow == true,
 		grow = 1,
 		min_h = 0,
 		px = "$horizon.space.12",

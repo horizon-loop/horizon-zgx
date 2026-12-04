@@ -24,9 +24,13 @@
 -- The panel: a `$horizon.shell.dock_panel.header` header (the title sm
 -- semibold 14 from its start, `actions` and a Hide button 8 from its end, 4
 -- apart), optional underline tabs (HzTabs), and a scrolling body (its
--- children). On its own it is a panel-coloured card (elevation 1, card
--- radius); inside an HzAppFrame slot it renders flush and the slot owns
--- that chrome. Hide calls `on_hide` and, in a frame, collapses the slot.
+-- children). `scrolls = false` makes the body a plain column its children
+-- fill (`grow`, `h_full`): for content that scrolls itself (a chat thread,
+-- a terminal), as the web's `h-full` children fill its body; a zgx scroll
+-- view's content is only as tall as its children make it. On its own it is
+-- a panel-coloured card (elevation 1, card radius); inside an HzAppFrame
+-- slot it renders flush and the slot owns that chrome. Hide calls
+-- `on_hide` and, in a frame, collapses the slot.
 
 local HzCounter = require("@self/counter")
 local HzIconButton = require("@self/icon_button")
@@ -65,6 +69,7 @@ export type PanelProps = {
 	default_active_tab: string?,
 	actions: (Node | { Node })?,
 	on_hide: (() -> ())?,
+	scrolls: boolean?,
 	[number]: Node,
 	children: { Node }?,
 }
@@ -351,7 +356,12 @@ local HzDockPanel = ui.component(function(props: PanelProps): Node
 	for _, child in props.children or {} do
 		table.insert(body, child)
 	end
-	table.insert(panel, ui.scroll(body))
+	if props.scrolls == false then
+		body.w_full = true
+		table.insert(panel, ui.column(body))
+	else
+		table.insert(panel, ui.scroll(body))
+	end
 	if frame == nil then
 		panel.overflow = "hidden"
 		panel.rounded = "$horizon.radius.card"

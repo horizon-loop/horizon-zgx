@@ -53,6 +53,9 @@ export type Props = {
 	on_close_submenu: (() -> ())?,
 	-- Names the panel node (`#id`).
 	id: string?,
+	-- Built in `HzMenu.popover`'s panel, which wears the tray: the tray
+	-- paints nothing of its own.
+	panel: boolean?,
 }
 
 type Row = {
@@ -218,6 +221,15 @@ end
 -- Whether a key is a character typeahead takes (no command modifiers).
 local function typed(e: KeyEvent): boolean
 	return #e.key == 1 and not (e.cmd or e.ctrl or e.alt or e.meta) and string.match(e.key, "%C") ~= nil
+end
+
+-- zgx's popover for a menu (HzDropdownMenu, hzContextMenu, a submenu): its
+-- own panel wears the tray (`hzDepth.panel`), as zgx shows it in a window
+-- of its own; build an `HzMenu { panel = true, … }` in it.
+function M.popover(props: { [any]: any }): Node
+	props.p = 0
+	props.w = "max-content"
+	return ui.popover(hzDepth.panel("tray", props))
 end
 
 local HzMenu
@@ -580,7 +592,7 @@ HzMenu = ui.component(function(props: Props): Node
 						justify = "center",
 						ui.show(
 							row.on :: any,
-							ui.div { w = 6, h = 6, rounded = "$radius.full", bg = "currentColor" }
+							ui.div { w = 6, h = 6, rounded = "$radius.full", bg = "$horizon.color.fg" }
 						),
 					}
 				)
@@ -641,21 +653,16 @@ HzMenu = ui.component(function(props: Props): Node
 						open_sub:set("")
 					end
 				end)
-				node = ui.popover {
+				node = M.popover {
 					open = sub_open,
 					anchor = node,
 					label = row.label,
 					autofocus = false,
 					placement = { side = "right", align = "start", offset = control.points("$horizon.space.4") },
-					p = 0,
-					w = "max-content",
-					bg = "$horizon.depth.clear",
-					border = 0,
-					rounded = 0,
-					shadow = false,
 					build = function(): Node
 						return HzMenu {
 							items = items,
+							panel = true,
 							highlights_first = sub_focus:peek(),
 							takes_focus = sub_focus:peek(),
 							on_dismiss = dismiss,
@@ -670,7 +677,8 @@ HzMenu = ui.component(function(props: Props): Node
 			table.insert(tray, node)
 		end
 	end
-	return ui.column(control.contain(hzDepth("tray", tray), { radius = "$horizon.radius.tray", inset = pad }))
+	local look = if props.panel then tray else hzDepth("tray", tray)
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = pad }))
 end)
 
 return setmetatable(M, {

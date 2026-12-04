@@ -7,7 +7,8 @@
 --       body… }
 --
 -- With `open` (a state) it is presented on zgx's `ui.modal` over Horizon's
--- scrim: right and left sheets full height, `horizon.sheet.width` wide;
+-- scrim: right and left sheets full height, `width` points wide (default
+-- `horizon.sheet.width`, the web's 420);
 -- bottom sheets full width and as tall as their content, at most
 -- `horizon.sheet.max` of the window. Escape, a click on the scrim and the
 -- close button dismiss it (`on_dismiss` is told) when `is_dismissible`;
@@ -44,6 +45,9 @@ export type Props = {
 	description: string?,
 	is_dismissible: boolean?,
 	on_dismiss: (() -> ())?,
+	-- Left and right sheets' width in points (web `width`); default
+	-- `horizon.sheet.width`.
+	width: number?,
 	footer: { Node }?,
 	[number]: Node,
 }
@@ -211,7 +215,7 @@ local Presented = ui.component(function(props: Props): Node
 	local dismissible = props.is_dismissible ~= false
 	local bottom = side == "bottom"
 	local inset = if style == "floating" then control.points("$horizon.space.16") else 0
-	local width = control.points("$horizon.sheet.width")
+	local width = props.width or control.points("$horizon.sheet.width")
 	local max = ui.theme.get("horizon.sheet.max") :: number
 	-- How far it travels: its own size and the inset past the edge.
 	local function travel(el: any): number

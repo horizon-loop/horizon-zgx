@@ -130,6 +130,8 @@ local List = ui.component(function(props: {
 	selection: any,
 	highlighted: any,
 	pick: (value: string) -> (),
+	-- In the popover's panel, which wears the tray (`hzDepth.panel`).
+	panel: boolean?,
 }): Node
 	local ordered = {}
 	local parts = groups(props.options)
@@ -305,7 +307,8 @@ local List = ui.component(function(props: {
 			table.insert(tray, ui.row(cells))
 		end
 	end
-	return ui.column(control.contain(hzDepth("tray", tray), { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	local look = if props.panel then tray else hzDepth("tray", tray)
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
 end)
 
 local HzSelect = ui.component(function(props: Props): Node
@@ -420,7 +423,7 @@ local HzSelect = ui.component(function(props: Props): Node
 	trigger.cursor = function(): string
 		return if is_disabled() then "not_allowed" else "default"
 	end
-	return ui.popover {
+	return ui.popover(hzDepth.panel("tray", {
 		open = open,
 		anchor = ui.row(trigger),
 		label = props.label or props.placeholder or "Options",
@@ -428,23 +431,20 @@ local HzSelect = ui.component(function(props: Props): Node
 		match_anchor_width = true,
 		placement = { side = "bottom", align = "start", offset = control.points("$horizon.space.6") },
 		p = 0,
-		bg = "$horizon.depth.clear",
-		border = 0,
-		rounded = 0,
-		shadow = false,
 		w = "max-content",
 		build = function(): Node
 			return List {
 				options = options,
 				selection = selection,
 				highlighted = highlighted,
+				panel = true,
 				pick = function(value: string)
 					selection:set(value)
 					open:set(false)
 				end,
 			}
 		end,
-	}
+	}))
 end)
 
 -- `HzSelect.List { options, selection, highlighted, pick }`: the open list

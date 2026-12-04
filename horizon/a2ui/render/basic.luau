@@ -108,8 +108,11 @@ end
 
 -- The web renderer's `Field`: the label, the input, and the failed checks'
 -- messages (joined with spaces) in the danger ink, as HzFormField draws
--- them; the messages follow the checks as the data changes.
-local function field(ctx, input: Node, label: (() -> string?)?): Node
+-- them; the messages follow the checks as the data changes. `outer` is the
+-- enclosing HzFormField's context (a HorizonUI FormField around a basic
+-- field without a label of its own): its label names the input, and its
+-- validation and `required` hold unless the field's own checks fail.
+local function field(ctx, input: Node, label: (() -> string?)?, outer: well.Context?): Node
 	local checks = ctx:checks()
 	local name = ctx:read("label")
 	local parts: { [any]: any } = {
@@ -121,10 +124,13 @@ local function field(ctx, input: Node, label: (() -> string?)?): Node
 			[well.CONTEXT] = {
 				validation = function(): string
 					local c = checks:get()
-					return if c ~= nil and not c.valid then "error" else "none"
+					if c ~= nil and not c.valid then
+						return "error"
+					end
+					return if outer then control.value(outer.validation) or "none" else "none"
 				end,
-				required = false,
-				label = if name ~= nil then F.to_text(name) else nil,
+				required = if outer then outer.required else false,
+				label = if name ~= nil then F.to_text(name) elseif outer then outer.label else nil,
 			},
 		},
 	}
@@ -574,6 +580,7 @@ register("Button", function(ctx): Node
 end)
 
 register("TextField", function(ctx): Node
+	local outer = ui.use_context(well.CONTEXT, nil)
 	return ctx:rebuild(shape(ctx, { "variant", "placeholder", "size", "mono", "clearable", "leading" }), function(): Node
 		local value = ctx:bind("value", { default = "" })
 		local validation = invalid(ctx)
@@ -600,7 +607,7 @@ register("TextField", function(ctx): Node
 				disabled = ctx:prop("disabled", false),
 			}
 		end
-		return field(ctx, input, ctx:text("label"))
+		return field(ctx, input, ctx:text("label"), outer)
 	end)
 end)
 
@@ -662,6 +669,7 @@ local function option_state(value, option: string, multiple: boolean)
 end
 
 register("ChoicePicker", function(ctx): Node
+	local outer = ui.use_context(well.CONTEXT, nil)
 	local filter = ui.use_state("")
 	local function look(): string
 		local node = ctx.node:get()
@@ -736,7 +744,7 @@ register("ChoicePicker", function(ctx): Node
 		table.insert(content, HzField { placeholder = "Filter", text = filter, icon = "search", size = "sm" })
 	end
 	table.insert(content, body)
-	return field(ctx, ui.column(content), ctx:text("label"))
+	return field(ctx, ui.column(content), ctx:text("label"), outer)
 end)
 
 register("Slider", function(ctx): Node

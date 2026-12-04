@@ -314,6 +314,32 @@ function M.apply(kind: Kind, props: { [any]: any }?): { [any]: any }
 	return out
 end
 
+-- `kind`'s material for a panel zgx anchors (`ui.popover`'s own props: a
+-- menu, a select's list, a popover), added to `props` as `M.apply` does,
+-- with no border. zgx shows such a panel in a window of its own, cut to the
+-- panel's box and its own shadow: a material drawn inside a clear panel
+-- leaves the window's square corners and its shadow, clipped at the
+-- window's edge, showing. A gradient fill goes flat, its bottom stop (a
+-- popup's renderer at b9e744d draws a static fill shader only from the
+-- frame after it opens, and a still popup draws no other).
+function M.panel(kind: Kind, props: { [any]: any }?): { [any]: any }
+	local out = props or {}
+	local recipe = M.recipe(kind)
+	if recipe.bg_shader and out.bg == nil then
+		local stops = recipe.shader_params
+		out.bg = stops[#stops]
+	end
+	if out.border == nil then
+		out.border = 0
+	end
+	for key, value in recipe do
+		if out[key] == nil and key ~= "bg_shader" and key ~= "shader_params" and key ~= "shader_clock" then
+			out[key] = if NUMERIC[key] then control.points(value) else value
+		end
+	end
+	return out
+end
+
 -- `hzDepth(kind, props)` is `M.apply`.
 return setmetatable(M, {
 	__call = function(_, kind: Kind, props: { [any]: any }?)

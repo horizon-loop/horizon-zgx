@@ -275,7 +275,7 @@ return ui.component(function(props: Props): Node
 		end,
 	}, false))
 
-	local tray = ui.popover {
+	local tray = ui.popover(hzDepth.panel("tray", {
 		open = open,
 		on_close = function()
 			dismissed:set(true)
@@ -285,10 +285,6 @@ return ui.component(function(props: Props): Node
 		anchor = input,
 		role = "listbox",
 		p = "$horizon.space.8",
-		rounded = "$horizon.radius.tray",
-		bg = "$horizon.gradient.tray.bottom",
-		shadow = "$horizon.shadow.tray",
-		inset_shadow = "$horizon.inset.tray",
 		ui.column {
 			ui.each(offered, function(s: string, i: number): Node
 				return option(s, i)
@@ -296,7 +292,7 @@ return ui.component(function(props: Props): Node
 				return s
 			end }),
 		},
-	}
+	}))
 
 	return ui.row(well.apply({
 		flex_wrap = true,

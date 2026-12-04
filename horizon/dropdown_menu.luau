@@ -40,23 +40,6 @@ export type Props = {
 	trigger: ((toggle: () -> ()) -> Node)?,
 }
 
--- The popover's own panel stays out of sight: the menu is the tray.
-local CLEAR = {
-	p = 0,
-	w = "max-content",
-	bg = "$horizon.depth.clear",
-	border = 0,
-	rounded = 0,
-	shadow = false,
-}
-
-local function popover(props: { [string]: any }): Node
-	for k, v in CLEAR do
-		props[k] = v
-	end
-	return ui.popover(props)
-end
-
 -- `node` with the menu hung on it (native `.hzDropdownMenu`).
 local Attached = ui.component(function(props: { node: Node, options: Options }): Node
 	local opts = props.options
@@ -80,7 +63,7 @@ local Attached = ui.component(function(props: { node: Node, options: Options }):
 		on_press = function()
 			by_keyboard:set(false)
 		end,
-		popover {
+		HzMenu.popover {
 			open = open,
 			anchor = props.node,
 			label = "Menu",
@@ -94,6 +77,7 @@ local Attached = ui.component(function(props: { node: Node, options: Options }):
 			build = function(): Node
 				return HzMenu {
 					items = opts.items,
+					panel = true,
 					highlights_first = by_keyboard:peek(),
 					on_dismiss = function()
 						open:set(false)
@@ -146,7 +130,7 @@ local Context = ui.component(function(props: {
 			return nil
 		end,
 		props.node,
-		popover {
+		HzMenu.popover {
 			open = open,
 			label = "Context menu",
 			autofocus = false,
@@ -167,6 +151,7 @@ local Context = ui.component(function(props: {
 			build = function(): Node
 				return HzMenu {
 					items = props.items,
+					panel = true,
 					on_dismiss = function()
 						open:set(false)
 					end,

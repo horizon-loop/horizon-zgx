@@ -1,0 +1,11 @@
+{
+	"title": "Apollo IDE",
+	"width": 1440,
+	"height": 900,
+	"min_width": 1024,
+	"min_height": 640,
+	"titlebar": "inset",
+	"traffic_lights": { "x": 11, "y": 15 },
+	"app_id": "horizon-zgx-ide",
+	"packages": { "horizon": "../../horizon" }
+}

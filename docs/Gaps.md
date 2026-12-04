@@ -31,6 +31,18 @@ backticks in the first cell) with the cause.
   no script calls after settling).
 - **Upstream:** `Field::same` should compare a `ShaderParam`'s slot.
 
+### A tray in a popup window is flat
+
+- **Web:** an open menu, select list or suggestion list is the `hz-tray` gradient (`--hz-gradient-tray`).
+- **zgx:** a menu, popover, tooltip or hover card shows in an OS window of its own, as big as its panel and the
+  panel's own shadow (a child's shadow is cut at the panel's edge). Its renderer draws a static fill shader only from
+  the frame after the popup opens, and a still popup draws no other: the gradient is missing until the pointer moves
+  over it.
+- **Here:** zgx's panel itself wears the tray (`hzDepth.panel`): its corner, shadow and lit edge, and a flat fill of
+  the gradient's bottom stop (`$horizon.gradient.tray.bottom`, 3 to 4% darker than the top stop); the menu or list
+  inside paints nothing of its own (`panel = true`). Mocks and stories, drawn in the window, keep the gradient.
+- **Upstream:** draw a fill shader in a popup's first frame (or repaint once its pipeline is ready).
+
 ### Hover and press can't restyle a fill shader
 
 - **Web:** `hz-key` tints its face on hover (the hover colour over the key gradient) and sinks on press (key-down

@@ -120,6 +120,8 @@ export type ListProps = {
 	query: string?,
 	selection: any,
 	active: any,
+	-- In the popover's panel, which wears the tray (`hzDepth.panel`).
+	panel: boolean?,
 	empty_text: string?,
 	pick: ((value: string) -> ())?,
 	min_w: any?,
@@ -238,7 +240,8 @@ local List = ui.component(function(props: ListProps): Node
 			table.insert(tray, node)
 		end
 	end
-	return ui.column(control.contain(hzDepth("tray", tray), { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	local look = if props.panel then tray else hzDepth("tray", tray)
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
 end)
 
 local HzCombobox = ui.component(function(props: Props): Node
@@ -422,7 +425,7 @@ local HzCombobox = ui.component(function(props: Props): Node
 	}
 
 	local anchor = ui.input(field)
-	local tray = ui.popover {
+	local tray = ui.popover(hzDepth.panel("tray", {
 		-- (Never set while disabled: every opener checks.)
 		open = open,
 		on_close = function()
@@ -432,10 +435,6 @@ local HzCombobox = ui.component(function(props: Props): Node
 		anchor = anchor,
 		label = props.label or "Suggestions",
 		p = 0,
-		bg = "$horizon.depth.clear",
-		border = 0,
-		rounded = 0,
-		shadow = false,
 		w = "max-content",
 		build = function(): Node
 			-- (One keyed entry: a new query builds the rows anew.)
@@ -451,6 +450,7 @@ local HzCombobox = ui.component(function(props: Props): Node
 					empty_text = props.empty_text,
 					pick = pick,
 					min_w = box.width,
+					panel = true,
 				}
 			end, {
 				key = function(item: { query: string }): string
@@ -458,7 +458,7 @@ local HzCombobox = ui.component(function(props: Props): Node
 				end,
 			})
 		end,
-	}
+	}))
 
 	return ui.row(well.apply({
 		ref = box,

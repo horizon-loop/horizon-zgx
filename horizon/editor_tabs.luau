@@ -16,8 +16,11 @@
 -- `{ id, label, kind?, is_dirty?, is_pinned?, is_preview? }`; `kind` is an
 -- HzFileIcon kind, from the label's extension when nil. `active` is a state
 -- of the selected id (or `default_active`, else the first tab). Without
--- `on_close` nothing closes (no close buttons, no keys). `actions` (a node
--- or a list) sits after the strip, 2 apart.
+-- `on_close` nothing closes (no close buttons, no keys). With
+-- `on_reorder(from, to)` (positions from 1, `to` where the tab ends up) a
+-- tab can be dragged to a new place, or moved with Alt and the arrow keys
+-- (zgx's `ui.each` `reorder`); the caller moves its `tabs`. `actions` (a
+-- node or a list) sits after the strip, 2 apart.
 --
 -- Too many tabs scroll sideways, fading 20 points at a clipped end. One
 -- Tab stop: Left and Right move focus between tabs (focus scrolls the tab
@@ -44,6 +47,7 @@ export type Props = {
 	active: any?,
 	default_active: string?,
 	on_close: ((id: string) -> ())?,
+	on_reorder: ((from: number, to: number) -> ())?,
 	actions: (Node | { Node })?,
 }
 
@@ -324,6 +328,10 @@ local HzEditorTabs = ui.component(function(props: Props): Node
 			ui.each(tabs, build, {
 				key = function(t: Tab): string
 					return t.id
+				end,
+				reorder = props.on_reorder,
+				item_label = function(t: Tab): string
+					return t.label
 				end,
 			}),
 		},

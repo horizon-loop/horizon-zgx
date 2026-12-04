@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Added
+
+- `samples/ide`: the IDE from horizonui.dev's hero as a zgx app (tree, editable tabs, panels, a scripted Apollo
+  streaming A2UI surfaces and answering their actions, Review changes, ⌘K, settings, themes), with its tests and an
+  idle check (`harness/tests/ide_sample.rs`).
+- HzDockPanel `scrolls = false`: a body its children fill (a chat thread, a terminal), where the scrolling body left
+  them as tall as their content.
+- HzTerminal `follow`: keeps the newest output in view while at the bottom.
+- HzEditorTabs `on_reorder(from, to)`: tabs drag to a new place (zgx's `ui.each` `reorder`).
+- HzSheet `width` (the web's), for left and right sheets.
+- `hzDepth.panel(kind, props)`: a material for the panel zgx anchors (`ui.popover`'s own props); `HzMenu.popover`,
+  and `panel = true` on HzMenu, HzSelect.List and HzCombobox.List for a tray built in such a panel.
+
+### Fixed
+
+- A2UI: a basic TextField or ChoicePicker inside a HorizonUI FormField lost the form field's label (its accessible
+  name), validation and `required`: its own field context replaced the form field's.
+- Menus, select lists and suggestion lists (HzDropdownMenu, hzContextMenu, submenus, HzSplitButton, HzRunControl,
+  HzSelect, HzCombobox, HzTagInput) showed square dark corners and a dark band in the running app: zgx shows the
+  panel in an OS window of its own, and the library drew the tray inside a clear panel, so the window's corners held
+  the tray's shadow, cut at the window's edge, and its first frame lacked the tray's fill. zgx's panel now wears the
+  tray itself (docs/Gaps.md, "A tray in a popup window is flat"); the headless shots, drawing panels in the window,
+  never showed it.
+- HzMenu radio rows drew no dot (`bg = "currentColor"` paints nothing in zgx), so HzRunControl's menu didn't mark
+  the current configuration.
+
 ### Changed
 
 - A2UI DateTimeInput shows the locale's short date and time as Chromium's input does (`24.12.2026`,
