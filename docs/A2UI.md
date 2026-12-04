@@ -1,6 +1,6 @@
 # A2UI in horizon-zgx
 
-`horizon.a2ui` renders A2UI 1.0 surfaces with horizon-zgx components (v0.4.0, zgx `b9e744d`). API:
+`horizon.a2ui` renders A2UI 1.0 surfaces with horizon-zgx components (v0.4.1, zgx `b9e744d`). API:
 [horizon/a2ui/API.md](../horizon/a2ui/API.md).
 
 ## What is supported
