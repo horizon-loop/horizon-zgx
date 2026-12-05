@@ -17,12 +17,30 @@
 --          default the `horizon` package's `themes/` (a host listing the
 --          library as a package), else `horizon/themes/` in the app's
 --          directory (the library vendored into it).
+--   glass  true: floating panels (menus, lists, popovers, tooltips, hover
+--          cards) and dialogs, sheets and the command palette are frosted
+--          glass (hzDepth.glass): a prototype, off by default; left out,
+--          the switch stays as it is. `HzTheme.glass(on)` flips it at run
+--          time.
+--   window_glass  true: the window has the platform's glass behind it
+--          (zgx.json `"glass": true`) and its own surfaces (canvas, the
+--          frame's panels, sidebars, docks; the editor area, solid by
+--          default) go translucent over it (hzDepth.glass_fill, `pane` and
+--          `editor`); off by default. `HzTheme.window_glass(on)` at run
+--          time.
 
+local hzDepth = require("@self/depth")
 local tokens = require("@self/tokens")
 
 export type Scheme = "dark" | "light"
 export type Fonts = "horizon" | "geist"
-export type Options = { fonts: Fonts?, wear: boolean?, themes: string? }
+export type Options = {
+	fonts: Fonts?,
+	wear: boolean?,
+	themes: string?,
+	glass: boolean?,
+	window_glass: boolean?,
+}
 
 local NAMES = { dark = "horizon-dark", light = "horizon-light" }
 
@@ -187,6 +205,63 @@ function M.setup(options: Options?)
 	if opts.wear then
 		ui.theme.follow_system(NAMES)
 	end
+	if opts.glass ~= nil then
+		M.glass(opts.glass)
+	end
+	if opts.window_glass ~= nil then
+		M.window_glass(opts.window_glass)
+	end
+end
+
+-- The glass switch (`horizon.glass`, a shared state): `HzTheme.glass(true)`
+-- frosts the panels, `false` makes them solid again; with no argument it
+-- only returns the state (to read, or to bind a switch to).
+function M.glass(on: boolean?): any
+	local state = hzDepth.glass_state
+	if on ~= nil then
+		state:set(on == true)
+	end
+	return state
+end
+
+-- The window glass switch (`horizon.window_glass`, a shared state): turn it
+-- on only where the window has glass behind it (zgx.json `"glass": true`),
+-- or what shows through the translucent surfaces is the desktop, unblurred.
+-- With no argument it only returns the state.
+function M.window_glass(on: boolean?): any
+	local state = hzDepth.window_glass_state
+	if on ~= nil then
+		state:set(on == true)
+	end
+	return state
+end
+
+export type GlassTuning = {
+	popup: (number | false)?,
+	window: (number | false)?,
+	pane: (number | false)?,
+	editor: (number | false)?,
+	blur: (number | false)?,
+}
+
+-- The glass's tuning, the prototype's tool: `popup` (menus, lists,
+-- popovers, tooltips), `window` (dialogs, sheets, the palette), `pane`
+-- (the window's surfaces under window glass) and `editor` (the frame's
+-- editor area) the fill's alpha (0 to 1, of the solid fill), `blur` the
+-- backdrop blur in points; `false` goes back to the generated value, a key
+-- left out stays. Open panels follow. Returns the shared states
+-- (`horizon.glass.alpha_popup`, `.alpha_window`, `.alpha_pane`,
+-- `.alpha_editor`, `.blur`); `hzDepth.glass_alpha(group)` and
+-- `hzDepth.glass_blur()` read what is in force.
+function M.glass_alpha(tuning: GlassTuning?): { [string]: any }
+	local states = hzDepth.glass_tuning
+	for key, value in tuning or {} do
+		local state = states[key]
+		assert(state, `HzTheme.glass_alpha: {key} is popup, window, pane, editor or blur`)
+		assert(value == false or type(value) == "number", `HzTheme.glass_alpha: {key} is a number or false`)
+		state:set(value)
+	end
+	return states
 end
 
 -- `HzTheme { theme = "dark" | "light", child… }`: its children in that

@@ -11,7 +11,7 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 146 exports of v0.4.1 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+The 146 exports of v0.4.2 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
 [CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
 against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
 `control`, `tokens` and `a2ui` (below).
@@ -288,7 +288,24 @@ return horizon.HzTheme { -- a subtree in Horizon's light theme
 `HzTheme.setup` declares every `horizon.*` token with Horizon's desktop values, following the window's dark or light
 scheme; Horizon's colours don't change with the palette an app wears. Options: `wear = true` makes the window wear
 `horizon-dark`/`horizon-light` (a standalone app); `fonts` picks the families (above); `themes` says where the theme
-files are if not in the `horizon` package or `horizon/themes/`.
+files are if not in the `horizon` package or `horizon/themes/`; `glass = true` frosts the floating panels (below).
+
+**Glass (a prototype, off by default).** `HzTheme.setup { glass = true }`, or `HzTheme.glass(on)` at run time (it
+returns the switch, the shared state `horizon.glass`, to bind a switch to), makes menus, dropdowns, context menus
+and submenus, select, combobox and tag-input lists, popovers, tooltips, hover cards and the model picker frosted
+glass, as macOS's menus are, and dialogs, sheets and the command palette too: each panel's fill goes translucent
+(`horizon.glass.*`: a popup's solid fill at 50% in dark, 60% in light, over AppKit's material; a dialog's, sheet's
+or the palette's at 80% and 84%, with no material behind) and zgx blurs what is behind it (AppKit's material
+behind a popup on macOS, acrylic on Windows 11; elsewhere, and inside the window, the panel's `backdrop_blur`,
+`horizon.blur.panel`). With the system's Reduce transparency on the panels stay solid. Off, every panel is as
+before. `samples/ide` turns it on (Settings ▸ Appearance ▸ Glass panels); docs/Gaps.md says what zgx can't do yet.
+
+**Window glass (a prototype, off by default).** For a window with the platform's glass behind it (zgx.json
+`"glass": true`), `HzTheme.setup { window_glass = true }` or `HzTheme.window_glass(on)` makes the window's own
+surfaces translucent over it: the canvas (under the title and status bars), the frame's panels, sidebars and docks
+(`horizon.glass.canvas`, `.pane`: 60% dark, 65% light) and the editor area (`.editor`, solid by default); what lies
+flush in a pane (a chat thread, a terminal, a problems list) paints nothing of its own. No backdrop blur: the window's
+material blurs. Reduce transparency keeps them solid; `HzTheme.glass_alpha { pane, editor }` tunes them.
 
 ### In Zeron's app (Apollo)
 

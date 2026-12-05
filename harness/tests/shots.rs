@@ -8,6 +8,8 @@
 //! `HZ_SHOTS_FILTER`: only the stories whose ids hold this text, a
 //! comma-separated list of them (`depth,button`).
 //! `HZ_SHOTS_SCALE`: pixels a point (default 2, as the references).
+//! `HZ_SHOTS_GLASS`: set, the stories with the glass prototype on
+//! (`horizon.glass`); give them an `HZ_SHOTS_OUT` of their own.
 
 use std::path::PathBuf;
 

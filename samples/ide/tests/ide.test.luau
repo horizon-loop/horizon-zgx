@@ -2,7 +2,8 @@
 -- tree into a tab, takes typing, saves and closes; tabs reorder; Apollo
 -- answers a prompt with a streamed A2UI surface, the surface's action
 -- reaches Apollo and gets an answer, and then Apollo is idle; a hunk
--- accepted in Review changes lands in the file.
+-- accepted in Review changes lands in the file; Settings turns glass
+-- panels off and on.
 
 local SHIP = "Ship the checkout fix to production."
 
@@ -124,4 +125,48 @@ test("ide: accepting a hunk in Review changes edits the file", function()
 	app:frames(10)
 	expect(app:text("#editor-invoice")).to_contain("?: throw MissingRateException")
 	expect(app:has('role:tab "InvoiceService.kt, unsaved changes"')).to_be(true)
+end)
+
+test("ide: glass panels are on, and Settings turns them off and on", function()
+	local app = ide()
+	app:frames(2)
+	expect(app:state("horizon.glass")).to_be(true)
+	app:command("ide.settings")
+	app:frames(2)
+	app:click('role:switch "Glass panels"')
+	-- A draft until applied.
+	expect(app:state("horizon.glass")).to_be(true)
+	app:click('role:button "Apply"')
+	app:frames(2)
+	expect(app:state("horizon.glass")).to_be(false)
+	app:click('role:switch "Glass panels"')
+	app:click('role:button "Apply"')
+	app:frames(2)
+	expect(app:state("horizon.glass")).to_be(true)
+end)
+
+test("ide: the glass controls tune the alphas, copy the values and hide", function()
+	local app = ide()
+	app:frames(2)
+	expect(app:state("glass_bar.open")).to_be(false)
+	app:command("ide.glass")
+	app:frames(2)
+	expect(app:has('role:group "Glass controls"')).to_be(true)
+	expect(app:state("horizon.glass.alpha_popup")).to_be(false)
+	app:click('role:slider "Popup translucency"')
+	app:key("ArrowLeft")
+	local tuned = app:state("horizon.glass.alpha_popup")
+	expect(type(tuned)).to_be("number")
+	app:click('role:button "Copy values"')
+	local copied = app:clipboard()
+	expect(copied).to_contain("GLASS_ALPHA = {")
+	expect(copied).to_contain(string.format("%.2f", tuned))
+	expect(copied).to_contain("GLASS_BLUR = 6")
+	expect(copied).to_contain('"pane": {')
+	app:click('role:button "Reset"')
+	expect(app:state("horizon.glass.alpha_popup")).to_be(false)
+	app:command("ide.glass")
+	app:frames(2)
+	expect(app:state("glass_bar.open")).to_be(false)
+	expect(string.find(app:tree('role:group "Glass controls"'), " hidden", 1, true) ~= nil).to_be(true)
 end)

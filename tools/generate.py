@@ -16,7 +16,8 @@ Writes:
   horizon/themes/horizon-light.json   scheme-dependent `horizon.*` token, for `theme = "horizon-…"` scopes
 
 `--check` fails if any output is stale. No value is typed by hand: everything below comes from the web sources,
-except the names of the zgx tokens and which Horizon token each standard zgx token takes.
+except the names of the zgx tokens and which Horizon token each standard zgx token takes, and the glass
+prototype's alphas and blur (`GLASS_*`: the web has no glass; tuned by eye, contrast asserted).
 """
 import argparse
 import importlib.util
@@ -470,7 +471,117 @@ def scheme_tokens(gen, d, theme):
         assert angle == 180 and len(stops) == 2 and stops[0][1] == 0 and stops[1][1] == 1, \
             f"gradient {n}: only top-to-bottom two-stop gradients are mapped"
         gradient[name(n)] = {"top": hex_color(gen, stops[0][0]), "bottom": hex_color(gen, stops[1][0])}
-    return {"color": color, "shadow": shadow, "inset": inset, "gradient": gradient}
+    return {"color": color, "shadow": shadow, "inset": inset, "gradient": gradient,
+            "glass": glass_tokens(color, gradient, theme)}
+
+
+# --- Glass prototype (opt-in: HzTheme.setup { glass = true }, HzTheme.glass(on); off by default). Panels'
+# translucent fills (`horizon.glass.*`), each its solid fill at an alpha. The web has no glass: the alphas are the
+# prototype's own, tuned by eye, two sets:
+#   popup   panels zgx shows in a window of their own (menus, lists, popovers, tooltips): AppKit's material lies
+#           behind them on macOS (Menu under a menu, Popover otherwise), itself a tinted blur that lets about a
+#           third of what is behind through, so the fill over it is light;
+#   window  panels inside the window (dialogs, sheets, the command palette): nothing behind them but zgx's
+#           `backdrop_blur` (`horizon.blur.panel`) of the app, so the fill holds more;
+#   pane    with window glass (HzTheme.window_glass: zgx.json `"glass": true`), the window's own surfaces (the
+#           canvas under the title and status bars, the frame's panels, sidebars, docks) over the window's
+#           material, zgx's `Glass::default()`: AppKit's HUD window material, which lets about half of the
+#           desktop through (`WINDOW_MATERIAL`); a panel lies on the canvas, so the two alphas stack there (at
+#           0.6, a panel is 0.84 opaque);
+#   editor  the frame's editor area, over the canvas: solid by default, for reading.
+# `glass_tokens` asserts each fill keeps body and secondary text (fg, fg_muted; a tooltip's ink) at 4.5:1 or more
+# over a busy backdrop (the scheme's ink half over its canvas, what a blur makes of dense text): a window panel's
+# fill directly over it, a popup's over each AppKit material over it, a pane's over the window material over it.
+# The materials (`APPKIT_MATERIAL`, `WINDOW_MATERIAL`) were measured on macOS 15.7: an NSVisualEffectView
+# (behind-window, active, zgx's settings) in each appearance over flat greys 0-255, sampled sRGB-encoded; each
+# channel is about `lift + pass * behind` (0-255; fits within 2 of the samples, light Menu's within 5, clipping at
+# its 227 over white). Windows 11's acrylic passes far more (zgx's `blur_pass` 831/1000) and Linux has none: popups
+# there are more see-through than this models. `GLASS_BLUR` is small: a wide blur of a light window averages it to
+# white, and the panel then reads solid. ---
+GLASS_ALPHA = {
+    "popup": {"dark": 0.50, "light": 0.60},
+    "window": {"dark": 0.80, "light": 0.84},
+    "pane": {"dark": 0.60, "light": 0.65},
+    "editor": {"dark": 1.0, "light": 1.0},
+}
+APPKIT_MATERIAL = {
+    "dark": {"menu": (30.1, 0.273), "popover": (27.0, 0.367)},
+    "light": {"menu": (172.2, 0.232), "popover": (143.7, 0.354)},
+}
+WINDOW_MATERIAL = {"dark": (19.3, 0.557), "light": (114.9, 0.476)}
+GLASS_BLUR = 6
+GLASS_CONTRAST = 4.5
+
+
+def rgba(hex_text):
+    h = hex_text.lstrip("#")
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4, 6)]
+
+
+def luminance(rgb):
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb[:3]]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def over(top, bottom):
+    """`top` (straight alpha) composited over an opaque `bottom`."""
+    a = top[3]
+    return [top[i] * a + bottom[i] * (1 - a) for i in range(3)] + [1.0]
+
+
+def material(theme, kind, behind):
+    """AppKit's `kind` material (`APPKIT_MATERIAL`, or `"window"`: `WINDOW_MATERIAL`) over an opaque `behind`."""
+    lift, pass_ = WINDOW_MATERIAL[theme] if kind == "window" else APPKIT_MATERIAL[theme][kind]
+    return [min(1.0, lift / 255 + pass_ * c) for c in behind[:3]] + [1.0]
+
+
+def glass_tokens(color, gradient, theme):
+    """`horizon.glass.*`. Popup: tray (menus, lists: the tray's flat bottom stop), overlay (popovers, hover cards),
+    tooltip. Window: dialog (dialogs, sheets), panel (a dialog's footer), palette (the command palette's tray). Pane:
+    canvas (the window's), pane (a frame's panel, a sidebar, a dock), editor (the frame's editor area)."""
+    surfaces = {
+        "tray": ("popup", gradient["tray"]["bottom"]),
+        "overlay": ("popup", color["overlay"]),
+        "tooltip": ("popup", color["tooltip"]),
+        "dialog": ("window", color["dialog"]),
+        "panel": ("window", color["panel"]),
+        "palette": ("window", gradient["tray"]["bottom"]),
+        "canvas": ("pane", color["canvas"]),
+        "pane": ("pane", color["panel"]),
+        "editor": ("editor", color["surface"]),
+    }
+    busy = over([*rgba(color["fg"])[:3], 0.5], rgba(color["canvas"]))
+    # A pane's backdrop: the window material over the busy desktop, and the glass canvas over that.
+    behind_window = material(theme, "window", busy)
+    canvas = rgba(color["canvas"])
+    canvas[3] *= GLASS_ALPHA["pane"][theme]
+    on_canvas = over(canvas, behind_window)
+    out = {}
+    for n, (where, hex_text) in surfaces.items():
+        fill = rgba(hex_text)
+        fill[3] *= GLASS_ALPHA[where][theme]
+        if where == "popup":
+            backdrops = {k: material(theme, k, busy) for k in APPKIT_MATERIAL[theme]}
+        elif where == "window":
+            backdrops = {"blur": busy}
+        elif n == "canvas":
+            backdrops = {"window material": behind_window}
+        else:
+            backdrops = {"canvas over the window material": on_canvas}
+        inks = ("tooltip_fg",) if n == "tooltip" else ("fg", "fg_muted")
+        for under, backdrop in backdrops.items():
+            seen = over(fill, backdrop)
+            for ink in inks:
+                ratio = contrast(rgba(color[ink]), seen)
+                assert ratio >= GLASS_CONTRAST, \
+                    f"glass {theme} {n}: {ink} at {ratio:.2f}:1 over a busy backdrop ({under})"
+        out[n] = hex_text[:7] + f"{round(fill[3] * 255):02x}"
+    return out
 
 
 def focus_ring(web):
@@ -814,6 +925,8 @@ def metric_tokens(d):
         "ease": {name(n): "cubicBezier(" + ", ".join(num(x) for x in v) + ")" for n, v in d["easing"].items()},
         "focus": d["focus"],
         "press": {"y": d["press"]},
+        "blur": {"panel": GLASS_BLUR},  # Glass prototype: a glass panel's backdrop_blur
+        "glass_alpha": GLASS_ALPHA,  # Glass prototype: the alphas, for run-time tuning (hzDepth.glass_alpha)
         **d["composite"],  # Composite step
         **d["controls"],  # Controls step
         **d["display"],  # Display step (ZgxDisplay)
@@ -868,6 +981,9 @@ def tokens_luau(gen, d):
          "--   text.<step>.size/.line/.tight/.wide/.caps  type scale; tracking in points for that step",
          "--   weight.*, duration.* (ms), ease.* (anime.js cubicBezier)",
          "--   focus.width/.offset  the web's hz-focus-ring outline; press.y  how far a pressed keycap sinks",
+         "--   glass.*            the glass prototype's translucent panel fills (HzTheme.setup { glass = true }),",
+         "--                      per scheme; blur.panel  their backdrop_blur where the system has no material;",
+         "--                      glass_alpha.<popup|window>.<dark|light>  the alphas they are made at",
          "",
          "local M = {}",
          "",

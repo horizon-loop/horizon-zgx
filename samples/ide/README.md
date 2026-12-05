@@ -36,8 +36,21 @@ system's faces stand in until they load.
 - **Review changes** (Apollo's header, ⌘⇧R): accept a hunk and it lands in the file's buffer. Then **Run** (title
   bar's ▷, ⌃R): the build fails while `post()` reads `rates[…]`, the missing-rate test fails until `post()` throws.
   **Issues** lists what the buffers and the last run show; a problem opens its line; the lightbulb applies the fix.
-- **⌘K:** files, functions and actions. **⌘,** settings (theme, editor font size, Apollo's model and pace).
-  **⌘⇧L** or the status bar switches dark and light.
+- **⌘K:** files, functions and actions. **⌘,** settings (theme, glass panels, editor font size, Apollo's model and
+  pace). **⌘⇧L** or the status bar switches dark and light.
+- **Glass panels** (Settings ▸ Appearance, on here): horizon's glass prototype. The run configurations' menu, the
+  tab strip's context menu, Settings' model list, tooltips, ⌘K, Settings and Review changes frost what is behind
+  them (AppKit's material behind menus and tooltips on macOS); turn it off and Apply to compare with solid panels.
+- **Glass controls** (hidden at first; the editor's bottom right, clear of the Apollo and Run panels; ⌥⌘G, ⌘K
+  "Toggle glass controls" or the status bar's Glass item shows and hides them, the chevron folds them): Glass on/off,
+  Popup translucency and Dialog translucency (0% solid, up to 80%) and Blur (0–16) sliders; Window glass on/off,
+  Pane translucency (canvas, title and status bars, Files, Run, Apollo) and Editor translucency (0–90%, the editor
+  0% by default). Open panels follow at once; muted text's contrast over AppKit's measured materials
+  (warning-coloured under 4.5:1), Reset, and Copy values: the `GLASS_ALPHA` / `GLASS_BLUR` lines (alphas, 1 −
+  translucency) for `tools/generate.py` (picks are per scheme, as the generator's alphas are; switch dark and light
+  to tune each).
+- **Glass window:** `zgx.json` gives the window the platform's glass (`"glass": true`), so with window glass on the
+  desktop shows through the panes, blurred.
 
 ## Layout
 

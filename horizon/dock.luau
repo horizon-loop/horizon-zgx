@@ -365,7 +365,7 @@ local HzDockPanel = ui.component(function(props: PanelProps): Node
 	if frame == nil then
 		panel.overflow = "hidden"
 		panel.rounded = "$horizon.radius.card"
-		panel.bg = "$horizon.color.panel"
+		panel.bg = hzDepth.glass_fill("$horizon.color.panel", "$horizon.glass.pane")
 		panel.shadow = "$horizon.shadow.elevation1"
 		panel.inset_shadow = "$horizon.inset.elevation1"
 	end

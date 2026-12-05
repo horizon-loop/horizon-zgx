@@ -88,7 +88,8 @@ local function editor(id: string): Node
 		px = "$horizon.space.10",
 		py = "$horizon.space.10",
 		rounded = 0,
-		bg = "$horizon.color.surface",
+		-- Flush in the frame's editor area (its glass under window glass).
+		bg = horizon.hzDepth.pane_clear("$horizon.color.surface"),
 		color = "$horizon.color.fg",
 		caret_color = "$horizon.color.fg",
 		current_line = "$horizon.color.caret_row",

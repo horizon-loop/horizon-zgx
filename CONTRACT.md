@@ -112,6 +112,7 @@ All declared by `horizon/tokens.luau` (generated: never edit it; `python3 tools/
 | `horizon.duration.*`, `horizon.ease.*` | `1 120 2 180 3 260 press 90` ms; `out in_out spring` (anime.js `cubicBezier`) |
 | `horizon.focus.*`, `horizon.press.*` | `width offset` of the focus ring; `y`, how far a pressed key sinks |
 | `horizon.depth.*` | derived recipe colours declared in `theme.luau` (`key_hover.top/.bottom`) |
+| `horizon.glass.*`, `horizon.blur.*`, `horizon.glass_alpha.*` | the glass prototype's translucent fills (popups `tray overlay tooltip`, in-window `dialog panel palette`, under window glass `canvas pane editor`, per scheme), their `backdrop_blur` (`panel` 6) and the alphas they're made at (`<popup|window|pane|editor>.<dark|light>`): use them through `hzDepth.glass`, `hzDepth.glass_fill`, `hzDepth.pane_clear` |
 
 The type scale is the desktop's; where horizon-native's mobile component uses a mobile size, take the nearest
 desktop token (the table below says which) and never a number.

@@ -39,8 +39,10 @@ export type Props = {
 	[number]: Node,
 }
 
--- The panel's look (web `bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 p-3 text-hz-md`).
+-- The panel's look (web `bg-hz-overlay text-hz-fg rounded-hz-card shadow-hz-3 p-3 text-hz-md`),
+-- glass while it is on (`hzDepth.glass`).
 local function look(props: { width: any?, padding: string? }, out: { [any]: any }): { [any]: any }
+	hzDepth.glass(out, "$horizon.color.overlay", "$horizon.glass.overlay")
 	hzDepth("popover", out)
 	out.p = props.padding or "$horizon.space.12"
 	if props.width ~= false then
@@ -86,7 +88,7 @@ local Panel = ui.component(function(props: { width: any?, padding: string?, arro
 					code = ARROW[arrow],
 					w = "$horizon.popover.arrow_w",
 					h = "$horizon.popover.arrow_h",
-					tint = "$horizon.color.overlay",
+					tint = hzDepth.glass_fill("$horizon.color.overlay", "$horizon.glass.overlay"),
 				},
 			}
 		)

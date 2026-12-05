@@ -21,6 +21,7 @@
 -- is the finished one).
 
 local control = require("@self/control")
+local hzDepth = require("@self/depth")
 
 export type Side = "top" | "bottom" | "left" | "right"
 export type Options = { shortcut: { string }?, side: Side?, is_enabled: boolean? }
@@ -38,7 +39,6 @@ local function bubble(text: string, shortcut: { string }?): Node
 		px = "$horizon.space.10",
 		py = "$horizon.space.6",
 		items = "center",
-		bg = "$horizon.color.tooltip",
 		color = "$horizon.color.tooltip_fg",
 		rounded = "$horizon.radius.control",
 		shadow = "$horizon.shadow.elevation3",
@@ -74,7 +74,8 @@ local function bubble(text: string, shortcut: { string }?): Node
 		end
 		table.insert(row, ui.row(keys))
 	end
-	return ui.row(row)
+	-- The tooltip fill, glass while it is on (`hzDepth.glass`).
+	return ui.row(hzDepth.glass(row, "$horizon.color.tooltip", "$horizon.glass.tooltip"))
 end
 
 local function placement(side: Side?): { [string]: any }

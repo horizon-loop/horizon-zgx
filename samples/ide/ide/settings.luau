@@ -1,6 +1,6 @@
 -- Settings: an HzDialog holding an HzSettingsLayout. The pages edit drafts;
--- Apply and OK commit them (the theme switches at once, the editor's type
--- size, Apollo's model and pace), Cancel drops them.
+-- Apply and OK commit them (the theme and glass panels switch at once, the
+-- editor's type size, Apollo's model and pace), Cancel drops them.
 
 local horizon = require("@horizon")
 local S = require("./state")
@@ -10,6 +10,7 @@ local SIZES = { 12, 13, 14 }
 
 local draft = {
 	theme = ui.state("settings.draft.theme", 1),
+	glass = ui.state("settings.draft.glass", true),
 	size = ui.state("settings.draft.size", 2),
 	speed = ui.state("settings.draft.speed", 1),
 	model = ui.state("settings.draft.model", "Apollo Balanced"),
@@ -19,6 +20,7 @@ local draft = {
 local function load()
 	ui.batch(function()
 		draft.theme:set(table.find(THEMES, S.theme:peek()) or 1)
+		draft.glass:set(S.glass:peek())
 		draft.size:set(table.find(SIZES, S.font_size:peek()) or 2)
 		draft.speed:set(S.agent_speed:peek())
 		draft.model:set(S.model:peek())
@@ -27,6 +29,7 @@ end
 
 local function modified(): boolean
 	return THEMES[draft.theme:get()] ~= S.theme:get()
+		or draft.glass:get() ~= S.glass:get()
 		or SIZES[draft.size:get()] ~= S.font_size:get()
 		or draft.speed:get() ~= S.agent_speed:get()
 		or draft.model:get() ~= S.model:get()
@@ -35,6 +38,7 @@ end
 local function apply()
 	ui.batch(function()
 		S.theme:set(THEMES[draft.theme:peek()] or "system")
+		S.glass:set(draft.glass:peek())
 		S.font_size:set(SIZES[draft.size:peek()] or 13)
 		S.agent_speed:set(draft.speed:peek())
 		S.model:set(draft.model:peek())
@@ -79,11 +83,28 @@ end
 
 local PAGES: { [string]: () -> Node } = {
 	["workspace-appearance"] = function(): Node
-		return row(
-			"Theme",
-			"Horizon dark or light, or follow the system.",
-			horizon.HzSegmented { options = { "System", "Dark", "Light" }, selection = draft.theme, label = "Theme" }
-		)
+		return ui.column {
+			w_full = true,
+			gap = "$horizon.space.20",
+			row(
+				"Theme",
+				"Horizon dark or light, or follow the system.",
+				horizon.HzSegmented { options = { "System", "Dark", "Light" }, selection = draft.theme, label = "Theme" }
+			),
+			ui.column {
+				w_full = true,
+				gap = "$horizon.space.4",
+				horizon.HzSwitch { is_on = draft.glass, title = "Glass panels" },
+				ui.text {
+					"Frosted menus, popovers, tooltips and dialogs (solid with Reduce transparency).",
+					literal = true,
+					wrap = true,
+					font = "$horizon.font.sans",
+					text_size = "$horizon.text.sm.size",
+					color = "$horizon.color.fg_muted",
+				},
+			},
+		}
 	end,
 	["editor-font"] = function(): Node
 		return row(

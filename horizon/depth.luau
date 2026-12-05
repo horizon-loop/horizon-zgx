@@ -314,20 +314,179 @@ function M.apply(kind: Kind, props: { [any]: any }?): { [any]: any }
 	return out
 end
 
+-- Glass, a prototype (off by default; `HzTheme.setup { glass = true }` or
+-- `HzTheme.glass(on)` turns it on): floating panels frosted as macOS's
+-- menus are. A glass panel's fill is its solid fill at an alpha
+-- (`horizon.glass.*`, tools/generate.py), and zgx blurs what is behind it:
+-- for a panel zgx anchors (its own window), AppKit's material on macOS and
+-- acrylic on Windows 11, put behind any translucent popup; elsewhere, and
+-- for a panel inside the window (a dialog, a sheet, the command palette),
+-- the panel's `backdrop_blur` (`horizon.blur.panel`) blurs the app's own
+-- pixels under it. With the system's Reduce transparency on, panels stay
+-- solid.
+local glass = ui.shared("horizon.glass", false)
+
+-- The switch (a shared state, `horizon.glass`); HzTheme.glass sets it.
+M.glass_state = glass
+
+-- What turns glass solid: zgx's `ui.prefers.reduced_transparency` (a
+-- host, or a test, may stand another state in).
+M.reduced_transparency = ui.prefers.reduced_transparency
+
+-- Whether panels are glass now: the switch is on and transparency isn't
+-- reduced. Tracked where read.
+function M.glass_on(): boolean
+	return glass:get() == true and not M.reduced_transparency:get()
+end
+
+-- Window glass (HzTheme.window_glass): the app's window has the platform's
+-- material behind it (zgx.json `"glass": true`, zgx's `WindowOptions::glass`),
+-- which shows where the window paints translucent. While it is on (and
+-- transparency isn't reduced) the window's own surfaces go translucent:
+-- the canvas, the frame's panels, sidebars and docks (`pane`) and the
+-- frame's editor area (`editor`, solid by default); what lies flush in a
+-- pane (a chat thread, a terminal) paints nothing of its own
+-- (`M.pane_clear`). No backdrop blur: the material already blurs.
+local window_glass = ui.shared("horizon.window_glass", false)
+
+-- The window glass switch (a shared state); HzTheme.window_glass sets it.
+M.window_glass_state = window_glass
+
+-- Whether the window's surfaces are glass now. Tracked where read.
+function M.window_glass_on(): boolean
+	return window_glass:get() == true and not M.reduced_transparency:get()
+end
+
+-- Tuning, the prototype's tool (HzTheme.glass_alpha): each group's alpha
+-- (`popup`: panels zgx anchors; `window`: dialogs, sheets, the palette;
+-- `pane` and `editor`: the window's surfaces under window glass) and the
+-- blur, as shared states; `false` is the generated value
+-- (`horizon.glass.*`, `horizon.blur.panel`).
+local tuning = {
+	popup = ui.shared("horizon.glass.alpha_popup", false),
+	window = ui.shared("horizon.glass.alpha_window", false),
+	pane = ui.shared("horizon.glass.alpha_pane", false),
+	editor = ui.shared("horizon.glass.alpha_editor", false),
+	blur = ui.shared("horizon.glass.blur", false),
+}
+M.glass_tuning = tuning
+
+-- The group each glass fill belongs to.
+local GROUP: { [string]: string } = {
+	["$horizon.glass.tray"] = "popup",
+	["$horizon.glass.overlay"] = "popup",
+	["$horizon.glass.tooltip"] = "popup",
+	["$horizon.glass.dialog"] = "window",
+	["$horizon.glass.panel"] = "window",
+	["$horizon.glass.palette"] = "window",
+	["$horizon.glass.canvas"] = "pane",
+	["$horizon.glass.pane"] = "pane",
+	["$horizon.glass.editor"] = "editor",
+}
+
+-- The groups window glass governs (the rest follow `M.glass_on`).
+local WINDOW_GROUP = { pane = true, editor = true }
+
+-- The window's scheme, as the tokens name it.
+local function scheme(): string
+	local kind = ui.theme.kind()
+	return if kind == "light" or kind == "high-contrast-light" then "light" else "dark"
+end
+
+-- `group`'s alpha now: its tuning, else the generated one for the window's
+-- scheme. Tracked where read.
+function M.glass_alpha(group: "popup" | "window" | "pane" | "editor"): number
+	local tuned = tuning[group]:get()
+	if type(tuned) == "number" then
+		return tuned
+	end
+	return (ui.theme.get(`horizon.glass_alpha.{group}.{scheme()}`) :: number?) or 1
+end
+
+-- The blur now (points): its tuning, else `horizon.blur.panel`. Tracked.
+function M.glass_blur(): number
+	local tuned = tuning.blur:get()
+	return if type(tuned) == "number" then tuned else control.points("$horizon.blur.panel")
+end
+
+-- `token`'s colour (a `"$…"` colour token, as `ui.theme.get` gives it:
+-- `#rrggbbaa`) at `alpha` of its own opacity. Tracked.
+local function faded(token: string, alpha: number): string
+	local hex = tostring(ui.theme.get(string.sub(token, 2))) -- hz-literal: past the `$`
+	-- hz-literal: `#rrggbbaa`: the colour is its first 7 characters, its
+	-- opacity the last 2 in hex (0 to 255); no sizes.
+	local own = (tonumber(string.sub(hex, 8, 9), 16) or 255) / 255
+	return string.sub(hex, 1, 7) .. string.format("%02x", math.round(math.clamp(own * alpha, 0, 1) * 255))
+end
+
+-- A fill following its switch: `fill` (a `horizon.glass.*` token) while
+-- glass is on (window glass, for the window's surfaces), or `solid` at its
+-- group's tuned alpha while tuned; else `solid`. For a surface inside a
+-- glass panel (a dialog's footer): only the panel blurs.
+function M.glass_fill(solid: string, fill: string): () -> string
+	local group = GROUP[fill]
+	local on = if group and WINDOW_GROUP[group] then M.window_glass_on else M.glass_on
+	return function(): string
+		if not on() then
+			return solid
+		end
+		local tuned = if group then tuning[group]:get() else nil
+		return if type(tuned) == "number" then faded(solid, tuned) else fill
+	end
+end
+
+-- A fill for what lies flush in a pane (a chat thread, a terminal, a
+-- problems list): `solid`, or nothing of its own while window glass is on,
+-- so the pane's glass shows.
+function M.pane_clear(solid: string): () -> string
+	return function(): string
+		return if M.window_glass_on() then "$horizon.depth.clear" else solid
+	end
+end
+
+-- `props` as a glass panel while glass is on: `fill` over a blur of what
+-- is behind it; else `solid`, unblurred (the library's look). A panel that
+-- opens (`props.open`, a popover's) blurs only while open: zgx draws every
+-- frame of a window whole while any node in it blurs, hidden or not
+-- (docs/Gaps.md). Returns `props`.
+function M.glass(props: { [any]: any }, solid: string, fill: string): { [any]: any }
+	props.bg = M.glass_fill(solid, fill)
+	props.backdrop_blur = function(): number
+		if not M.glass_on() or control.value(props.open) == false then
+			return 0
+		end
+		return M.glass_blur()
+	end
+	return props
+end
+
+-- The glass fill of each material a panel wears.
+local GLASS: { [string]: string } = {
+	tray = "$horizon.glass.tray",
+	popover = "$horizon.glass.overlay",
+	dialog = "$horizon.glass.dialog",
+}
+
 -- `kind`'s material for a panel zgx anchors (`ui.popover`'s own props: a
 -- menu, a select's list, a popover), added to `props` as `M.apply` does,
--- with no border. zgx shows such a panel in a window of its own, cut to the
--- panel's box and its own shadow: a material drawn inside a clear panel
--- leaves the window's square corners and its shadow, clipped at the
--- window's edge, showing. A gradient fill goes flat, its bottom stop (a
--- popup's renderer at b9e744d draws a static fill shader only from the
--- frame after it opens, and a still popup draws no other).
+-- with no border, and glass while it is on (`M.glass`). zgx shows such a
+-- panel in a window of its own, cut to the panel's box and its own shadow:
+-- a material drawn inside a clear panel leaves the window's square corners
+-- and its shadow, clipped at the window's edge, showing. A gradient fill
+-- goes flat, its bottom stop (a popup's renderer at b9e744d draws a static
+-- fill shader only from the frame after it opens, and a still popup draws
+-- no other).
 function M.panel(kind: Kind, props: { [any]: any }?): { [any]: any }
 	local out = props or {}
 	local recipe = M.recipe(kind)
-	if recipe.bg_shader and out.bg == nil then
+	if out.bg == nil then
 		local stops = recipe.shader_params
-		out.bg = stops[#stops]
+		local solid = if recipe.bg_shader then stops[#stops] else recipe.bg
+		if GLASS[kind] then
+			M.glass(out, solid, GLASS[kind])
+		else
+			out.bg = solid
+		end
 	end
 	if out.border == nil then
 		out.border = 0

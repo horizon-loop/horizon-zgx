@@ -14,6 +14,7 @@ local Editor = require("./ide/editor")
 local Apollo = require("./ide/apollo")
 local Review = require("./ide/review")
 local Settings = require("./ide/settings")
+local GlassBar = require("./ide/glass_bar")
 local palette = require("./ide/palette")
 
 horizon.HzTheme.setup()
@@ -48,6 +49,19 @@ ui.effect(function()
 	else
 		ui.theme.follow_system(horizon.HzTheme.names)
 	end
+end)
+
+-- The glass setting: frosted menus, popovers, tooltips and dialogs
+-- (HzTheme.glass, a prototype of the library's, off unless asked for).
+ui.effect(function()
+	horizon.HzTheme.glass(S.glass:get())
+end)
+
+-- Window glass: zgx.json gives the window the platform's glass
+-- (`"glass": true`); the frame's surfaces go translucent over it while the
+-- setting is on (HzTheme.window_glass), solid otherwise.
+ui.effect(function()
+	horizon.HzTheme.window_glass(S.window_glass:get())
 end)
 
 -- The tree's single click previews a file; its double click (activate)
@@ -151,6 +165,13 @@ ui.command {
 	end,
 }
 ui.command { id = "ide.stop", title = "Stop Apollo", menu = "Run", key = "cmd+.", run = A.stop }
+ui.command {
+	id = "ide.glass",
+	title = "Glass Controls",
+	menu = "View",
+	key = "cmd+alt+g",
+	run = S.toggle_glass_bar,
+}
 
 -- Puts the caret on `line` of file `id` and shows it.
 local function reveal(id: string, line: number)
@@ -306,6 +327,12 @@ local status_bar = horizon.HzStatusBar {
 			return horizon.HzStatusBar.Item { text = text, mono = true, tooltip = "Line:Column" }
 		end),
 		horizon.HzStatusBar.Item { text = "UTF-8" },
+		horizon.HzStatusBar.Item {
+			text = "Glass",
+			icon = "layers",
+			tooltip = "Glass controls (⌥⌘G)",
+			action = S.toggle_glass_bar,
+		},
 		horizon.HzStatusBar.Item { text = project.BRANCH, icon = "gitBranch" },
 		ui.presence(function(): string
 			local _, detail = A.status()
@@ -338,7 +365,9 @@ local status_bar = horizon.HzStatusBar {
 return ui.column {
 	w_full = true,
 	h_full = true,
-	bg = "$horizon.color.canvas",
+	relative = true,
+	-- The frame paints the window's canvas (glass under window glass).
+	bg = horizon.hzDepth.pane_clear("$horizon.color.canvas"),
 	horizon.HzAppFrame {
 		tool_windows = S.tool_windows,
 		left_width = S.left_width,
@@ -353,6 +382,7 @@ return ui.column {
 	},
 	Review {},
 	Settings {},
+	GlassBar {},
 	horizon.HzCommandPalette {
 		is_presented = S.palette_open,
 		query = S.palette_query,

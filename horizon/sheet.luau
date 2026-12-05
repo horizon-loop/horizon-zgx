@@ -144,7 +144,7 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 				gap = "$horizon.space.8",
 				justify = "end",
 				items = "center",
-				bg = "$horizon.color.panel",
+				bg = hzDepth.glass_fill("$horizon.color.panel", "$horizon.glass.panel"),
 				border_sides = { 1, 0, 0, 0 },
 				border_color = "$horizon.color.line",
 				table.unpack(props.footer),
@@ -152,6 +152,9 @@ local function panel(props: Props, close: () -> (), extra: { [string]: any }?): 
 			else nil,
 	}
 	if style ~= "presented" then
+		-- The dialog fill, glass while it is on (`hzDepth.glass`): the panel
+		-- blurs the scrimmed window under it (the scrim itself can't blur).
+		hzDepth.glass(out, "$horizon.color.dialog", "$horizon.glass.dialog")
 		hzDepth("dialog", out)
 	end
 	for k, v in corners(side, style) do

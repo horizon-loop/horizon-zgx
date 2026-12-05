@@ -83,6 +83,7 @@ function M.items(): { any }
 	action("apollo", "Toggle Apollo panel", "panelRight", function()
 		S.toggle("right_open")
 	end, { "⌘", "⌥", "B" })
+	action("glass", "Toggle glass controls", "layers", S.toggle_glass_bar, { "⌥", "⌘", "G" })
 	action("clear", "Clear the Apollo conversation", "trash", A.clear)
 	return items
 end

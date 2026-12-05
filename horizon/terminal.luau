@@ -19,6 +19,7 @@
 -- `ui.terminal` drives a live shell session, a host power (docs/Gaps.md).
 
 local control = require("@self/control")
+local hzDepth = require("@self/depth")
 
 export type Tone = "default" | "muted" | "success" | "warning" | "danger" | "info" | "accent"
 export type Line = {
@@ -121,7 +122,8 @@ return ui.component(function(props: Props): Node
 		min_h = 0,
 		px = "$horizon.space.12",
 		py = "$horizon.space.8",
-		bg = "$horizon.color.inset",
+		-- Flush in its pane: nothing of its own under window glass.
+		bg = hzDepth.pane_clear("$horizon.color.inset"),
 		color = "$horizon.color.fg",
 		font = "$horizon.font.mono",
 		text_size = "$horizon.text.sm.size",

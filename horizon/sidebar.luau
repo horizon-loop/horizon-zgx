@@ -463,7 +463,7 @@ local HzSidebar = ui.component(function(props: Props): Node
 		w = function(): string
 			return if collapsed:get() then "$horizon.sidebar.rail" else "$horizon.sidebar.w"
 		end,
-		bg = "$horizon.color.panel",
+		bg = hzDepth.glass_fill("$horizon.color.panel", "$horizon.glass.pane"),
 		header,
 		ui.scroll { grow = 1, min_h = 0, w_full = true, ui.column(nav) },
 		ui.row {

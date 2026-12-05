@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.4.2 — 2026-12-05
+
+### Added
+
+- Glass, a prototype (off by default): `HzTheme.setup { glass = true }` or `HzTheme.glass(on)` frosts the floating
+  panels (menus, dropdowns, context menus and submenus, select, combobox and tag-input lists, popovers, tooltips,
+  hover cards, the model picker) and dialogs, sheets and the command palette: translucent fills
+  (`horizon.glass.*`, generated: popups' solid fill at 50% dark, 60% light over AppKit's material, measured; dialogs',
+  sheets' and the palette's at 80% and 84%; fg and fg_muted asserted at 4.5:1 or more over a busy backdrop, through
+  the material for popups) over zgx's blur (AppKit's material behind popups on macOS, `backdrop_blur` of
+  `horizon.blur.panel` elsewhere). Solid under Reduce transparency. `hzDepth.glass(props, solid, fill)`,
+  `hzDepth.glass_fill`, `hzDepth.glass_on()`. Tunable at run time: `HzTheme.glass_alpha { popup, window, blur }`
+  (shared states `horizon.glass.alpha_popup`, `.alpha_window`, `.blur`; `false` is the generated value), open panels
+  following; `hzDepth.glass_alpha(group)`, `hzDepth.glass_blur()`.
+- Window glass, a prototype (off by default): `HzTheme.setup { window_glass = true }` or `HzTheme.window_glass(on)`,
+  for a window with zgx's glass behind it: HzAppFrame's canvas and panels, HzSidebar and a standalone HzDockPanel go
+  translucent (`horizon.glass.canvas`, `.pane`, the editor area `.editor`, solid by default), HzChatThread,
+  HzTerminal and HzProblemsList paint nothing of their own (`hzDepth.pane_clear`); contrast modelled over AppKit's
+  HUD window material, measured. `HzTheme.glass_alpha` takes `pane` and `editor`. The glass blur's default is 6 (20
+  smeared a light window to white); a popover's panel blurs only while it is open.
+- `samples/ide`: Settings ▸ Appearance ▸ Glass panels (on by default in the sample), a glass window
+  (zgx.json `"glass": true`, window glass on), and the glass controls (⌥⌘G): live sliders for the popups', dialogs',
+  panes' and editor's translucency and the blur, muted text's contrast, Copy values for tools/generate.py.
+
 ## 0.4.1 — 2026-12-05
 
 ### Added

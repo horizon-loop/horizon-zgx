@@ -171,6 +171,10 @@ pub fn take(shot: &Shot, out: &Path) -> Result<PathBuf, String> {
         // The web references' locale (tools/render-references.mjs `LOCALE`).
         host.shared("horizon.a2ui.locale", Value::Str(LOCALE.into()));
         host.shared("horizon.gallery.theme", Value::Str(shot.theme.into()));
+        // The glass prototype (`HZ_SHOTS_GLASS`, shots.rs): its switch on.
+        if std::env::var_os("HZ_SHOTS_GLASS").is_some() {
+            host.shared("horizon.glass", Value::Bool(true));
+        }
         host.shared("zgx.window.size", zgx_script::window_size_value(VIEW.0, VIEW.1));
         host
     })

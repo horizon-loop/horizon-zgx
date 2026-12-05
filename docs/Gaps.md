@@ -43,6 +43,37 @@ backticks in the first cell) with the cause.
   inside paints nothing of its own (`panel = true`). Mocks and stories, drawn in the window, keep the gradient.
 - **Upstream:** draw a fill shader in a popup's first frame (or repaint once its pipeline is ready).
 
+### Glass (the prototype) is partly zgx's to draw
+
+- **Web:** no glass: every panel is solid. The prototype (`HzTheme.setup { glass = true }`, README) is this
+  library's own, off by default.
+- **zgx:** a popup whose panel fill is translucent gets AppKit's material behind it on macOS (Menu for a menu,
+  Popover otherwise) and acrylic on Windows 11; on Linux and Windows 10 the panel's `backdrop_blur` blurs only its
+  own window's last pixels under it (past the window's edge that window's edge goes on, blurred).
+  `WindowCapabilities::popup_blur_behind` says which, but scripts can't read it, so the library can't draw popups
+  solid where the system has no blur. On macOS a popup's `backdrop_blur` blurs nothing (its window is clear; the
+  material does the work). zgx's modal backdrop takes no blur: a glass dialog or sheet blurs the scrimmed window
+  under it, the scrim itself stays sharp. While a backdrop blur shows (a glass dialog), zgx draws the window's frames
+  whole (no kept frames, zgx ROADMAP).
+- **Here:** `hzDepth.glass` swaps each panel's fill for its `horizon.glass.*` token and sets `backdrop_blur`
+  (`horizon.blur.panel`), both functions of the switch and of `ui.prefers.reduced_transparency`, so open panels
+  follow a change. Popups' fills are light (50% dark, 60% light), as AppKit's material under them already holds
+  most of the panel's tint (measured: it passes about a third of what is behind, tools/generate.py
+  `APPKIT_MATERIAL`); in-window panels, with only zgx's blur, hold 80% and 84%. Dark glass over a dark window still
+  reads nearly solid: AppKit's dark material over dark content is itself dark, as macOS's own menus are there.
+  The command palette's in-window tray is a fill shader, whose stops take no function: it picks glass (the flat
+  tray, `horizon.glass.palette`) as it opens, not while it is open. The data grid's sticky header keeps its solid
+  look: its rows scroll in a viewport below it, never under it, so a blur there would have nothing to show.
+  Tuned at run time (`HzTheme.glass_alpha`), a fill is the solid token at that alpha, built from
+  `ui.theme.get` (zgx's colour props take no `alpha(…)` expression): the window's theme, not a `theme =` scope's,
+  so a tuned panel inside a scope of the other scheme takes the window's colour. Untuned, the tokens apply.
+  The blur is kept small (`horizon.blur.panel` 6): a wide blur of a light window averages it to white and the panel
+  reads solid. zgx draws every frame of a window whole while any node in it has a backdrop blur, hidden or not, so
+  a popover's panel blurs only while it is open. Window glass sets no backdrop blur (the window's material blurs):
+  its panes cost nothing more to draw. zgx-run's window glass is `Glass::default()`, AppKit's HUD window material
+  (no other material from zgx.json); a panel lies on the canvas, so their alphas stack (60% each: the panel 84%).
+- **Upstream:** scripts reading `popup_blur_behind`; a blur on the modal backdrop; `shader_params` taking functions.
+
 ### Hover and press can't restyle a fill shader
 
 - **Web:** `hz-key` tints its face on hover (the hover colour over the key gradient) and sinks on press (key-down

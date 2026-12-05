@@ -180,6 +180,17 @@
 					"top": "#ffffffff",
 					"bottom": "#eeeef0ff"
 				}
+			},
+			"glass": {
+				"tray": "#f3f4f599",
+				"overlay": "#ffffff99",
+				"tooltip": "#191b1d99",
+				"dialog": "#ffffffd6",
+				"panel": "#f9fafbd6",
+				"palette": "#f3f4f5d6",
+				"canvas": "#f2f3f4a6",
+				"pane": "#f9fafba6",
+				"editor": "#ffffffff"
 			}
 		}
 	}

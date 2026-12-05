@@ -615,7 +615,13 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 			}
 		)
 	end
-	return ui.column(control.contain(hzDepth("tray", tray), { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	-- Glass if it is on as the palette is built (as it opens): flat, as a
+	-- panel zgx anchors is (a gradient fill's stops can't follow the switch),
+	-- at an in-window panel's alpha (no system material behind it).
+	local look = if hzDepth.glass_on()
+		then hzDepth.panel("tray", hzDepth.glass(tray, "$horizon.gradient.tray.bottom", "$horizon.glass.palette"))
+		else hzDepth("tray", tray)
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
 end)
 
 local HzCommandPalette = ui.component(function(props: Props): Node

@@ -23,6 +23,7 @@
 local HzButton = require("@self/button")
 local chat_message = require("@self/chat_message")
 local control = require("@self/control")
+local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 
 export type Props = {
@@ -197,7 +198,8 @@ local HzChatThread = ui.component(function(props: Props): Node
 		w_full = true,
 		grow = 1,
 		min_h = 0,
-		bg = "$horizon.color.surface",
+		-- Flush in its pane: nothing of its own under window glass.
+		bg = hzDepth.pane_clear("$horizon.color.surface"),
 		ui.scroll {
 			w_full = true,
 			h_full = true,

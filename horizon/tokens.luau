@@ -12,6 +12,9 @@
 --   text.<step>.size/.line/.tight/.wide/.caps  type scale; tracking in points for that step
 --   weight.*, duration.* (ms), ease.* (anime.js cubicBezier)
 --   focus.width/.offset  the web's hz-focus-ring outline; press.y  how far a pressed keycap sinks
+--   glass.*            the glass prototype's translucent panel fills (HzTheme.setup { glass = true }),
+--                      per scheme; blur.panel  their backdrop_blur where the system has no material;
+--                      glass_alpha.<popup|window>.<dark|light>  the alphas they are made at
 
 local M = {}
 
@@ -209,6 +212,17 @@ function M.declare(dark: boolean)
 						bottom = "#eeeef0ff",
 					},
 				},
+				glass = {
+					tray = "#17181a80",
+					overlay = "#2b2c2f80",
+					tooltip = "#2c2e3080",
+					dialog = "#333437cc",
+					panel = "#151617cc",
+					palette = "#17181acc",
+					canvas = "#0c0c0d99",
+					pane = "#15161799",
+					editor = "#1c1d1fff",
+				},
 			},
 		}
 	else
@@ -368,6 +382,17 @@ function M.declare(dark: boolean)
 						bottom = "#eeeef0ff",
 					},
 				},
+				glass = {
+					tray = "#f3f4f599",
+					overlay = "#ffffff99",
+					tooltip = "#191b1d99",
+					dialog = "#ffffffd6",
+					panel = "#f9fafbd6",
+					palette = "#f3f4f5d6",
+					canvas = "#f2f3f4a6",
+					pane = "#f9fafba6",
+					editor = "#ffffffff",
+				},
 			},
 		}
 	end
@@ -499,6 +524,27 @@ function M.declare_metrics()
 			},
 			press = {
 				y = 1,
+			},
+			blur = {
+				panel = 6,
+			},
+			glass_alpha = {
+				popup = {
+					dark = 0.5,
+					light = 0.6,
+				},
+				window = {
+					dark = 0.8,
+					light = 0.84,
+				},
+				pane = {
+					dark = 0.6,
+					light = 0.65,
+				},
+				editor = {
+					dark = 1,
+					light = 1,
+				},
 			},
 			sheet = {
 				width = 420,

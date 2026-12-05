@@ -40,6 +40,7 @@
 
 local HzSplitPane = require("@self/split_pane")
 local control = require("@self/control")
+local hzDepth = require("@self/depth")
 local dock = require("@self/dock")
 
 local HzDockBar = dock.HzDockBar
@@ -161,7 +162,11 @@ return ui.component(function(props: Props): Node
 			min_h = 0,
 			overflow = "hidden",
 			rounded = "$horizon.radius.card",
-			bg = fill,
+			-- Glass under window glass: the editor's own group, a panel's the pane's.
+			bg = hzDepth.glass_fill(
+				fill,
+				if fill == "$horizon.color.surface" then "$horizon.glass.editor" else "$horizon.glass.pane"
+			),
 			shadow = "$horizon.shadow.elevation1",
 			inset_shadow = "$horizon.inset.elevation1",
 			items = "stretch",
@@ -286,7 +291,7 @@ return ui.component(function(props: Props): Node
 		h_full = true,
 		min_w = 0,
 		min_h = "$horizon.shell.frame.min_h",
-		bg = "$horizon.color.canvas",
+		bg = hzDepth.glass_fill("$horizon.color.canvas", "$horizon.glass.canvas"),
 		overflow = "hidden",
 		on_key = function(e): boolean
 			-- F6 from outside every region: the first (Shift: the last).

@@ -26,6 +26,7 @@
 -- rows in place.
 
 local control = require("@self/control")
+local hzDepth = require("@self/depth")
 local icons = require("@self/icons")
 local roving = require("@self/roving")
 local tone = require("@self/tone")
@@ -599,7 +600,8 @@ local HzProblemsList = ui.component(function(props: Props): Node
 		w_full = true,
 		h_full = true,
 		min_h = 0,
-		bg = "$horizon.color.surface",
+		-- Flush in its pane: nothing of its own under window glass.
+		bg = hzDepth.pane_clear("$horizon.color.surface"),
 		ui.row {
 			class = "hz-problems-summary",
 			relative = true,

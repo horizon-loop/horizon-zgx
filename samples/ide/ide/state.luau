@@ -60,12 +60,23 @@ S.palette_open = ui.state("palette.open", false)
 S.palette_query = ui.state("palette.query", "")
 S.settings_open = ui.state("settings.open", false)
 
--- Settings (persisted): the theme, the editor's type size, Apollo's model
--- and pace.
+-- Settings (persisted): the theme, glass panels (horizon's prototype, on
+-- here to compare), the editor's type size, Apollo's model and pace.
 S.theme = ui.persist("settings.theme", "system")
+S.glass = ui.persist("settings.glass", true)
+-- Window glass: the window's own surfaces translucent over its glass.
+S.window_glass = ui.persist("settings.window_glass", true)
 S.font_size = ui.persist("settings.font_size", 13)
 S.agent_speed = ui.persist("settings.agent_speed", 1)
 S.model = ui.persist("settings.model", "Apollo Balanced")
+-- The glass controls (ide/glass_bar.luau): shown (hidden at first: ⌥⌘G),
+-- folded to one line.
+S.glass_bar = ui.persist("glass_bar.open", false)
+S.glass_bar_folded = ui.persist("glass_bar.folded", false)
+
+function S.toggle_glass_bar()
+	S.glass_bar:set(not S.glass_bar:peek())
+end
 
 -- Each open file's editor element (its ref), for revealing a line.
 S.editor_refs = {} :: { [string]: any }
