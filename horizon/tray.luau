@@ -1,7 +1,7 @@
 -- HzTray: the raised tactile container toolbars, action bars and palettes sit
 -- in (desktop `HzTray`, Foundation/HzSurfaces.swift; web: horizon-ui `Tray`,
--- components/foundations/Tray.tsx): items in a row, `padding` sm 6 / md 8 on
--- every side, `spacing` between them (default `space.8`), corners `key` (the
+-- components/foundations/Tray.tsx): items in a row, `padding` sm 6 / md the tray
+-- padding (`tray_pad`, 8; 4 at the small scale) on every side, `spacing` between them (default `space.8`), corners `key` (the
 -- card radius 12), `tray` (16) or `full` (a pill). The controls inside take
 -- the nested corner (control.contain).
 --
@@ -22,7 +22,7 @@ export type Props = {
 	[any]: any,
 }
 
-local INSET: { [Padding]: string } = { sm = "$horizon.space.6", md = "$horizon.space.8" }
+local INSET: { [Padding]: string } = { sm = "$horizon.space.6", md = "$horizon.tray_pad" }
 local RADIUS: { [Radius]: string } = {
 	key = "$horizon.radius.card",
 	tray = "$horizon.radius.tray",

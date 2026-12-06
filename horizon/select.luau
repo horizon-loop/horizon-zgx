@@ -308,7 +308,7 @@ local List = ui.component(function(props: {
 		end
 	end
 	local look = if props.panel then tray else hzDepth("tray", tray)
-	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.tray_pad" }))
 end)
 
 local HzSelect = ui.component(function(props: Props): Node

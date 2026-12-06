@@ -319,7 +319,7 @@ local HzProgressRing = ui.component(function(props: RingProps): Node
 		-- The web's centre: medium, tabular, fg, at a size of the ring's own
 		-- on the root's line (text.base), its baseline Chrome's.
 		local px = math.max(CENTER_MIN, math.min(CENTER_MAX, size * CENTER_SCALE))
-		local line = ui.theme.get("horizon.text.base.line") :: number
+		local line = control.metric("horizon.text.base.line") :: number
 		center = ui.text {
 			center,
 			literal = true,

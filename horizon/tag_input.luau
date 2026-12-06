@@ -284,7 +284,7 @@ return ui.component(function(props: Props): Node
 		label = "Suggested tags",
 		anchor = input,
 		role = "listbox",
-		p = "$horizon.space.8",
+		p = "$horizon.tray_pad",
 		ui.column {
 			ui.each(offered, function(s: string, i: number): Node
 				return option(s, i)

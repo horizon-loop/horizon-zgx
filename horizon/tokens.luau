@@ -446,7 +446,7 @@ function M.declare_metrics()
 				field_lg = 36,
 				key_sm = 26,
 				key = 34,
-				row = 22,
+				row = 24,
 				list_row = 30,
 				palette_row = 34,
 			},
@@ -525,6 +525,7 @@ function M.declare_metrics()
 			press = {
 				y = 1,
 			},
+			tray_pad = 8,
 			blur = {
 				panel = 6,
 			},
@@ -1075,6 +1076,1357 @@ function M.declare_metrics()
 			},
 		},
 	}
+end
+
+-- The UI sizes (HzTheme `scale`): each scale's value of every metric a scale changes, as `horizon.*`
+-- tokens (regular is the metrics above, restoring what small or large change).
+M.scales = {
+	small = {
+		space = {
+			["4"] = 4,
+			["6"] = 5,
+			["8"] = 7,
+			["10"] = 9,
+			["12"] = 11,
+			["16"] = 14,
+			["20"] = 18,
+			["24"] = 21,
+			["32"] = 28,
+			["40"] = 35,
+			["48"] = 42,
+		},
+		tray_pad = 4,
+		code = {
+			header = 28,
+			gutter = 32,
+			sign = 14,
+		},
+		button = {
+			px = {
+				sm = 11,
+				md = 12,
+				lg = 16,
+			},
+		},
+		segmented = {
+			item = {
+				sm = 18,
+				md = 21,
+				lg = 26,
+			},
+			px = {
+				sm = 9,
+				md = 11,
+				lg = 14,
+			},
+		},
+		switch = {
+			sm = {
+				h = 14,
+				key_w = 14,
+				key_h = 11,
+				travel = 7,
+			},
+			md = {
+				h = 18,
+				key_w = 18,
+				key_h = 14,
+				travel = 11,
+			},
+		},
+		badge = {
+			h = 19,
+			px = 9,
+			gap = 4,
+		},
+		dot = 5,
+		badge_sm = {
+			h = 14,
+			px = 7,
+			icon = 9,
+		},
+		badge_icon = 11,
+		avatar = {
+			["16"] = {
+				glyph = 8,
+				dot = 5,
+			},
+			["20"] = {
+				glyph = 10,
+				dot = 7,
+			},
+			["24"] = {
+				glyph = 11,
+				dot = 7,
+			},
+			["32"] = {
+				glyph = 15,
+				dot = 9,
+			},
+			["40"] = {
+				glyph = 18,
+				dot = 9,
+			},
+			overlap = -5,
+		},
+		status_pill = {
+			h = 30,
+		},
+		resource_chip = {
+			h = 21,
+			mark = 18,
+		},
+		attachment = {
+			h = 21,
+			remove = 14,
+		},
+		file_icon = {
+			box = 13,
+		},
+		delta = {
+			h = 18,
+		},
+		progress = {
+			sm = 4,
+			md = 5,
+		},
+		grid = {
+			header = 28,
+			select = 35,
+			handle = 7,
+			skeleton = 9,
+		},
+		timeline = {
+			node = 14,
+			glyph = 9,
+		},
+		status_dot = 7,
+		sidebar = {
+			rail = 42,
+			header = 42,
+			groove_my = 7.5,
+		},
+		toolbar_search = {
+			pl = 12,
+		},
+		popover = {
+			arrow_offset = 7,
+			arrow_w = 12,
+			arrow_h = 6,
+		},
+		menu = {
+			separator = 7.5,
+		},
+		palette = {
+			field = 42,
+			glyph = 15,
+			tab = 25,
+		},
+		kbd = {
+			sm = 16,
+			md = 23,
+		},
+		button_group = {
+			sm = {
+				ps = 10,
+				pe = 11,
+			},
+			md = {
+				ps = 11,
+				pe = 13,
+			},
+			lg = {
+				ps = 15,
+				pe = 17,
+			},
+		},
+		key_icon = {
+			sm = 13,
+			md = 16,
+		},
+		spinner = 12,
+		live_dot = {
+			size = 6,
+		},
+		tabs = {
+			h = {
+				pill = {
+					sm = 21,
+					md = 25,
+				},
+				underline = {
+					sm = 28,
+					md = 32,
+				},
+			},
+			close = {
+				size = 14,
+				pull = -4,
+			},
+		},
+		breadcrumbs = {
+			h = 21,
+		},
+		parameter = {
+			options_top = 12,
+		},
+		combobox = {
+			toggle = 18,
+			max_h = 224,
+		},
+		suggestion = {
+			gutter = 35,
+			hints = 21,
+		},
+		swatch = {
+			size = 18,
+		},
+		pagination = {
+			gap = 21,
+		},
+		counter = {
+			h = 14,
+		},
+		groove = {
+			length = 16,
+			short = 14,
+		},
+		shell = {
+			titlebar = {
+				h = 39,
+				light = 11,
+				mark = 16,
+			},
+			chip = {
+				h = 25,
+				icon = 12,
+			},
+			counter = {
+				dock = 12,
+			},
+			dock = {
+				button = 28,
+				icon = 14,
+			},
+			dock_panel = {
+				header = 35,
+				pl = 12,
+			},
+			editor_tabs = {
+				h = 35,
+				tab = 26,
+				gap = 6,
+				pr = 25,
+				icon = 12,
+				slot = 14,
+				close = 11,
+				fade = 18,
+			},
+			path_bar = {
+				h = 25,
+				chevron = 11,
+			},
+			status_bar = {
+				h = 26,
+				item = 19,
+				icon = 11,
+			},
+			settings = {
+				header = 42,
+				footer = 49,
+			},
+			editor = {
+				breakpoint = 14,
+				number = 30,
+				pl = 12,
+				pr = 14,
+				dot = 8,
+				chip = 18,
+				chip_ml = 9,
+			},
+			split = {
+				gap = 5,
+			},
+		},
+		diff = {
+			summary_pl = 12,
+			header = 32,
+			hunk = 25,
+			receipt = 28,
+			receipt_icon = 12,
+			number = 35,
+		},
+		flow = {
+			node_w = 186,
+			node_h = 56,
+			pad = 25,
+			corner = 9,
+			lane_gap = 16,
+			lane_step = 9,
+			label_room = 11,
+			sibling_gap = 25,
+			rank_gap = {
+				vertical = 53,
+				horizontal = 70,
+			},
+			chip = 28,
+			arrow = 7,
+			grid = 14,
+		},
+		insight = {
+			dot = 5,
+			dot_on = 14,
+			slide = 5,
+		},
+		blueprint = {
+			px = 12,
+			node_gap = 8,
+			crumb_gap = 4,
+			chip_px = 6,
+		},
+		agent = {
+			narrow_p = 12,
+			trade_offs = 33,
+			mark = 16,
+			badge_px = 6,
+			location_gap = 4,
+			settled_mx = 25,
+			pull = -4,
+			narrow_px = 14,
+		},
+		chat = {
+			header = 21,
+			bubble_x = 12,
+			indent = 32,
+			chip = 21,
+			chip_max = 196,
+			index = 14,
+			pill = 25,
+		},
+		thought = {
+			header = 25,
+		},
+		context = {
+			bar = 7,
+			dot = 7,
+		},
+		usage = {
+			trend = 32,
+		},
+		plan = {
+			capsule = 25,
+			capsule_max = 224,
+		},
+		permission = {
+			pad = 16,
+			file = 19,
+		},
+		change_table = {
+			header = 28,
+		},
+		filter = {
+			chip = 21,
+			remove = 14,
+			glyph = 11,
+		},
+		live_view = {
+			bar = 28,
+			light = 9,
+			address = 18,
+			cursor = 12,
+		},
+		scroll_area = {
+			strip = 9,
+			fade = 131,
+		},
+		selection_toolbar = {
+			h = 42,
+			item = 28,
+		},
+		context_tray = {
+			action = 18,
+			glyph = 12,
+			reveal = 39,
+		},
+		loader = {
+			bar_h = 12,
+			bar_delay = 105,
+			dot = 5,
+			dot_delay = 140,
+			orbit = 16,
+			arc = 16,
+		},
+		radius = {
+			chip = 4,
+			control = 6,
+			field = 6,
+			key = 6,
+			card = 9,
+			tray = 10,
+			window = 10,
+		},
+		size = {
+			control_sm = 24,
+			control_md = 26,
+			control_lg = 30,
+			field = 28,
+			field_lg = 32,
+			key_sm = 26,
+			key = 32,
+			row = 24,
+			list_row = 28,
+			palette_row = 32,
+		},
+		size_compact = {
+			control_sm = 24,
+			control_md = 24,
+			control_lg = 28,
+			field = 24,
+			field_lg = 28,
+			key_sm = 24,
+			key = 28,
+			row = 24,
+			list_row = 24,
+			palette_row = 28,
+		},
+		text = {
+			md = {
+				size = 13,
+				line = 18,
+				tight = -0.325,
+				wide = 0.325,
+				caps = 1.56,
+			},
+			xs = {
+				size = 11,
+				line = 14,
+				tight = -0.275,
+				wide = 0.275,
+				caps = 1.32,
+			},
+			sm = {
+				size = 12,
+				line = 16,
+				tight = -0.3,
+				wide = 0.3,
+				caps = 1.44,
+			},
+			base = {
+				size = 13,
+				line = 18,
+				tight = -0.325,
+				wide = 0.325,
+				caps = 1.56,
+			},
+		},
+		caret = {
+			top = {
+				md = 0,
+				xs = -3,
+				sm = -2,
+				base = 0,
+			},
+		},
+	},
+	regular = {
+		space = {
+			["4"] = 4,
+			["6"] = 6,
+			["8"] = 8,
+			["10"] = 10,
+			["12"] = 12,
+			["16"] = 16,
+			["20"] = 20,
+			["24"] = 24,
+			["32"] = 32,
+			["40"] = 40,
+			["48"] = 48,
+		},
+		tray_pad = 8,
+		code = {
+			header = 32,
+			gutter = 36,
+			sign = 16,
+		},
+		button = {
+			px = {
+				sm = 12,
+				md = 14,
+				lg = 18,
+			},
+		},
+		segmented = {
+			item = {
+				sm = 20,
+				md = 24,
+				lg = 30,
+			},
+			px = {
+				sm = 10,
+				md = 12,
+				lg = 16,
+			},
+		},
+		switch = {
+			sm = {
+				h = 16,
+				key_w = 16,
+				key_h = 12,
+				travel = 8,
+			},
+			md = {
+				h = 20,
+				key_w = 20,
+				key_h = 16,
+				travel = 12,
+			},
+		},
+		badge = {
+			h = 22,
+			px = 10,
+			gap = 4,
+		},
+		dot = 6,
+		badge_sm = {
+			h = 16,
+			px = 8,
+			icon = 10,
+		},
+		badge_icon = 12,
+		avatar = {
+			["16"] = {
+				glyph = 9,
+				dot = 6,
+			},
+			["20"] = {
+				glyph = 11,
+				dot = 8,
+			},
+			["24"] = {
+				glyph = 13,
+				dot = 8,
+			},
+			["32"] = {
+				glyph = 17,
+				dot = 10,
+			},
+			["40"] = {
+				glyph = 21,
+				dot = 10,
+			},
+			overlap = -6,
+		},
+		status_pill = {
+			h = 34,
+		},
+		resource_chip = {
+			h = 24,
+			mark = 20,
+		},
+		attachment = {
+			h = 24,
+			remove = 16,
+		},
+		file_icon = {
+			box = 15,
+		},
+		delta = {
+			h = 20,
+		},
+		progress = {
+			sm = 4,
+			md = 6,
+		},
+		grid = {
+			header = 32,
+			select = 40,
+			handle = 8,
+			skeleton = 10,
+		},
+		timeline = {
+			node = 16,
+			glyph = 10,
+		},
+		status_dot = 8,
+		sidebar = {
+			rail = 48,
+			header = 48,
+			groove_my = 8.5,
+		},
+		toolbar_search = {
+			pl = 14,
+		},
+		popover = {
+			arrow_offset = 8,
+			arrow_w = 14,
+			arrow_h = 7,
+		},
+		menu = {
+			separator = 8.5,
+		},
+		palette = {
+			field = 48,
+			glyph = 17,
+			tab = 28,
+		},
+		kbd = {
+			sm = 18,
+			md = 26,
+		},
+		button_group = {
+			sm = {
+				ps = 11,
+				pe = 13,
+			},
+			md = {
+				ps = 13,
+				pe = 15,
+			},
+			lg = {
+				ps = 17,
+				pe = 19,
+			},
+		},
+		key_icon = {
+			sm = 15,
+			md = 18,
+		},
+		spinner = 14,
+		live_dot = {
+			size = 7,
+		},
+		tabs = {
+			h = {
+				pill = {
+					sm = 24,
+					md = 28,
+				},
+				underline = {
+					sm = 32,
+					md = 36,
+				},
+			},
+			close = {
+				size = 16,
+				pull = -4,
+			},
+		},
+		breadcrumbs = {
+			h = 24,
+		},
+		parameter = {
+			options_top = 14,
+		},
+		combobox = {
+			toggle = 20,
+			max_h = 256,
+		},
+		suggestion = {
+			gutter = 40,
+			hints = 24,
+		},
+		swatch = {
+			size = 20,
+		},
+		pagination = {
+			gap = 24,
+		},
+		counter = {
+			h = 16,
+		},
+		groove = {
+			length = 18,
+			short = 16,
+		},
+		shell = {
+			titlebar = {
+				h = 44,
+				light = 12,
+				mark = 18,
+			},
+			chip = {
+				h = 28,
+				icon = 14,
+			},
+			counter = {
+				dock = 14,
+			},
+			dock = {
+				button = 32,
+				icon = 16,
+			},
+			dock_panel = {
+				header = 40,
+				pl = 14,
+			},
+			editor_tabs = {
+				h = 40,
+				tab = 30,
+				gap = 7,
+				pr = 28,
+				icon = 14,
+				slot = 16,
+				close = 12,
+				fade = 20,
+			},
+			path_bar = {
+				h = 28,
+				chevron = 12,
+			},
+			status_bar = {
+				h = 30,
+				item = 22,
+				icon = 12,
+			},
+			settings = {
+				header = 48,
+				footer = 56,
+			},
+			editor = {
+				breakpoint = 16,
+				number = 34,
+				pl = 14,
+				pr = 16,
+				dot = 9,
+				chip = 20,
+				chip_ml = 10,
+			},
+			split = {
+				gap = 6,
+			},
+		},
+		diff = {
+			summary_pl = 14,
+			header = 36,
+			hunk = 28,
+			receipt = 32,
+			receipt_icon = 14,
+			number = 40,
+		},
+		flow = {
+			node_w = 212,
+			node_h = 64,
+			pad = 28,
+			corner = 10,
+			lane_gap = 18,
+			lane_step = 10,
+			label_room = 12,
+			sibling_gap = 28,
+			rank_gap = {
+				vertical = 60,
+				horizontal = 80,
+			},
+			chip = 32,
+			arrow = 8,
+			grid = 16,
+		},
+		insight = {
+			dot = 6,
+			dot_on = 16,
+			slide = 6,
+		},
+		blueprint = {
+			px = 14,
+			node_gap = 9,
+			crumb_gap = 5,
+			chip_px = 7,
+		},
+		agent = {
+			narrow_p = 14,
+			trade_offs = 38,
+			mark = 18,
+			badge_px = 7,
+			location_gap = 5,
+			settled_mx = 28,
+			pull = -4,
+			narrow_px = 16,
+		},
+		chat = {
+			header = 24,
+			bubble_x = 14,
+			indent = 36,
+			chip = 24,
+			chip_max = 224,
+			index = 16,
+			pill = 28,
+		},
+		thought = {
+			header = 28,
+		},
+		context = {
+			bar = 8,
+			dot = 8,
+		},
+		usage = {
+			trend = 36,
+		},
+		plan = {
+			capsule = 28,
+			capsule_max = 256,
+		},
+		permission = {
+			pad = 18,
+			file = 22,
+		},
+		change_table = {
+			header = 32,
+		},
+		filter = {
+			chip = 24,
+			remove = 16,
+			glyph = 12,
+		},
+		live_view = {
+			bar = 32,
+			light = 10,
+			address = 20,
+			cursor = 14,
+		},
+		scroll_area = {
+			strip = 10,
+			fade = 150,
+		},
+		selection_toolbar = {
+			h = 48,
+			item = 32,
+		},
+		context_tray = {
+			action = 20,
+			glyph = 14,
+			reveal = 44,
+		},
+		loader = {
+			bar_h = 14,
+			bar_delay = 120,
+			dot = 6,
+			dot_delay = 160,
+			orbit = 18,
+			arc = 18,
+		},
+		radius = {
+			chip = 6,
+			control = 8,
+			field = 8,
+			key = 8,
+			card = 12,
+			tray = 16,
+			window = 16,
+		},
+		size = {
+			control_sm = 26,
+			control_md = 30,
+			control_lg = 36,
+			field = 34,
+			field_lg = 40,
+			key_sm = 30,
+			key = 40,
+			row = 26,
+			list_row = 36,
+			palette_row = 40,
+		},
+		size_compact = {
+			control_sm = 24,
+			control_md = 26,
+			control_lg = 32,
+			field = 30,
+			field_lg = 36,
+			key_sm = 26,
+			key = 34,
+			row = 24,
+			list_row = 30,
+			palette_row = 34,
+		},
+		text = {
+			md = {
+				size = 14,
+				line = 20,
+				tight = -0.35,
+				wide = 0.35,
+				caps = 1.68,
+			},
+			xs = {
+				size = 11,
+				line = 14,
+				tight = -0.275,
+				wide = 0.275,
+				caps = 1.32,
+			},
+			sm = {
+				size = 12,
+				line = 16,
+				tight = -0.3,
+				wide = 0.3,
+				caps = 1.44,
+			},
+			base = {
+				size = 13,
+				line = 18,
+				tight = -0.325,
+				wide = 0.325,
+				caps = 1.56,
+			},
+		},
+		caret = {
+			top = {
+				md = 1,
+				xs = -3,
+				sm = -2,
+				base = 0,
+			},
+		},
+	},
+	large = {
+		space = {
+			["4"] = 5,
+			["6"] = 7,
+			["8"] = 9,
+			["10"] = 11,
+			["12"] = 14,
+			["16"] = 18,
+			["20"] = 23,
+			["24"] = 27,
+			["32"] = 36,
+			["40"] = 45,
+			["48"] = 54,
+		},
+		tray_pad = 8,
+		code = {
+			header = 36,
+			gutter = 41,
+			sign = 18,
+		},
+		button = {
+			px = {
+				sm = 14,
+				md = 16,
+				lg = 20,
+			},
+		},
+		segmented = {
+			item = {
+				sm = 23,
+				md = 27,
+				lg = 34,
+			},
+			px = {
+				sm = 11,
+				md = 14,
+				lg = 18,
+			},
+		},
+		switch = {
+			sm = {
+				h = 18,
+				key_w = 18,
+				key_h = 14,
+				travel = 9,
+			},
+			md = {
+				h = 23,
+				key_w = 23,
+				key_h = 18,
+				travel = 14,
+			},
+		},
+		badge = {
+			h = 25,
+			px = 11,
+			gap = 5,
+		},
+		dot = 7,
+		badge_sm = {
+			h = 18,
+			px = 9,
+			icon = 11,
+		},
+		badge_icon = 14,
+		avatar = {
+			["16"] = {
+				glyph = 10,
+				dot = 7,
+			},
+			["20"] = {
+				glyph = 12,
+				dot = 9,
+			},
+			["24"] = {
+				glyph = 15,
+				dot = 9,
+			},
+			["32"] = {
+				glyph = 19,
+				dot = 11,
+			},
+			["40"] = {
+				glyph = 24,
+				dot = 11,
+			},
+			overlap = -7,
+		},
+		status_pill = {
+			h = 38,
+		},
+		resource_chip = {
+			h = 27,
+			mark = 23,
+		},
+		attachment = {
+			h = 27,
+			remove = 18,
+		},
+		file_icon = {
+			box = 17,
+		},
+		delta = {
+			h = 23,
+		},
+		progress = {
+			sm = 5,
+			md = 7,
+		},
+		grid = {
+			header = 36,
+			select = 45,
+			handle = 9,
+			skeleton = 11,
+		},
+		timeline = {
+			node = 18,
+			glyph = 11,
+		},
+		status_dot = 9,
+		sidebar = {
+			rail = 54,
+			header = 54,
+			groove_my = 9.5,
+		},
+		toolbar_search = {
+			pl = 16,
+		},
+		popover = {
+			arrow_offset = 9,
+			arrow_w = 16,
+			arrow_h = 8,
+		},
+		menu = {
+			separator = 9.5,
+		},
+		palette = {
+			field = 54,
+			glyph = 19,
+			tab = 32,
+		},
+		kbd = {
+			sm = 20,
+			md = 29,
+		},
+		button_group = {
+			sm = {
+				ps = 12,
+				pe = 15,
+			},
+			md = {
+				ps = 15,
+				pe = 17,
+			},
+			lg = {
+				ps = 19,
+				pe = 21,
+			},
+		},
+		key_icon = {
+			sm = 17,
+			md = 20,
+		},
+		spinner = 16,
+		live_dot = {
+			size = 8,
+		},
+		tabs = {
+			h = {
+				pill = {
+					sm = 27,
+					md = 32,
+				},
+				underline = {
+					sm = 36,
+					md = 41,
+				},
+			},
+			close = {
+				size = 18,
+				pull = -5,
+			},
+		},
+		breadcrumbs = {
+			h = 27,
+		},
+		parameter = {
+			options_top = 16,
+		},
+		combobox = {
+			toggle = 23,
+			max_h = 288,
+		},
+		suggestion = {
+			gutter = 45,
+			hints = 27,
+		},
+		swatch = {
+			size = 23,
+		},
+		pagination = {
+			gap = 27,
+		},
+		counter = {
+			h = 18,
+		},
+		groove = {
+			length = 20,
+			short = 18,
+		},
+		shell = {
+			titlebar = {
+				h = 50,
+				light = 14,
+				mark = 20,
+			},
+			chip = {
+				h = 32,
+				icon = 16,
+			},
+			counter = {
+				dock = 16,
+			},
+			dock = {
+				button = 36,
+				icon = 18,
+			},
+			dock_panel = {
+				header = 45,
+				pl = 16,
+			},
+			editor_tabs = {
+				h = 45,
+				tab = 34,
+				gap = 8,
+				pr = 32,
+				icon = 16,
+				slot = 18,
+				close = 14,
+				fade = 23,
+			},
+			path_bar = {
+				h = 32,
+				chevron = 14,
+			},
+			status_bar = {
+				h = 34,
+				item = 25,
+				icon = 14,
+			},
+			settings = {
+				header = 54,
+				footer = 63,
+			},
+			editor = {
+				breakpoint = 18,
+				number = 38,
+				pl = 16,
+				pr = 18,
+				dot = 10,
+				chip = 23,
+				chip_ml = 11,
+			},
+			split = {
+				gap = 7,
+			},
+		},
+		diff = {
+			summary_pl = 16,
+			header = 41,
+			hunk = 32,
+			receipt = 36,
+			receipt_icon = 16,
+			number = 45,
+		},
+		flow = {
+			node_w = 239,
+			node_h = 72,
+			pad = 32,
+			corner = 11,
+			lane_gap = 20,
+			lane_step = 11,
+			label_room = 14,
+			sibling_gap = 32,
+			rank_gap = {
+				vertical = 68,
+				horizontal = 90,
+			},
+			chip = 36,
+			arrow = 9,
+			grid = 18,
+		},
+		insight = {
+			dot = 7,
+			dot_on = 18,
+			slide = 7,
+		},
+		blueprint = {
+			px = 16,
+			node_gap = 10,
+			crumb_gap = 6,
+			chip_px = 8,
+		},
+		agent = {
+			narrow_p = 16,
+			trade_offs = 43,
+			mark = 20,
+			badge_px = 8,
+			location_gap = 6,
+			settled_mx = 32,
+			pull = -5,
+			narrow_px = 18,
+		},
+		chat = {
+			header = 27,
+			bubble_x = 16,
+			indent = 41,
+			chip = 27,
+			chip_max = 252,
+			index = 18,
+			pill = 32,
+		},
+		thought = {
+			header = 32,
+		},
+		context = {
+			bar = 9,
+			dot = 9,
+		},
+		usage = {
+			trend = 41,
+		},
+		plan = {
+			capsule = 32,
+			capsule_max = 288,
+		},
+		permission = {
+			pad = 20,
+			file = 25,
+		},
+		change_table = {
+			header = 36,
+		},
+		filter = {
+			chip = 27,
+			remove = 18,
+			glyph = 14,
+		},
+		live_view = {
+			bar = 36,
+			light = 11,
+			address = 23,
+			cursor = 16,
+		},
+		scroll_area = {
+			strip = 11,
+			fade = 169,
+		},
+		selection_toolbar = {
+			h = 54,
+			item = 36,
+		},
+		context_tray = {
+			action = 23,
+			glyph = 16,
+			reveal = 50,
+		},
+		loader = {
+			bar_h = 16,
+			bar_delay = 135,
+			dot = 7,
+			dot_delay = 180,
+			orbit = 20,
+			arc = 20,
+		},
+		radius = {
+			chip = 7,
+			control = 10,
+			field = 10,
+			key = 10,
+			card = 14,
+			tray = 18,
+			window = 18,
+		},
+		size = {
+			control_sm = 30,
+			control_md = 34,
+			control_lg = 40,
+			field = 38,
+			field_lg = 44,
+			key_sm = 34,
+			key = 44,
+			row = 30,
+			list_row = 40,
+			palette_row = 44,
+		},
+		size_compact = {
+			control_sm = 26,
+			control_md = 30,
+			control_lg = 36,
+			field = 34,
+			field_lg = 40,
+			key_sm = 30,
+			key = 40,
+			row = 26,
+			list_row = 34,
+			palette_row = 40,
+		},
+		text = {
+			md = {
+				size = 15,
+				line = 22,
+				tight = -0.375,
+				wide = 0.375,
+				caps = 1.8,
+			},
+			xs = {
+				size = 12,
+				line = 16,
+				tight = -0.3,
+				wide = 0.3,
+				caps = 1.44,
+			},
+			sm = {
+				size = 13,
+				line = 18,
+				tight = -0.325,
+				wide = 0.325,
+				caps = 1.56,
+			},
+			base = {
+				size = 14,
+				line = 20,
+				tight = -0.35,
+				wide = 0.35,
+				caps = 1.68,
+			},
+		},
+		caret = {
+			top = {
+				md = 2,
+				xs = -2,
+				sm = 0,
+				base = 1,
+			},
+		},
+	},
+}
+
+-- Declares the metrics a scale changes at its values (after `declare_metrics`).
+function M.declare_scale(scale: "small" | "regular" | "large")
+	ui.theme.tokens { horizon = M.scales[scale] }
 end
 
 return M

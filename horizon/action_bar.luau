@@ -33,7 +33,7 @@ return ui.component(function(props: Props): Node
 	local bar = hzDepth("tray", {
 		role = "group",
 		rounded = "$radius.full",
-		p = "$horizon.space.8",
+		p = "$horizon.tray_pad",
 		gap = "$horizon.space.8",
 		items = "center",
 	})

@@ -5,13 +5,17 @@
 -- The screenshot harness (harness/) shows one story alone: it sets the
 -- shared `horizon.gallery.story` to the story's id and
 -- `horizon.gallery.theme` to `dark` or `light`, and crops to `#story`. The
--- gallery lists the story ids in `horizon.gallery.stories` for it.
+-- gallery lists the story ids in `horizon.gallery.stories` for it. The UI
+-- size (`HzTheme.scale`) is `horizon.gallery.scale` (`small`, `regular`,
+-- `large`), which the harness sets too; the full gallery has a picker.
 
 ui.theme.strict("error")
 local horizon = require("@horizon")
 local stories = require("./stories")
 
-horizon.HzTheme.setup { wear = true }
+local SCALES = { "small", "regular", "large" }
+local gallery_scale = ui.shared("horizon.gallery.scale", "regular")
+horizon.HzTheme.setup { wear = true, scale = gallery_scale:peek() }
 
 local HzTheme = horizon.HzTheme
 
@@ -71,7 +75,27 @@ local function row(story: stories.Story): Node
 	}
 end
 
-local rows = {}
+-- The UI size picker: the whole gallery, popups included, at that size.
+local scale_index = ui.state("horizon.gallery.scale_index", table.find(SCALES, gallery_scale:peek()) or 2)
+ui.effect(function()
+	local scale = SCALES[scale_index:get()]
+	gallery_scale:set(scale)
+	HzTheme.scale(scale)
+end)
+
+local rows = {
+	ui.row {
+		gap = "$horizon.space.8",
+		items = "center",
+		ui.text {
+			"Size",
+			font = "$horizon.font.sans",
+			text_size = "$horizon.text.sm.size",
+			color = "$horizon.color.fg_muted",
+		},
+		horizon.HzSegmented { options = { "Small", "Regular", "Large" }, selection = scale_index, label = "Size" },
+	},
+}
 for _, story in stories do
 	table.insert(rows, row(story))
 end

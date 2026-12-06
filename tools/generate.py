@@ -22,6 +22,7 @@ prototype's alphas and blur (`GLASS_*`: the web has no glass; tuned by eye, cont
 import argparse
 import importlib.util
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -114,7 +115,15 @@ def model(native, web):
     d["chat"] = chat_metrics(web)  # Agent step (ZgxAgent: chat, thought trace, tools, meters, plan, permission)
     d["web_data"] = web_data_tokens.web_data_metrics(web)  # Web data step (ZgxWebData)
     d["web_overlays"] = web_overlays_tokens.web_overlays_metrics(web, tw_class)  # Web overlays step (ZgxWebOverlays)
+    web_json = json.loads((web / "src/tokens/tokens.json").read_text())
+    d["tray_pad"] = px_value(web_json["inset"]["tray-pad"])  # inset.tray-pad: a menu's or list's tray padding
+    d["scale"] = web_json["scale"]  # Scale: small and large (HorizonProvider `scale`)
     return gen, d
+
+
+def px_value(text):
+    """`"8px"` → 8."""
+    return float(text.removesuffix("px"))
 
 
 # --- Review step (ZgxBig.ZgxReview): free sizes and times of HzDiffReview, HzWorkflowGraph and HzInsightCarousel
@@ -237,8 +246,9 @@ def agent_metrics(web):
             "reasoning_line": find("ReviewFinding.tsx", r"text-hz-base leading-\[(\d+)px\]"),
             # A reply avatar's initial (`text-[10px]`).
             "initial": find("thread.tsx", r"text-\[(\d+)px\] font-semibold text-hz-fg-muted"),
-            # The round chevrons pulled into the row's end (`-mr-1`) and lifted (`-mt-0.5`).
-            "pull": -find("Question.tsx", r'"relative -mr-([\d.]+) grid size-6', 4),
+            # The round chevrons pulled into the row's end (`mr-[calc(min(0px,calc(var(--spacing)*3_-_12px))_-_
+            # var(--spacing))]`: one unit at the regular scale) and lifted (`-mt-0.5`).
+            "pull": min(0.0, find("Question.tsx", r"mr-\[calc\(min\(0px,calc\(var\(--spacing\)\*([\d.]+)_-_12px\)\)_-_var\(--spacing\)\)\]", 4) - 12) - 4,
             "lift": -find("Question.tsx", r'!answered && "-mt-([\d.]+)"', 4),
             # The narrow Send answer's and Confirm's sides (`@max-[32rem]:h-hz-control-lg @max-[32rem]:px-4`).
             "narrow_px": find("Question.tsx", r"@max-\[32rem\]:h-hz-control-lg @max-\[32rem\]:px-([\d.]+)", 4),
@@ -630,9 +640,9 @@ def composite_metrics(native, web):
             "line": find(code, r"text-hz-sm leading-(\d+)") * 4,
             "gutter": find(code, r"data-line-number=\"\" aria-hidden=\"true\" className=\"w-(\d+)") * 4,
             "copied": find(code, r"setCopied\(false\), (\d+)\)"),
-            # horizon-native HzDiffLine: the sign column, `frame(width: 16`.
+            # horizon-native HzDiffLine: the sign column, `frame(width: 16` (`hz(16)` since native scales it).
             "sign": find(native / "ios/Sources/HorizonMobile/Components/HzCode.swift",
-                         r"Text\(verbatim: sign\)\.foregroundStyle\(signColor\)\.frame\(width: (\d+)"),
+                         r"Text\(verbatim: sign\)\.foregroundStyle\(signColor\)\.frame\(width: (?:hz\()?(\d+)"),
         },
         # PromptComposer.tsx `maxRows={10}`: the text grows to this many lines, then scrolls.
         "composer": {"rows": find(comp / "ai/PromptComposer.tsx", r"maxRows=\{(\d+)\}")},
@@ -739,7 +749,7 @@ def display_metrics(d, web):
     stack = classes(avatar_src, r'"rounded-full ring-2 ring-hz-surface", i > 0 && "-ml-[\d.]+"')
     pill = read("data/StatusPill.tsx")
     pill_box = classes(pill, r'"inline-flex h-\[[\d.]+px\][^"]*"')
-    pill_text = classes(pill, r'"hz-caps text-\[[\d.]+px\] tracking-\[[\d.]+em\]"')
+    pill_text = classes(pill, r'"hz-caps (?:[\w-]+ )*?text-\[[\d.]+px\] tracking-\[[\d.]+em\]"')
     chip = read("data/ResourceChip.tsx")
     chip_box = classes(chip, r'const BASE = "[^"]*"')
     chip_mark = classes(chip, r'"flex size-[\d.]+ shrink-0 items-center justify-center rounded-hz-chip text-\[[\d.]+px\][^"]*"')
@@ -834,7 +844,7 @@ def feedback_data_metrics(web):
             "select": find(grid, r"const SELECT_COL = (\d+);"),
             "min": find(grid, r"const MIN_RESIZE = (\d+);"),
             "step": find(grid, r"const KEY_STEP = (\d+);"),
-            "handle": find(grid, r"flex w-([\d.]+) cursor-col-resize") * 4,
+            "handle": find(grid, r"cursor-col-resize[^\"]*? before:w-([\d.]+)") * 4,
             "skeleton": find(grid, r"<Skeleton height=\{(\d+)\}"),
         },
         "timeline": {
@@ -889,7 +899,10 @@ def nav_tabs_metrics(web):
 
     trigger = {v: {s: classes(tabs, rf'{v}: \{{[^}}]*{s}: "([^"]*)"') for s in ("sm", "md")}
                for v in ("pill", "underline")}
-    close = classes(tabs, r'"relative z-10 -ml-1[^"]*"')
+    # The close button: a 24px target whose circle (`ml-0.5 grid size-4`) sits pulled `-ml-1.5` into the tab.
+    close_pull = float(classes(tabs, r'"group/close relative[^"]* -ml-([\d.]+) ')) - float(
+        classes(tabs, r'"ml-([\d.]+) grid size-[\d.]+ place-items-center rounded-full'))
+    close = classes(tabs, r'"ml-[\d.]+ (grid size-[\d.]+ place-items-center rounded-full[^"]*)"')
     return {
         "tabs": {
             # TRIGGER: each tab's height per variant and size (`h-6 h-7` pill, `h-8 h-9` underline).
@@ -897,8 +910,8 @@ def nav_tabs_metrics(web):
             # LIST.pill `p-[3px]`: the well around the keycaps; INDICATOR.underline `h-0.5`: the ink bar.
             "inset": tw_class(classes(tabs, r'pill: "(hz-well[^"]*)"'), "p"),
             "bar": tw_class(classes(tabs, r'underline: "(bottom-0[^"]*)"'), "h"),
-            # The close button: `size-4`, pulled `-ml-1` into the tab's trailing padding.
-            "close": {"size": tw_class(close, "size"), "pull": -tw_class(close.replace(" -ml-", " ml-"), "ml")},
+            # The close button's circle: `size-4`, pulled one unit into the tab's trailing padding.
+            "close": {"size": tw_class(close, "size"), "pull": -close_pull * 4},
         },
         # Breadcrumbs.tsx CRUMB: `h-6 max-w-48`.
         "breadcrumbs": {"h": tw_class(classes(crumbs, r'md: "([^"]*)"'), "h"),
@@ -925,6 +938,7 @@ def metric_tokens(d):
         "ease": {name(n): "cubicBezier(" + ", ".join(num(x) for x in v) + ")" for n, v in d["easing"].items()},
         "focus": d["focus"],
         "press": {"y": d["press"]},
+        "tray_pad": d["tray_pad"],
         "blur": {"panel": GLASS_BLUR},  # Glass prototype: a glass panel's backdrop_blur
         "glass_alpha": GLASS_ALPHA,  # Glass prototype: the alphas, for run-time tuning (hzDepth.glass_alpha)
         **d["composite"],  # Composite step
@@ -946,6 +960,95 @@ def metric_tokens(d):
     }
 
 
+# --- Scale (HzTheme `scale`): the web's small and large UI sizes (tokens.json `scale`, HorizonProvider). Regular is
+# the metrics above. Small and large take the web's control heights per density, radii, tray padding and type steps
+# verbatim, and every other padding, gap, icon box and component height scaled as the web's spacing unit is
+# (3.5 or 4.5 px a step for 4): whole points, half points where the regular value has a half. What is not geometry
+# (times, weights, tracking, ratios, counts), type-bound (line heights, glyph text, the caret's place) or a layout
+# width (dialogs, sheets, panes, columns, the frame) is the same at every scale. ---
+SCALE_SAME_GROUPS = {"weight", "duration", "ease", "focus", "press", "blur", "glass_alpha", "caret", "dialog",
+                     "sheet", "frame", "label", "line", "text", "radius", "size", "size_compact", "tray_pad"}
+SCALE_SAME_KEYS = {"duration", "delay", "copied", "period", "exit", "rows", "max", "top", "weight", "tracking", "text",
+                   "mark_text", "line", "caret_em", "char", "width", "w", "min_w", "max_w", "column", "help",
+                   "suggestions", "aside", "min", "min_h", "log", "log_max", "frame_min", "card", "progress", "step",
+                   "stroke", "initial", "reasoning_line", "dash", "dash_gap"}
+
+
+def scale_round(regular, value):
+    step = 1 if float(regular).is_integer() else 0.5
+    return math.copysign(math.floor(abs(value) / step + 0.5) * step, value)
+
+
+def scale_tokens(d, metrics):
+    """`{small, regular, large}`: each tier's value of every metric token a tier changes (regular restores)."""
+    def scaled(group, ratio):
+        out = {}
+        for k, v in group.items():
+            if isinstance(v, dict):
+                if k not in SCALE_SAME_GROUPS:
+                    out[k] = scaled(v, ratio)
+            elif isinstance(v, (int, float)) and not isinstance(v, bool) and k not in SCALE_SAME_KEYS \
+                    and not k.endswith("_ms"):
+                out[k] = scale_round(v, v * ratio)
+        return out
+
+    def tier(spec):
+        ratio = px_value(spec["unit"]) / 4
+        out = scaled(metrics, ratio)
+        out["radius"] = {name(n): px_value(v) for n, v in spec["radius"].items()}
+        out["size"] = {name(n): px_value(v) for n, v in spec["spacing"].items()}
+        out["size_compact"] = {name(n): px_value(v) for n, v in spec["spacingCompact"].items()}
+        out["tray_pad"] = px_value(spec["inset"]["tray-pad"])
+        text = {n: (px_value(size), px_value(line)) for n, (size, line) in spec.get("text", {}).items()}
+        out["text"] = {name(n): {"size": size, "line": line,
+                                 **{t: size * d["tracking"][t] for t in ("tight", "wide", "caps")}}
+                       for n, (size, line) in text.items()}
+        caret = metrics["caret"]
+        out["caret"] = {"top": {name(n): css_baseline(size, line, FACES["horizon"]["sans"]) - caret["h"] + caret["y"]
+                                for n, (size, line) in text.items()}}
+        return out
+
+    small, large = tier(d["scale"]["small"]), tier(d["scale"]["large"])
+
+    def keys(a, b):
+        return list(a) + [k for k in b if k not in a]
+
+    def regular(group, *tiers):
+        out = {}
+        for k in keys(*tiers) if len(tiers) == 2 else tiers[0]:
+            here = [t[k] for t in tiers if k in t]
+            out[k] = regular(group[k], *here) if isinstance(here[0], dict) else group[k]
+        return out
+
+    def fill(tier_tokens, reg):
+        """The tier's tokens with every key regular has (what the other tier changes, it keeps regular)."""
+        out = {}
+        for k, v in reg.items():
+            mine = tier_tokens.get(k)
+            out[k] = fill(mine or {}, v) if isinstance(v, dict) else (v if mine is None else mine)
+        return out
+
+    def prune(s, r, l):
+        """Drops what all three scales share."""
+        out = ({}, {}, {})
+        for k in r:
+            if isinstance(r[k], dict):
+                parts = prune(s[k], r[k], l[k])
+            elif s[k] == r[k] == l[k]:
+                continue
+            else:
+                parts = (s[k], r[k], l[k])
+            if parts[1] != {}:
+                for o, p in zip(out, parts):
+                    o[k] = p
+        return out
+
+    reg = regular(metrics, small, large)
+    small, reg, large = prune(fill(small, reg), reg, fill(large, reg))
+    return {"small": small, "regular": reg, "large": large}
+# --- end Scale ---
+
+
 def lua_key(k):
     return k if k.isidentifier() and not k[0].isdigit() else f'["{k}"]'
 
@@ -965,6 +1068,7 @@ def lua_table(value, indent):
 
 def tokens_luau(gen, d):
     dark, light = scheme_tokens(gen, d, "dark"), scheme_tokens(gen, d, "light")
+    metrics = metric_tokens(d)
     fonts = {k: {**fam, "metrics": {role: face_metrics(face) for role, face in FACES[k].items()}}
              for k, fam in (("horizon", d["font"]), ("geist", GEIST))}
     L = [f"-- {HEADER}",
@@ -1005,8 +1109,17 @@ def tokens_luau(gen, d):
          "-- Metrics, the same in both schemes.",
          "function M.declare_metrics()",
          "\tui.theme.tokens {",
-         "\t\thorizon = " + lua_table(metric_tokens(d), 2) + ",",
+         "\t\thorizon = " + lua_table(metrics, 2) + ",",
          "\t}",
+         "end",
+         "",
+         "-- The UI sizes (HzTheme `scale`): each scale's value of every metric a scale changes, as `horizon.*`",
+         "-- tokens (regular is the metrics above, restoring what small or large change).",
+         "M.scales = " + lua_table(scale_tokens(d, metrics), 0),
+         "",
+         "-- Declares the metrics a scale changes at its values (after `declare_metrics`).",
+         "function M.declare_scale(scale: \"small\" | \"regular\" | \"large\")",
+         "\tui.theme.tokens { horizon = M.scales[scale] }",
          "end",
          "",
          "return M",

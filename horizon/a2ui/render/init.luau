@@ -18,6 +18,7 @@
 local F = require("./functions")
 local J = require("./json")
 local control = require("../control")
+local HzTheme = require("../theme")
 
 local M = {}
 
@@ -462,11 +463,15 @@ export type SurfaceProps = {
 	session: any,
 	-- The surface id.
 	surface: string,
+	-- The UI size it is drawn at (HzTheme `scale`); left out, the enclosing
+	-- one.
+	scale: ("small" | "regular" | "large")?,
 	[string]: any,
 }
 
 -- One surface of a session, drawn from its `root` (nothing until the root
--- arrives). Other props style the box it sits in (`w_full`, `p`…).
+-- arrives), at `scale` if given, else at the enclosing UI size. Other props
+-- style the box it sits in (`w_full`, `p`…).
 M.HzA2uiSurface = ui.component(function(props: SurfaceProps): Node
 	local session = props.session
 	local id = props.surface
@@ -493,7 +498,7 @@ M.HzA2uiSurface = ui.component(function(props: SurfaceProps): Node
 			return Instance { surface = surface, instance = "root" }
 		end)
 	)
-	return ui.column(box)
+	return if props.scale ~= nil then HzTheme(box) else ui.column(box)
 end)
 
 -- A session record store backed by `ui.state` (kept across reloads, private

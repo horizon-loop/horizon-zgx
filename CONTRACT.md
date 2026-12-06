@@ -106,6 +106,8 @@ All declared by `horizon/tokens.luau` (generated: never edit it; `python3 tools/
 | `horizon.radius.*` | `chip 6 control 8 field 8 key 8 card 12 tray 16 window 16`; pills are `$radius.full` |
 | `horizon.space.*` | `0 2 4 6 8 10 12 16 20 24 32 40 48` (padding, gap, margin: only these) |
 | `horizon.size.*` | `control_sm 26 control_md 30 control_lg 36 field 34 field_lg 40 key_sm 30 key 40 row 26 list_row 36 palette_row 40`; `horizon.size_compact.*` the compact density |
+| `horizon.tray_pad` | a menu's or list's tray padding (web `inset.tray-pad`): 8; 4 at the small scale, keeping `radius.tray` = `radius.key` + it |
+| scales | `tokens.scales.<small\|regular\|large>`: each UI size's value of every metric a size changes (web `scale`): `size`, `size_compact`, `radius` and `tray_pad` verbatim, `text` xs-md as the web's, padding, gaps, icons and component heights ×0.875 / ×1.125 (whole points, half where regular has a half); declared by `HzTheme.setup { scale }` / `HzTheme.scale`, scoped by `HzTheme { scale }`. Components compute from tokens through `control.metric` / `control.points`, which read the nearest scale |
 | `horizon.text.<step>.*` | steps `xs 11/14 sm 12/16 base 13/18 md 14/20 lg 16/22 xl 20/26 xxl 26/32`: `.size .line`, and `.tight .wide .caps` letter spacing in points |
 | `horizon.weight.*` | `regular 400 medium 500 semibold 600 caps 500` |
 | `horizon.font.*` | `sans mono` (Inter, JetBrains Mono; Geist with `HzTheme.setup { fonts = "geist" }`) |
@@ -181,7 +183,9 @@ HorizonMobile source; "Desktop" is HorizonDesktop's; "Web" is the horizon-ui com
 
 ### HzTheme — `theme.luau` (done)
 
-`HzTheme.setup { fonts?, wear?, themes? }`; `HzTheme { theme = "dark" | "light", children… }` scopes a subtree.
+`HzTheme.setup { fonts?, wear?, themes?, scale? }`; `HzTheme { theme = "dark" | "light", scale = "small" | "regular" |
+"large", children… }` scopes a subtree (either or both; the nearest wins, popups included). `HzTheme.scale(s)` sets the
+declared UI size at run time and returns its shared state (`horizon.scale`). Web: `HorizonProvider` `scale`.
 Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `depth` shows both themes.
 
 ### hzDepth — `depth.luau` (done)

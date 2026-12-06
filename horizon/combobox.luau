@@ -219,7 +219,7 @@ local List = ui.component(function(props: ListProps): Node
 	-- `max-h-64` less its padding (2: top and bottom, a count). A scroll
 	-- takes no width from its content: one that scrolls is the field's
 	-- width (docs/Gaps.md).
-	local pad = control.points("$horizon.space.8")
+	local pad = control.points("$horizon.tray_pad")
 	local content = if #props.options > 0
 		then #props.options * control.points("$horizon.size.list_row")
 		else control.points("$horizon.text.md.line") + 2 * pad -- hz-literal: a count
@@ -241,7 +241,7 @@ local List = ui.component(function(props: ListProps): Node
 		end
 	end
 	local look = if props.panel then tray else hzDepth("tray", tray)
-	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.tray_pad" }))
 end)
 
 local HzCombobox = ui.component(function(props: Props): Node

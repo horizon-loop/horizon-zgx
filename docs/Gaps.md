@@ -159,6 +159,22 @@ backticks in the first cell) with the cause.
 - **Here:** the rule: a fixed-height part or a box that must keep its content sets `shrink = 0`.
 - **Upstream:** CSS's `min-height: auto` for flex items.
 
+## Scale
+
+- **Scaled spacing is per token, not per unit.** The web's small and large scales change Tailwind's spacing unit
+  (3.5 or 4.5 px a step), so every `p-*`, `gap-*` and `size-*` follows exactly. zgx has no unit: `tokens.scales`
+  scales each padding, gap, icon and component-height token ×0.875 / ×1.125 to whole points (half points where the
+  regular value has a half), so a value can sit up to half a point off the web's. What the library draws with a
+  literal number (`-- hz-literal`) does not scale; nor do layout widths (dialogs, sheets, panes, the frame), times,
+  line heights tied to a type step other than xs-md, or glyph text sizes, as on the web.
+- **A subtree's scale and computed sizes.** `HzTheme { scale }` overrides the tokens in its subtree (zgx's `theme`
+  scope), which every style naming a token follows, popups included. What a component computes from tokens
+  (`control.metric`, `control.points`: menu row tops, nested radii, list heights) reads `ui.theme.get`, which is the
+  declared value, so the subtree's scale also goes down as a context (`horizon.scale`) that `control.metric` reads;
+  zgx only answers `ui.use_context` inside a component's build, so a plain function built in the same pass as the
+  `HzTheme` above it computes at the declared size. `HzTheme.setup { scale }` / `HzTheme.scale` (redeclaring the
+  tokens) have no such limit. Upstream: `ui.theme.get` reading the scope it is called in.
+
 ## Structure
 
 - **Caps:** zgx text has no `text-transform`; `HzSectionLabel` upper-cases its text itself (the web's `hz-caps`

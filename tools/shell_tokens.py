@@ -120,7 +120,7 @@ def shell_metrics(gen, d, web, tw_class, name):
             # Terminal.tsx: a line's `min-h-4 leading-5`.
             "terminal": {"line": tw_class(term, "leading"), "min_h": tw_class(term, "min-h")},
             # SplitPane.tsx: the bare divider's `w-1.5` and its line's `w-0.5`; an arrow key's 16 px step.
-            "split": {"gap": tw_class(grab(split, r'"w-[\d.]+ cursor-col-resize"'), "w"),
+            "split": {"gap": 2 * float(grab(split, r'mx-\[calc\(var\(--spacing\)\*([\d.]+)_-_12px\)\]', 1)) * 4,
                       "line": tw_class(grab(split, r"inset-y-0 left-1/2 w-[\d.]+"), "w"),
                       "step": float(grab(split, r"current \+ (\d+) \* sign", 1))},
             # AppFrame.tsx: each panel's default size and its divider's `min`/`max`; the frame's `minHeight`.

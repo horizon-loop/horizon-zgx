@@ -27,6 +27,8 @@ local session = a2ui.session {
 
 local errors = session:process(text)   -- one envelope, an array, {"messages": […]} or JSON Lines; or a table
 return a2ui.HzA2uiSurface { session = session, surface = "main", w_full = true }
+-- at a UI size of its own (HzTheme `scale`); left out, the enclosing one:
+-- a2ui.HzA2uiSurface { session = session, surface = "main", scale = "small" }
 ```
 
 - `session:process(input)` applies messages and returns the errors (each also sent as an `error` message). A failing

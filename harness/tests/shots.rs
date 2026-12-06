@@ -10,6 +10,8 @@
 //! `HZ_SHOTS_SCALE`: pixels a point (default 2, as the references).
 //! `HZ_SHOTS_GLASS`: set, the stories with the glass prototype on
 //! (`horizon.glass`); give them an `HZ_SHOTS_OUT` of their own.
+//! `HZ_SHOTS_SIZE`: `small` or `large`, the stories at that UI size
+//! (`HzTheme.scale`); give them an `HZ_SHOTS_OUT` of their own.
 
 use std::path::PathBuf;
 

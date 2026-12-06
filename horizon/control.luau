@@ -2,7 +2,37 @@
 -- controls, and the one focus ring. A component takes these rather than
 -- numbers of its own.
 
+local tokens = require("@self/tokens")
+
 local M = {}
+
+-- The UI scale (`small`, `regular`, `large`) an `HzTheme { scale }` gives its
+-- subtree, as a context: its `theme` scope sets the tokens a style names, and
+-- what a component computes from tokens (`metric`, `points`) reads it here.
+M.SCALE = "horizon.scale"
+-- Set once a subtree has a scale of its own: until then every metric is the
+-- declared one (`HzTheme.setup { scale }`, `HzTheme.scale`).
+M.scoped = false
+
+-- A metric token's value now ("horizon.size.row"): the nearest
+-- `HzTheme { scale }`'s where a component's build can read it, else the
+-- declared one.
+function M.metric(name: string): any
+	if M.scoped then
+		local ok, scale = pcall(ui.use_context, M.SCALE, nil)
+		local path = string.match(name, "^horizon%.(.+)$")
+		if ok and scale and path then
+			local v: any = tokens.scales[scale]
+			for part in string.gmatch(path, "[^.]+") do
+				v = if type(v) == "table" then v[part] else nil
+			end
+			if v ~= nil and type(v) ~= "table" then
+				return v
+			end
+		end
+	end
+	return ui.theme.get(name)
+end
 
 export type Size = "sm" | "md" | "lg"
 
@@ -23,7 +53,7 @@ function M.points(v: any): number
 	elseif v == "$radius.full" then
 		return PILL
 	end
-	return (ui.theme.get(string.sub(v, 2)) :: number?) or 0 -- hz-literal: past the `$`
+	return (M.metric(string.sub(v, 2)) :: number?) or 0 -- hz-literal: past the `$`
 end
 
 -- The corner inside `outer`, `...` in from its edge (a border, then
@@ -124,7 +154,7 @@ end
 -- nil for anything that follows state.
 local function resolved(v: any): any
 	if type(v) == "string" and string.sub(v, 1, 1) == "$" then
-		return ui.theme.get(string.sub(v, 2)) -- hz-literal: past the `$`
+		return M.metric(string.sub(v, 2)) -- hz-literal: past the `$`
 	end
 	return if type(v) == "function" or M.is_state(v) then nil else v
 end

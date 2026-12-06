@@ -142,7 +142,7 @@ return ui.component(function(props: Props): Node
 			)
 		end
 	end
-	table.insert(p, icons.svg(props.icon, { size = ui.theme.get(`horizon.key_icon.{size}`) :: number }))
+	table.insert(p, icons.svg(props.icon, { size = control.metric(`horizon.key_icon.{size}`) :: number }))
 	if props.live then
 		table.insert(
 			p,

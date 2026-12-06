@@ -11,7 +11,7 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 146 exports of v0.4.2 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+The 146 exports of v0.4.3 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
 [CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
 against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
 `control`, `tokens` and `a2ui` (below).
@@ -288,7 +288,20 @@ return horizon.HzTheme { -- a subtree in Horizon's light theme
 `HzTheme.setup` declares every `horizon.*` token with Horizon's desktop values, following the window's dark or light
 scheme; Horizon's colours don't change with the palette an app wears. Options: `wear = true` makes the window wear
 `horizon-dark`/`horizon-light` (a standalone app); `fonts` picks the families (above); `themes` says where the theme
-files are if not in the `horizon` package or `horizon/themes/`; `glass = true` frosts the floating panels (below).
+files are if not in the `horizon` package or `horizon/themes/`; `glass = true` frosts the floating panels (below);
+`scale` sets the UI size (below).
+
+**Scale.** `scale = "small" | "regular" | "large"` is the whole UI's size, after macOS's control sizes (the web's
+`HorizonProvider` `scale`): `HzTheme.setup { scale = "small" }` for the app, `HzTheme.scale("large")` at run time
+(it returns the shared state `horizon.scale`), or `HzTheme { scale = "small", child… }` for a subtree, with or
+without a `theme`; the nearest wins and a nested `"regular"` restores regular. Regular is the sizes above,
+unchanged. Small and large change geometry only: control and row heights per density and radii as the web's tables,
+a menu's or list's tray padding (`horizon.tray_pad`: 4 small, 8 otherwise), the type steps xs to md (small: md
+13/18; large: xs 12/16, sm 13/18, base 14/20, md 15/22), and every other padding, gap, icon and component height
+×0.875 or ×1.125; colours, depth and motion stay. Popups opened inside carry it. `HzA2uiSurface { scale }` draws a
+surface at a size; left out, it takes the enclosing one. What a component computes from tokens in a plain function
+built in the same pass as an `HzTheme { scale }` above it reads the declared size, not the subtree's
+(docs/Gaps.md, Scale): give such a subtree its scale from a component, or use `HzTheme.scale`.
 
 **Glass (a prototype, off by default).** `HzTheme.setup { glass = true }`, or `HzTheme.glass(on)` at run time (it
 returns the switch, the shared state `horizon.glass`, to bind a switch to), makes menus, dropdowns, context menus
@@ -383,7 +396,8 @@ node tools/render-references.mjs [<story>…]  # regenerate the web references (
   at rest, and a host reload that moves no node and fetches nothing. It also fails on a number but 0 and 1 in
   `horizon/` without an `hz-literal:` comment, and on any colour string (CONTRACT.md, Rules 3).
 - **Shots:** `cargo test --manifest-path harness/Cargo.toml --test shots` writes `shots/zgx/<story>-<theme>.png`.
-  `HZ_SHOTS_OUT` (default `shots/zgx`), `HZ_SHOTS_FILTER` (story ids, comma-separated), `HZ_SHOTS_SCALE` (default 2).
+  `HZ_SHOTS_OUT` (default `shots/zgx`), `HZ_SHOTS_FILTER` (story ids, comma-separated), `HZ_SHOTS_SCALE` (default 2),
+  `HZ_SHOTS_SIZE` (`small` or `large`: the UI size, `HzTheme.scale`; with an `HZ_SHOTS_OUT` of its own).
   The harness needs zgx's `[patch.crates-io]` block (in `harness/Cargo.toml`, copied from Zeron's) and a GPU: Metal
   on macOS, Vulkan on Linux (Mesa's llvmpipe in CI).
 - **Scores:** horizon-native's metric (share of pixels whose largest channel difference exceeds 24/255) and bar (3%

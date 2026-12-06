@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.3 — 2026-12-06
+
+### Added
+
+- Scale: the UI size, `"small" | "regular" | "large"` (web `HorizonProvider` `scale`, after macOS's control sizes):
+  `HzTheme.setup { scale }`, `HzTheme.scale(s)` at run time (shared state `horizon.scale`), `HzTheme { scale, … }` for
+  a subtree (the nearest wins, popups included; with or without `theme`), `HzA2uiSurface { scale }`. Regular is
+  unchanged. Small and large take the web's control and row heights per density, radii, tray padding and type steps,
+  and scale every other padding, gap, icon and component height ×0.875 / ×1.125 (`tokens.scales`, generated;
+  `tokens.declare_scale`). `horizon.tray_pad` (web `inset.tray-pad`) pads HzMenu, HzSelect, HzCombobox and HzTagInput
+  lists, the command palette, HzActionBar and HzTray `md`. `control.metric(name)` reads a metric at the nearest
+  scale (`control.points` goes through it). The gallery has a Size picker; the shots harness takes `HZ_SHOTS_SIZE`.
+
+### Changed
+
+- `horizon.size_compact.row` is 24 (was 22), as the web's compact row now is (regenerated).
+- tools/generate.py reads the web's current DataGrid, SplitPane, Tabs, Question and StatusPill markup (their hit
+  areas): the tokens it draws are the same.
+
 ## 0.4.2 — 2026-12-05
 
 ### Added

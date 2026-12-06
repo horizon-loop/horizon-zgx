@@ -175,6 +175,10 @@ pub fn take(shot: &Shot, out: &Path) -> Result<PathBuf, String> {
         if std::env::var_os("HZ_SHOTS_GLASS").is_some() {
             host.shared("horizon.glass", Value::Bool(true));
         }
+        // The UI size (`HZ_SHOTS_SIZE`, shots.rs): `small`, `regular` or `large`.
+        if let Ok(size) = std::env::var("HZ_SHOTS_SIZE") {
+            host.shared("horizon.gallery.scale", Value::Str(size.as_str().into()));
+        }
         host.shared("zgx.window.size", zgx_script::window_size_value(VIEW.0, VIEW.1));
         host
     })

@@ -10,6 +10,8 @@
 -- `provide = { ["horizon.static"] = true }`, the native hzStaticRendering).
 -- Decorative: the busy control it sits in names itself.
 
+local control = require("@self/control")
+
 export type Tone = "current" | "accent" | "ai"
 export type Props = { size: number?, tone: Tone? }
 
@@ -25,7 +27,7 @@ return ui.component(function(props: Props): Node
 	local tone: Tone = props.tone or "current"
 	assert(TINT[tone], `HzSpinner: tone is "current", "accent" or "ai", not "{tone}"`)
 	local still = ui.use_context("horizon.static", false) or ui.prefers.reduced_motion:peek()
-	local edge = props.size or (ui.theme.get("horizon.spinner") :: number)
+	local edge = props.size or (control.metric("horizon.spinner") :: number)
 	-- hz-literal: one turn each 0.8 s (web hz-animate-spin, a literal there too).
 	local turn = if still then nil else ui.loop { from = 0, to = 360, duration = 800, ease = "linear", yoyo = false }
 	return ui.svg {

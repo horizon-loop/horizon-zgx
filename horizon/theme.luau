@@ -2,6 +2,7 @@
 --
 --   HzTheme.setup()                      -- once, before mounting what uses them
 --   HzTheme { theme = "light", child }   -- a subtree in Horizon's light theme
+--   HzTheme { scale = "small", child }   -- a subtree at the small UI size
 --
 -- `setup` declares every `horizon.*` token with Horizon's desktop values
 -- for the scheme the window shows, again as it changes; registers the
@@ -28,13 +29,22 @@
 --          default) go translucent over it (hzDepth.glass_fill, `pane` and
 --          `editor`); off by default. `HzTheme.window_glass(on)` at run
 --          time.
+--   scale  "small", "regular" (the default) or "large": the UI size, after
+--          macOS's control sizes (web HorizonProvider `scale`). Small and
+--          large change geometry only (control and row heights, radii,
+--          padding, gaps, icons, tray padding, the type steps xs to md);
+--          colours, depth and motion are the same. Left out, the size stays
+--          as it is. `HzTheme.scale(s)` changes it at run time.
 
+local control = require("@self/control")
 local hzDepth = require("@self/depth")
 local tokens = require("@self/tokens")
 
 export type Scheme = "dark" | "light"
 export type Fonts = "horizon" | "geist"
+export type Scale = "small" | "regular" | "large"
 export type Options = {
+	scale: Scale?,
 	fonts: Fonts?,
 	wear: boolean?,
 	themes: string?,
@@ -47,6 +57,14 @@ local NAMES = { dark = "horizon-dark", light = "horizon-light" }
 local M = {}
 
 M.names = NAMES
+
+-- The declared UI size (`horizon.scale`, a shared state): what everything
+-- outside an `HzTheme { scale }` subtree is drawn at.
+local scale_state = ui.shared("horizon.scale", "regular")
+
+local function check_scale(scale: any, who: string)
+	assert(tokens.scales[scale], `{who}: scale is "small", "regular" or "large", not "{scale}"`)
+end
 
 local function load_themes(dir: string?)
 	local candidates = if dir then { dir } else { "@horizon/themes", "horizon/themes" }
@@ -197,6 +215,12 @@ function M.setup(options: Options?)
 			},
 		},
 	}
+	if opts.scale ~= nil then
+		M.scale(opts.scale)
+	end
+	ui.effect(function()
+		tokens.declare_scale(scale_state:get())
+	end)
 	ui.effect(function()
 		local kind = ui.theme.kind()
 		tokens.declare(not (kind == "light" or kind == "high-contrast-light"))
@@ -236,6 +260,17 @@ function M.window_glass(on: boolean?): any
 	return state
 end
 
+-- The UI size switch (`horizon.scale`, a shared state): `HzTheme.scale("small")`
+-- redeclares the metrics at that size, popups and all; with no argument it
+-- only returns the state (to read, or to bind a picker to).
+function M.scale(scale: Scale?): any
+	if scale ~= nil then
+		check_scale(scale, "HzTheme.scale")
+		scale_state:set(scale)
+	end
+	return scale_state
+end
+
 export type GlassTuning = {
 	popup: (number | false)?,
 	window: (number | false)?,
@@ -264,14 +299,28 @@ function M.glass_alpha(tuning: GlassTuning?): { [string]: any }
 	return states
 end
 
--- `HzTheme { theme = "dark" | "light", child… }`: its children in that
--- Horizon theme (a column; layout props pass through).
+-- `HzTheme { theme = "dark" | "light", scale = "small" | "regular" |
+-- "large", child… }`: its children in that Horizon theme, at that UI size,
+-- or both (a column; layout props pass through). Either left out is the
+-- enclosing one; the nearest `scale` wins, popups opened inside included.
 local function scope(props: { [any]: any }): Node
-	local scheme: Scheme = props.theme
-	local name = NAMES[scheme]
-	assert(name, `HzTheme: theme is "dark" or "light", not "{scheme}"`)
+	local scheme: Scheme? = props.theme
+	local scale: Scale? = props.scale
+	local name = if scheme ~= nil then NAMES[scheme] else nil
+	assert(scheme == nil or name, `HzTheme: theme is "dark" or "light", not "{scheme}"`)
+	assert(scheme ~= nil or scale ~= nil, "HzTheme: give a theme, a scale or both")
 	local out = table.clone(props)
-	out.theme = name
+	out.scale = nil
+	if scale ~= nil then
+		check_scale(scale, "HzTheme")
+		control.scoped = true
+		out.theme = { theme = name, horizon = tokens.scales[scale] }
+		local provide = if props.provide then table.clone(props.provide) else {}
+		provide[control.SCALE] = scale
+		out.provide = provide
+	else
+		out.theme = name
+	end
 	return ui.column(out)
 end
 

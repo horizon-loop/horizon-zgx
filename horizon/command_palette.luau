@@ -370,7 +370,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 		shrink = 0,
 		rounded = "$horizon.radius.card",
 		icons.svg("search", {
-			size = ui.theme.get("horizon.palette.glyph") :: number,
+			size = control.metric("horizon.palette.glyph") :: number,
 			tint = "$horizon.color.fg_subtle",
 		}),
 		ui.input(input),
@@ -621,7 +621,7 @@ local Panel = ui.component(function(props: Props & { on_close: () -> (), inline:
 	local look = if hzDepth.glass_on()
 		then hzDepth.panel("tray", hzDepth.glass(tray, "$horizon.gradient.tray.bottom", "$horizon.glass.palette"))
 		else hzDepth("tray", tray)
-	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.space.8" }))
+	return ui.column(control.contain(look, { radius = "$horizon.radius.tray", inset = "$horizon.tray_pad" }))
 end)
 
 local HzCommandPalette = ui.component(function(props: Props): Node

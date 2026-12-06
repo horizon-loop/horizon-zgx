@@ -17,7 +17,8 @@
 -- = "submenu", id, label, icon?, items, is_initially_open? }`, `{ kind =
 -- "separator", id }`, `{ kind = "label", id, label }`.
 --
--- The tray (web `hz-tray rounded-hz-tray p-2 min-w-[240px]`): rows
+-- The tray (web `hz-tray rounded-hz-tray p-hz-tray-pad min-w-[240px]`, padding
+-- `tray_pad`): rows
 -- `size.list_row` tall, 10 in at the sides, 8 between parts, text md; a 16
 -- lead slot on every row when any row has an icon, a check or a dot (icon
 -- fg_muted, a check, a 6-point dot); the shortcut mono sm fg_subtle 24
@@ -113,7 +114,7 @@ local function noop() end
 local function layout(items: { Item }): ({ { [string]: any } }, { Row })
 	local row_h = control.points("$horizon.size.list_row")
 	-- hz-literal: a separator block is the 1-point groove and its margins.
-	local sep_h = 1 + 2 * (ui.theme.get("horizon.menu.separator") :: number)
+	local sep_h = 1 + 2 * (control.metric("horizon.menu.separator") :: number)
 	local label_h = control.points("$horizon.text.xs.line")
 		+ control.points("$horizon.space.8")
 		+ control.points("$horizon.space.4")
@@ -467,7 +468,7 @@ HzMenu = ui.component(function(props: Props): Node
 		end)
 	end
 
-	local pad = "$horizon.space.8"
+	local pad = "$horizon.tray_pad"
 	local tray: { [any]: any } = {
 		id = props.id,
 		ref = panel,

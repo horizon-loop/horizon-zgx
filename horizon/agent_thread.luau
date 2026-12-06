@@ -69,7 +69,7 @@ end
 
 -- A token's value now (span sizes and fonts take plain values).
 local function get(name: string): any
-	return ui.theme.get(name)
+	return control.metric(name)
 end
 
 -- `text` split at backtick pairs (native `HzInlineCode.runs`): a run of at

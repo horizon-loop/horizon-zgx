@@ -669,7 +669,7 @@ local function paragraph(text: string, style: Style, tail: boolean?, caret: bool
 	-- span's `"$…"` there as a family name): resolved here.
 	local semibold = ui.theme.get("horizon.weight.semibold")
 	local mono = ui.theme.get("horizon.font.mono")
-	local code_size = ui.theme.get("horizon.text.sm.size")
+	local code_size = control.metric("horizon.text.sm.size")
 	for _, r in list do
 		local span: { [any]: any } = { r.text, literal = true }
 		if r.bold then

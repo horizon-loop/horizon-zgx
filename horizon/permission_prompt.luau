@@ -237,7 +237,7 @@ local HzPermissionPrompt = ui.component(function(props: Props): Node
 					literal = true,
 					-- (A span's font, size and weight are values: resolved.)
 					font = ui.theme.get("horizon.font.mono"),
-					text_size = ui.theme.get("horizon.text.xs.size"),
+					text_size = control.metric("horizon.text.xs.size"),
 					weight = ui.theme.get("horizon.weight.caps"),
 					color = "$horizon.color.fg_subtle",
 				},
