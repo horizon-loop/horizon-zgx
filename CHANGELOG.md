@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.4 — unreleased
+
+### Added
+
+- HzQuestion `more_text`, `more_placeholder` and `submit_label` (horizon-ui `Question` `moreText`,
+  `morePlaceholder`, and `submitLabel` from horizon-ui 0.4.14): picking Tell me more opens a field under its row
+  for what the user wants explained (placeholder "What should the agent explain?"), and Send reads "Ask" while Tell
+  me more is the pick; otherwise it reads `submit_label` (default "Send answer"). Without them a question draws as
+  before. The gallery story `question-tell-me-more` (horizon-ui's `TellMeMore`).
+- A2UI Question: `moreText` (two-way, written back before `onSubmit` fires), `morePlaceholder` and `submitLabel`;
+  the HorizonUI catalog copy has all three. `submitLabel` is added here ahead of horizon-ui's catalog.json
+  (horizon-ui 0.4.14); regenerate `horizon/a2ui/catalogs.luau` from it then.
+
 ## 0.4.3 — 2026-12-06
 
 ### Added

@@ -1,6 +1,7 @@
 -- The agent cards with ids on what tests/agent_cards.test.luau drives: a
 -- single-answer question (`q_value`, `q_other`, `q_submits`, `q_replies`),
--- a several-answer one (`m_value`), a decision card (`d_value`,
+-- a several-answer one (`m_value`), one with its own Send label and Tell me
+-- more placeholder (`a_value`, `a_more`), a decision card (`d_value`,
 -- `d_confirms`) and a review (`active`, `applied`, `dismissed`, `reopened`,
 -- `f_replies`), every binding a state the test reads.
 
@@ -13,6 +14,8 @@ local q_submits = ui.state("q_submits", 0)
 local q_sent = ui.state("q_sent", "")
 local q_replies = ui.state("q_replies", {} :: { string })
 local m_value = ui.state("m_value", { "web" } :: { string })
+local a_value = ui.state("a_value", {} :: { string })
+local a_more = ui.state("a_more", "")
 local d_value = ui.state("d_value", "")
 local d_confirms = ui.state("d_confirms", "")
 local active = ui.state("active", "a")
@@ -133,6 +136,19 @@ return ui.row {
 				{ id = "android", label = "Android" },
 			},
 			value = m_value,
+		},
+		horizon.HzQuestion {
+			id = "asking",
+			title = "Where should notes live?",
+			allow_more = true,
+			options = {
+				{ id = "sqlite", label = "SQLite", recommended = true },
+				{ id = "json", label = "JSON files" },
+			},
+			value = a_value,
+			more_text = a_more,
+			more_placeholder = "What about search?",
+			submit_label = "Pick this",
 		},
 	},
 	ui.column {

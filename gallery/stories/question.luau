@@ -1,8 +1,9 @@
 -- HzQuestion: one answer (horizon-ui's demo question: the recommended row
 -- open, Other, Tell me more, the thread and the reply field), several
--- answers, an answered question, and the demo in a phone's column (the
--- narrow layout). Web references: tools/references/stories.tsx `question`,
--- `question-multiple`, `question-answered`, `question-narrow`.
+-- answers, an answered question, the demo in a phone's column (the narrow
+-- layout) and Tell me more picked, its field open and Send reading Ask. Web
+-- references: tools/references/stories.tsx `question`, `question-multiple`,
+-- `question-answered`, `question-narrow`, `question-tell-me-more`.
 
 local horizon = require("@horizon")
 local HzQuestion = horizon.HzQuestion
@@ -119,6 +120,29 @@ return {
 		bg = "$horizon.color.canvas",
 		build = function(): Node
 			return boxed(HzQuestion(demo()))
+		end,
+	},
+	{
+		id = "question-tell-me-more",
+		component = "HzQuestion",
+		w = 752,
+		h = 320,
+		bg = "$horizon.color.canvas",
+		build = function(): Node
+			-- horizon-ui's story `TellMeMore` (.design-sync/previews/Question.tsx).
+			return boxed(HzQuestion {
+				title = "Where should notes live?",
+				description = "Recommend SQLite: search stays fast past a few thousand notes.",
+				options = {
+					{ id = "sqlite", label = "SQLite", recommended = true },
+					{ id = "json", label = "JSON files" },
+				},
+				allow_more = true,
+				value = { "more" },
+				more_text = "How much slower is search with JSON files at 5,000 notes?",
+				more_placeholder = "What should the agent explain?",
+				on_submit = function() end,
+			})
 		end,
 	},
 }

@@ -52,7 +52,17 @@ local misc = ([=[[
   "nodes":[{"id":"start","label":"Start","kind":"trigger","status":"done"},{"id":"work","label":"Work","kind":"agent","status":"running"}],
   "edges":[{"from":"start","to":"work"}]},
  {"id":"carousel","component":"InsightCarousel","pageSize":1,
-  "insights":[{"id":"i1","title":"Latency","value":"120 ms","delta":-4},{"id":"i2","title":"Errors","value":"0.2%"}]}]}}
+  "insights":[{"id":"i1","title":"Latency","value":"120 ms","delta":-4},{"id":"i2","title":"Errors","value":"0.2%"}]}]}},
+{"version":"1.0","createSurface":{"surfaceId":"ask","catalogId":"CATALOG",
+ "dataModel":{"label":"Pick this","hint":"What about search?","more":""}}},
+{"version":"1.0","updateComponents":{"surfaceId":"ask","components":[
+ {"id":"root","component":"Question","title":"Where should notes live?","allowMore":true,
+  "options":[{"id":"sqlite","label":"SQLite"},{"id":"json","label":"JSON files"}],
+  "moreText":{"@path":"/more"},"morePlaceholder":{"@path":"/hint"},"submitLabel":{"@path":"/label"}}]}},
+{"version":"1.0","createSurface":{"surfaceId":"plain","catalogId":"CATALOG"}},
+{"version":"1.0","updateComponents":{"surfaceId":"plain","components":[
+ {"id":"root","component":"Question","title":"Ship it?","allowMore":true,
+  "options":[{"id":"yes","label":"Yes"},{"id":"no","label":"No"}]}]}}
 ]]=]):gsub("CATALOG", a2ui.HORIZON_CATALOG_ID)
 errors += #session:process(misc)
 
@@ -104,6 +114,12 @@ return horizon.HzTheme {
 		end,
 		flow = function(): Node
 			return surface("flow")
+		end,
+		ask = function(): Node
+			return surface("ask")
+		end,
+		plain = function(): Node
+			return surface("plain")
 		end,
 	}),
 }

@@ -1787,6 +1787,17 @@ const AGENT_CARDS: ReferenceStory[] = [
     ) },
   { id: "question-narrow", component: "HzQuestion", w: 390, h: 852, bg: "canvas",
     render: () => <AcBox><HzAC.Question onReply={AC_NOOP} /></AcBox> },
+  { id: "question-tell-me-more", component: "HzQuestion", w: 752, h: 320, bg: "canvas",
+    render: () => (
+      <AcBox>
+        <HzAC.Question
+          title="Where should notes live?" description="Recommend SQLite: search stays fast past a few thousand notes."
+          options={[{ id: "sqlite", label: "SQLite", recommended: true }, { id: "json", label: "JSON files" }]}
+          allowMore defaultValue={["more"]} defaultMoreText="How much slower is search with JSON files at 5,000 notes?"
+          morePlaceholder="What should the agent explain?" onSubmit={AC_NOOP}
+        />
+      </AcBox>
+    ) },
   { id: "decision-card", component: "HzDecisionCard", w: 640, h: 390, bg: "canvas",
     render: () => <AcBox><HzAC.DecisionCard onConfirm={AC_NOOP} /></AcBox> },
   { id: "decision-card-other", component: "HzDecisionCard", w: 640, h: 370, bg: "canvas",

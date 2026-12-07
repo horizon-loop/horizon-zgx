@@ -644,7 +644,8 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
 
 - Props: `title`, `description?`, `options = { { id, label, description?, pros?, cons?, recommended?, effort?
   ("low" "medium" "high"), detail? } }`, `multiple = false`, `allow_other`, `allow_more`, `value` (binding: a list
-  of ids; `"other"`, `"more"` reserved), `other_text` (binding), `status` (`open sending answered`; a state or value
+  of ids; `"other"`, `"more"` reserved), `other_text` (binding), `more_text` (binding: Tell me more's text),
+  `more_placeholder` (default "What should the agent explain?"), `submit_label` (default "Send answer"), `status` (`open sending answered`; a state or value
   is the host's, nil answers in place), `thread` (list or state), `open` (binding; an answered question starts
   closed), `disabled`, `on_submit(value, other_text?)`, `on_reply(text)` (shows the reply field), `id`.
   `HzQuestion.logic` holds the native `HzQuestionLogic` rules; `HzQuestion.row`/`.list` are the shared option rows.
@@ -658,11 +659,13 @@ Native: `Theme/HzTheme.swift` (`.hzTheme(_:)`, `.hzAutomaticTheme()`). Story `de
   `agent.trade_offs` (38; narrow 12), the description, gains and costs on panel (radius key, `line_soft` ring, 10 12,
   two columns 12 apart; narrow one column 8 apart), the footnote `text.xs`. Other: the mark, "Other", a field well.
   Tell me more: a pill card (min 38, `line` ring), radio mark, chat 14, "Tell me more" `text.sm` semibold, the hint
-  (hidden narrow). Footer: the status line `text.xs` fg_subtle and Send answer (primary sm; narrow lg). The
+  (hidden narrow); picked, the card takes the card corner and opens a field well under the row (12 in, 10 below)
+  bound to `more_text`. Footer: the status line `text.xs` fg_subtle and Send (`submit_label`; "Ask" while Tell me
+  more is the pick; primary sm; narrow lg). The
   conversation under a hairline: "Conversation" caps, the thread, the reply field. Up/Down move the single answer;
   Cmd-Return sends from anywhere in it.
 - Web: `Question` (`components/ai/Question.tsx`; agent-components.md). Stories `question`, `question-multiple`,
-  `question-answered`, `question-narrow`. GPUI: `Question/OneAnswer`, `Question/SeveralAnswers`, `Question/Answered`,
+  `question-answered`, `question-narrow`, `question-tell-me-more`. GPUI: `Question/OneAnswer`, `Question/SeveralAnswers`, `Question/Answered`,
   `Question/Phone`.
 
 ### HzDecisionCard — `decision_card.luau`

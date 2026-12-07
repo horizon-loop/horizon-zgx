@@ -8,12 +8,12 @@
 -- Written back before the action fires, as the web's setters (and
 -- horizon-gpui's render/horizon/agents.rs): PermissionPrompt `decided` and
 -- `decidedNote`; DiffReview each hunk's `status` in `files`; DecisionCard
--- `value`; Question `value`, `otherText`, `status` ("answered" on submit) and
--- `thread` (the user's reply); ReviewFinding `active` and each finding's
--- `status` and `replies`. Two-way as the user changes them: Blueprint
--- `flow`, `step` (0-based in A2UI, 1-based in HzBlueprint) and `level`,
--- DecisionCard and Question `value`, Question `otherText`, ReviewFinding
--- `active`. Item metadata (`action.metadata.extensions.horizonui`):
+-- `value`; Question `value`, `otherText`, `moreText`, `status` ("answered"
+-- on submit) and `thread` (the user's reply); ReviewFinding `active` and each
+-- finding's `status` and `replies`. Two-way as the user changes them:
+-- Blueprint `flow`, `step` (0-based in A2UI, 1-based in HzBlueprint) and
+-- `level`, DecisionCard and Question `value`, Question `otherText` and
+-- `moreText`, ReviewFinding `active`. Item metadata (`action.metadata.extensions.horizonui`):
 -- PlanChecklist `onToggle` `{ itemId }`, WorkflowGraph and Blueprint
 -- `onNodeClick` `{ nodeId }`, DiffReview `onHunkDecision` `{ fileIndex
 -- (0-based), hunkId, decision }`, Question `onReply` `{ text }`,
@@ -466,6 +466,8 @@ local QUESTION_STATUS = { open = true, sending = true, answered = true }
 
 register("Question", function(ctx): Node
 	local thread = ctx:prop("thread")
+	local more_placeholder = ctx:prop("morePlaceholder")
+	local submit_label = ctx:prop("submitLabel")
 	local submit = ctx:action("onSubmit")
 	local reply = ctx:action("onReply", function(text: string)
 		return { text = text }
@@ -475,6 +477,7 @@ register("Question", function(ctx): Node
 		function(): Node
 			local value = ctx:bind("value", { default = {} })
 			local other = ctx:bind("otherText", { default = "" })
+			local more = ctx:bind("moreText", { default = "" })
 			local status = ctx:bind("status", {
 				default = "open",
 				to_view = function(v)
@@ -490,6 +493,13 @@ register("Question", function(ctx): Node
 				allow_more = ctx:read("allowMore") == true,
 				value = value,
 				other_text = other,
+				more_text = more,
+				more_placeholder = function(): string?
+					return str(more_placeholder())
+				end,
+				submit_label = function(): string?
+					return str(submit_label())
+				end,
 				status = status,
 				thread = function(): { any }
 					return list(thread())
@@ -498,6 +508,7 @@ register("Question", function(ctx): Node
 				on_submit = function()
 					ctx:write("value", value:peek())
 					ctx:write("otherText", other:peek())
+					ctx:write("moreText", more:peek())
 					ctx:write("status", "answered")
 					status:set("answered")
 					if submit then

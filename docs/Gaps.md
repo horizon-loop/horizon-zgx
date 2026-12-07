@@ -731,7 +731,7 @@ HzProgressBar, HzStat, HzDeltaPill, HzSparkline, HzCaret. -->
   TokenUsage numbers, PermissionPrompt's `action` and `decidedNote`, the DiffReview files' hunks) rebuild the
   component when the agent changes them, so it loses its focus and local state then (a DiffReview's view, a
   Question's opened rows, an InsightCarousel's page); two-way values (`value`, `status`, `active`, `flow`, `step`,
-  `level`, hunk statuses), `thread`, `findings`, `streaming`, `disabled` and CodeBlock `applied` change in place.
+  `level`, Question `otherText` and `moreText`, hunk statuses), `thread`, `findings`, `streaming`, `disabled` and CodeBlock `applied` change in place.
 <!-- end A2UI agents -->
 
 ## Lint

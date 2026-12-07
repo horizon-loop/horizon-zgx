@@ -12,7 +12,7 @@ web | zgx | diff | horizon-gpui) are CI's `shots-macos` artifact.
 
 ## Summary (macOS, Metal)
 
-- **180 stories**, 360 shots (dark and light); v0.4.0 adds the seven A2UI fixture stories, all within the bar.
+- **181 stories**, 362 shots (dark and light); v0.4.0 adds the seven A2UI fixture stories, v0.4.4 `question-tell-me-more`, all within the bar.
 - **13 shots over the bar** (8 stories: `run-control`, `status-bar`, `editor-tabs`, `streamed-answer`, `caret`,
   `inline-suggestion`, `agent-live-view`, `agent-live-view-done`); every other story is within it in both themes.
 - **Mean score 1.05%** (v0.3.0's 173 stories; the seven added score 0.35–1.98%).
@@ -114,6 +114,7 @@ the 35 added since are macOS-only so far (Gaps.md's "not measured").
 | `question-multiple` | 0.40% | 0.48% | within the bar |
 | `question-answered` | 0.58% | 0.61% | within the bar |
 | `question-narrow` | 0.86% | 0.90% | within the bar |
+| `question-tell-me-more` | 1.08% | 0.84% | within the bar |
 | `decision-card` | 0.97% | 1.04% | within the bar |
 | `decision-card-other` | 1.00% | 1.07% | within the bar |
 | `review-finding` | 1.31% | 1.36% | within the bar |

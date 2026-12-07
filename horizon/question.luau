@@ -56,6 +56,14 @@ export type Props = {
 	allow_more: boolean?,
 	value: any?,
 	other_text: any?,
+	-- Tell me more's text, what the user wants explained (a binding); its
+	-- field opens under the row while Tell me more is the pick.
+	more_text: any?,
+	-- The Tell me more field's placeholder (a string or binding).
+	more_placeholder: any?,
+	-- Send's label, "Send answer" by default (a string or binding); it reads
+	-- "Ask" while Tell me more is the pick.
+	submit_label: any?,
 	status: any?,
 	-- The conversation, oldest first: a list (or list state) of replies.
 	thread: any?,
@@ -542,6 +550,7 @@ local HzQuestion = ui.component(function(props: Props): Node
 	local multiple = props.multiple == true
 	local value = control.binding(props.value, {})
 	local other = control.binding(props.other_text, "")
+	local more_text = control.binding(props.more_text, "")
 	local own_status = ui.use_state("open")
 	local function status(): Status
 		if props.status == nil then
@@ -840,37 +849,66 @@ local HzQuestion = ui.component(function(props: Props): Node
 		local function more_on(): boolean
 			return picked(MORE)
 		end
+		-- The row, and under it, once picked, the field for what the user
+		-- wants explained; the card rounds to the card corner around both.
 		table.insert(
 			body_rows,
-			ui.row(agent.card {
+			ui.column(agent.card {
 				w_full = true,
-				-- hz-literal: Tell me more's height (web `min-h-[38px]`).
-				min_h = 38,
-				items = "center",
-				gap = "$horizon.space.8",
-				px = "$horizon.space.12",
-				rounded = "$radius.full",
+				rounded = function(): string
+					return if more_on() then "$horizon.radius.card" else "$radius.full"
+				end,
 				-- (Its ring is `line`, the web's `ring-hz-line`.)
 				outline_color = "$horizon.color.line",
-				role = "radio",
-				checked = more_on,
-				label = "Tell me more",
-				focusable = function(): boolean
-					return not locked()
-				end,
-				focus = control.ring,
-				on_click = function()
-					pick(MORE)
-				end,
-				class = "hz-more",
-				M.mark(more_on, false),
-				-- hz-literal: the web's `size-3.5` chat icon.
-				icons.svg("chat", { size = 14, tint = "$horizon.color.fg_muted", shrink = 0 }),
-				small("Tell me more", "$horizon.color.fg", { weight = "$horizon.weight.semibold", shrink = 0 }),
-				small(
-					"None of these yet: the agent answers before you pick.",
-					"$horizon.color.fg_muted",
-					agent.only_wide { truncate = true, min_w = 0 }
+				ui.row {
+					w_full = true,
+					-- hz-literal: Tell me more's height (web `min-h-[38px]`).
+					min_h = 38,
+					items = "center",
+					gap = "$horizon.space.8",
+					px = "$horizon.space.12",
+					rounded = "$radius.full",
+					role = "radio",
+					checked = more_on,
+					label = "Tell me more",
+					focusable = function(): boolean
+						return not locked()
+					end,
+					focus = control.ring,
+					on_click = function()
+						pick(MORE)
+					end,
+					class = "hz-more",
+					M.mark(more_on, false),
+					-- hz-literal: the web's `size-3.5` chat icon.
+					icons.svg("chat", { size = 14, tint = "$horizon.color.fg_muted", shrink = 0 }),
+					small("Tell me more", "$horizon.color.fg", { weight = "$horizon.weight.semibold", shrink = 0 }),
+					small(
+						"None of these yet: the agent answers before you pick.",
+						"$horizon.color.fg_muted",
+						agent.only_wide { truncate = true, min_w = 0 }
+					),
+				},
+				ui.show(
+					more_on,
+					ui.row {
+						w_full = true,
+						px = "$horizon.space.12",
+						-- (The web's `pb-2.5`.)
+						pb = "$horizon.space.10",
+						M.other_field {
+							other = more_text,
+							on_type = function(text: string)
+								more_text:set(text)
+							end,
+							submit = submit,
+							locked = locked,
+							label = "What should the agent explain?",
+							placeholder = function(): string
+								return control.value(props.more_placeholder) or "What should the agent explain?"
+							end,
+						},
+					}
 				),
 			})
 		)
@@ -881,7 +919,11 @@ local HzQuestion = ui.component(function(props: Props): Node
 	-- px-4 text-hz-base`).
 	local function send_button(narrow: boolean): Node
 		return HzButton {
-			title = "Send answer",
+			title = function(): string
+				return if props.allow_more and picked(MORE)
+					then "Ask"
+					else control.value(props.submit_label) or "Send answer"
+			end,
 			variant = "primary",
 			size = "sm",
 			tall = narrow,
@@ -987,8 +1029,8 @@ local HzQuestion = ui.component(function(props: Props): Node
 	}
 end)
 
--- The Other row's field: the field well (`size.field`, field corner, 10 in,
--- base type); typing picks Other, Return sends.
+-- The Other row's field (and Tell me more's): the field well (`size.field`,
+-- field corner, 10 in, base type); typing picks Other, Return sends.
 M.other_field = ui.component(function(p: { [string]: any }): Node
 	local other, on_type, submit, locked = p.other, p.on_type, p.submit, p.locked
 	do
@@ -1024,8 +1066,8 @@ M.other_field = ui.component(function(p: { [string]: any }): Node
 					return other:get()
 				end,
 				on_change = on_type,
-				label = "Your own answer",
-				placeholder = "Your own answer",
+				label = p.label or "Your own answer",
+				placeholder = p.placeholder or "Your own answer",
 				placeholder_color = "$horizon.color.fg_subtle",
 				caret_color = "$horizon.color.accent",
 				font = "$horizon.font.sans",

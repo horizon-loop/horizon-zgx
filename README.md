@@ -11,7 +11,7 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 146 exports of v0.4.3 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+The 146 exports of v0.4.4 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
 [CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
 against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
 `control`, `tokens` and `a2ui` (below).

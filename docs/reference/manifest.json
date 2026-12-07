@@ -1091,6 +1091,18 @@
         "dark": "question-narrow-dark.png"
       }
     },
+    "question-tell-me-more": {
+      "component": "HzQuestion",
+      "css": {
+        "width": 752,
+        "height": 320
+      },
+      "background": "canvas",
+      "files": {
+        "light": "question-tell-me-more-light.png",
+        "dark": "question-tell-me-more-dark.png"
+      }
+    },
     "decision-card": {
       "component": "HzDecisionCard",
       "css": {
