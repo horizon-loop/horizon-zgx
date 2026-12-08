@@ -392,15 +392,109 @@ local function gap(step: any): string
 	return if ok then token else stack.gap(3) -- hz-literal: the same default step
 end
 
+-- The width a single-line field gives its subtree as a web flex item: an
+-- `<input>` is 20 characters of its font whatever it holds (HTML's default
+-- `size`), 166px of `text-hz-md` in Chromium, so the well is 190 with its 12 +
+-- 12 padding; 24 more with a leading icon, 28 with the clear button. A Column
+-- takes its widest such child. Nil where the subtree's own content sets its
+-- width (horizon-native `a2uiInputBasis`, horizon-gpui `field_basis`).
+-- hz-literal: the web field's flex basis, its leading icon's and its clear button's share
+local FIELD_BASIS, FIELD_LEADING, FIELD_CLEAR = 190, 24, 28
+
+local function field_basis(nodes: { [string]: any }, key: string, depth: number): number?
+	local node = nodes[key]
+	if node == nil or depth > 64 then -- hz-literal: the tree depth limit, a count
+		return nil
+	end
+	if node.type == "TextField" and node.props.variant ~= "longText" then
+		local w = FIELD_BASIS
+		if a2icons.name(node.props.leading) then
+			w += FIELD_LEADING
+		end
+		local value = node.props.value
+		if node.props.clearable == true and type(value) == "string" and value ~= "" then
+			w += FIELD_CLEAR
+		end
+		return w
+	elseif node.type == "Column" then
+		local best = nil
+		for _, child in node.lists.children or {} do
+			local b = field_basis(nodes, child, depth + 1)
+			if b and (best == nil or b > best) then
+				best = b
+			end
+		end
+		return best
+	end
+	return nil
+end
+
+-- A Row none of whose children has a weight (OpenUI Lang has none: its rows
+-- are always this), unwrapped, as the web's row (HorizonUI `Inline`): each
+-- child a flex item at its max-content width, none growing, all shrinking in
+-- proportion when the row overflows, as zgx lays out a row. But a zgx field
+-- is as wide as its text where an `<input>` is as wide as 20 characters: a
+-- child whose width a field sets gets that as its basis. The bases by child
+-- key; empty for any other row.
+local function row_bases(ctx): any
+	local surface = ctx.surface
+	return ui.computed(function(): { [string]: number }
+		local node = ctx.node:get()
+		local snap = surface.snap:get()
+		if node == nil or snap == nil or node.props.wrap == true then
+			return {}
+		end
+		local keys = node.lists.children or {}
+		for _, key in keys do
+			local child = snap.nodes[key]
+			local weight = child and child.props.weight
+			if type(weight) == "number" and weight > 0 then
+				return {}
+			end
+		end
+		local out = {}
+		for _, key in keys do
+			out[key] = field_basis(snap.nodes, key, 0)
+		end
+		return out
+	end)
+end
+
 register("Row", function(ctx): Node
-	return ctx:rebuild(shape(ctx, { "gap", "align", "justify", "wrap" }), function(): Node
+	local bases = row_bases(ctx)
+	local row_shape = shape(ctx, { "gap", "align", "justify", "wrap" })
+	return ctx:rebuild(function(): string
+		return row_shape() .. (if next(bases:get()) ~= nil then "|basis" else "")
+	end, function(): Node
+		local children
+		if next(bases:peek()) == nil then
+			children = ctx:children("children")
+		else
+			local surface = ctx.surface
+			children = ui.each(ctx:list("children"), function(key: string): Node
+				return ui.presence(function(): string
+					return tostring(bases:get()[key] or 0)
+				end, function(basis: string): Node
+					local child = render.Instance { surface = surface, instance = key }
+					if basis == "0" then
+						return child
+					end
+					return ui.column { basis = tonumber(basis), items = "stretch", child }
+				end)
+			end, {
+				display = "contents",
+				key = function(key: string): string
+					return key
+				end,
+			})
+		end
 		return ui.row {
 			gap = gap(ctx:read("gap")),
 			items = ALIGN[ctx:read("align", "center")] or "center",
 			justify = JUSTIFY[ctx:read("justify", "start")] or "start",
 			flex_wrap = if ctx:read("wrap") == true then true else nil,
 			min_w = 0,
-			ctx:children("children"),
+			children,
 		}
 	end)
 end)
