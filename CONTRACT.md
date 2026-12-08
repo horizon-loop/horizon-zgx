@@ -18,7 +18,8 @@ four shared lists.
    literal too, or where it is no size at all (a count, a heading level, a string offset); say why in an
    `hz-literal:` comment, on its line or on a comment line of its own above it (which covers the lines below it up
    to the next blank line). `harness/tests/rules.rs` fails on any other number but 0 and 1 in `horizon/` (the
-   generated `tokens.luau` and `icons.luau` aside), and on any colour string (`"#…"`, `rgb(…)`, `hsl(…)`, `black`,
+   generated `tokens.luau` and `icons.luau`, and the A2UI and OpenUI protocol cores, `horizon/a2ui/*.luau` and
+   `horizon/openui/*.luau`, which draw nothing, aside), and on any colour string (`"#…"`, `rgb(…)`, `hsl(…)`, `black`,
    `white`; no fill is `"transparent"`). A value the web derives (hover over a fill) is a declared token expression
    (`over(…)`, `alpha(…)`, `mix(…)`) in `theme.luau`, like `horizon.depth.key_hover`.
 4. **No network, no host or plugin powers:** no `ui.fetch`, remote images, `ui.call`, `ui.invoke`, `ui.override`,

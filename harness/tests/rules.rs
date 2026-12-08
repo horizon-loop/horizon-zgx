@@ -386,11 +386,11 @@ fn findings(path: &Path, source: &str) -> Vec<String> {
     let raw: Vec<&str> = source.lines().collect();
     let name = path.strip_prefix(repo()).unwrap_or(path).display().to_string();
     let mut out = Vec::new();
-    // The A2UI protocol core (horizon/a2ui/*.luau, not render/) draws nothing: its numbers are protocol limits,
-    // code points and indices (CONTRACT.md, Rules 3). Its colours are still checked.
+    // The A2UI and OpenUI protocol cores (horizon/a2ui/*.luau, not render/; horizon/openui/*.luau) draw nothing: their
+    // numbers are protocol limits, code points and indices (CONTRACT.md, Rules 3). Their colours are still checked.
     let core = {
         let rel = path.strip_prefix(repo()).unwrap_or(path);
-        rel.parent().is_some_and(|dir| dir.ends_with("horizon/a2ui"))
+        rel.parent().is_some_and(|dir| dir.ends_with("horizon/a2ui") || dir.ends_with("horizon/openui"))
     };
     // Whether each line is covered by a marker on a comment line above it.
     let mut covered = false;
