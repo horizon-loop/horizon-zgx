@@ -199,4 +199,9 @@ return {
 	HzA2uiSurface = require("@self/a2ui").HzA2uiSurface,
 	a2ui = require("@self/a2ui"),
 	-- end A2UI
+	-- OpenUI (ZgxOpenUI): OpenUI Lang 1.0 (horizon/openui/API.md): sessions, the surface view and the
+	-- parser and runtime, drawn with the A2UI renderers.
+	HzOpenUISurface = require("@self/openui").HzOpenUISurface,
+	openui = require("@self/openui"),
+	-- end OpenUI
 }

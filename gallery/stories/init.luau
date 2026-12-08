@@ -178,6 +178,9 @@ local modules: { { Story } } = {
 	-- A2UI (ZgxA2uiCore): surfaces drawn by horizon/a2ui's renderer.
 	require("@self/a2ui"),
 	-- end A2UI
+	-- OpenUI (ZgxOpenUI): OpenUI Lang messages drawn by horizon/openui with the A2UI renderers.
+	require("@self/openui"),
+	-- end OpenUI
 }
 
 local list: { Story } = {}

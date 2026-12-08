@@ -2369,6 +2369,123 @@
         "light": "a2ui-review-finding-light.png",
         "dark": "a2ui-review-finding-dark.png"
       }
+    },
+    "openui-basic-catalog-all": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 900
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/BasicCatalogAll",
+      "files": {
+        "light": "openui-basic-catalog-all-light.png",
+        "dark": "openui-basic-catalog-all-dark.png"
+      }
+    },
+    "openui-contact-form": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 560,
+        "height": 720
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/ContactForm",
+      "files": {
+        "light": "openui-contact-form-light.png",
+        "dark": "openui-contact-form-dark.png"
+      }
+    },
+    "openui-approval-card": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 410
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/ApprovalCard",
+      "files": {
+        "light": "openui-approval-card-light.png",
+        "dark": "openui-approval-card-dark.png"
+      }
+    },
+    "openui-run-summary": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 920
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/RunSummary",
+      "files": {
+        "light": "openui-run-summary-light.png",
+        "dark": "openui-run-summary-dark.png"
+      }
+    },
+    "openui-settings-form": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 640
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/SettingsForm",
+      "files": {
+        "light": "openui-settings-form-light.png",
+        "dark": "openui-settings-form-dark.png"
+      }
+    },
+    "openui-diff-review": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 630
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/DiffReview",
+      "files": {
+        "light": "openui-diff-review-light.png",
+        "dark": "openui-diff-review-dark.png"
+      }
+    },
+    "openui-blueprint": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 610
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/Blueprint",
+      "files": {
+        "light": "openui-blueprint-light.png",
+        "dark": "openui-blueprint-dark.png"
+      }
+    },
+    "openui-question": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 720
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/Question",
+      "files": {
+        "light": "openui-question-light.png",
+        "dark": "openui-question-dark.png"
+      }
+    },
+    "openui-review-finding": {
+      "component": "HzOpenUISurface",
+      "css": {
+        "width": 760,
+        "height": 1030
+      },
+      "background": "canvas",
+      "gpui": "OpenUI/ReviewFinding",
+      "files": {
+        "light": "openui-review-finding-light.png",
+        "dark": "openui-review-finding-dark.png"
+      }
     }
   }
 }

@@ -249,6 +249,17 @@ const GPUI = {
   "a2ui-question": "A2UI/Question",
   "a2ui-review-finding": "A2UI/ReviewFinding",
   // end A2UI
+  // OpenUI (ZgxOpenUI): horizon-gpui's OpenUI kitchensink stories (crates/kitchensink/src/stories/openui).
+  "openui-basic-catalog-all": "OpenUI/BasicCatalogAll",
+  "openui-contact-form": "OpenUI/ContactForm",
+  "openui-approval-card": "OpenUI/ApprovalCard",
+  "openui-run-summary": "OpenUI/RunSummary",
+  "openui-settings-form": "OpenUI/SettingsForm",
+  "openui-diff-review": "OpenUI/DiffReview",
+  "openui-blueprint": "OpenUI/Blueprint",
+  "openui-question": "OpenUI/Question",
+  "openui-review-finding": "OpenUI/ReviewFinding",
+  // end OpenUI
 };
 
 if (!existsSync(join(WEB, "package.json"))) throw new Error(`no horizon-ui at ${WEB} (set HORIZON_UI_DIR)`);
@@ -293,7 +304,8 @@ async function serve(tmp) {
       alias: [
         { find: "virtual:horizon-ui.css", replacement: css },
         { find: "@horizonloop/ui", replacement: join(WEB, "src/index.ts") },
-        // The A2UI renderer from its sources (the package's `main` is its unbuilt dist/).
+        // The A2UI and OpenUI renderers from their sources (the package's `main` is its unbuilt dist/).
+        { find: "@horizonloop/a2ui/openui", replacement: join(WEB, "packages/a2ui/src/openui.tsx") },
         { find: "@horizonloop/a2ui", replacement: join(WEB, "packages/a2ui/src/index.ts") },
         // The page's own imports resolve to the web repo's React, the one its components use.
         { find: /^react(\/.*)?$/, replacement: `${join(modules, "react")}$1` },
