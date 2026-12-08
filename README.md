@@ -11,10 +11,10 @@ horizon-native (Compose and SwiftUI) and [horizon-gpui](https://github.com/horiz
 
 ## Components
 
-The 146 exports of v0.4.4 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
+The 148 exports of v0.4.5 (`horizon/init.luau`), by family. Props, behaviour and counterparts are in
 [CONTRACT.md](CONTRACT.md); what zgx draws differently is in [docs/Gaps.md](docs/Gaps.md), and how each story scores
 against the web in [docs/Fidelity.md](docs/Fidelity.md). The library also exports its helpers: `icons`, `tone`,
-`control`, `tokens` and `a2ui` (below).
+`control`, `tokens`, `a2ui` and `openui` (below).
 
 ### Foundation
 
@@ -357,16 +357,39 @@ return horizon.HzA2uiSurface { session = session, surface = "main", w_full = tru
 API: [horizon/a2ui/API.md](horizon/a2ui/API.md). Support, the Apollo glue, the gaps and the parity table:
 [docs/A2UI.md](docs/A2UI.md).
 
+## OpenUI
+
+`horizon.openui` draws [OpenUI Lang](https://www.openui.com/docs/openui-lang) 1.0 messages a model writes with
+HorizonUI's component library: a session parses the reply as it streams in (a Luau port of horizon-gpui's
+`horizon-openui`, from `@openuidev/lang-core` 1.3.0), evaluates it and keeps its state, and `HzOpenUISurface` draws it
+with the A2UI renderers above.
+
+```lua
+local session = horizon.openui.session { on_action = function(_, text) send_to_agent(text) end }
+session:update(reply_so_far, true) -- as it streams; once more with `false` when it ends
+return horizon.HzOpenUISurface { session = session, w_full = true }
+```
+
+- **All 67 components** of HorizonUI's OpenUI library (horizon-ui `openui/library.json`), drawn by the same renderers
+  as A2UI, components inside list items included (Tabs, Accordion items, Blueprint flows).
+- **Conformance:** OpenUI's spec 1.0 cases (59 programs, 12 interaction cases) and HorizonUI's 36 fixtures, whole and
+  streamed: all pass. A streamed chunk parses in well under a millisecond.
+- **Reloads:** a session with an `id` keeps the user's edits across zgx reloads.
+- **Parity:** `openui-<fixture>` stories within 1% of their A2UI stories, scored against horizon-ui's OpenUI renderer.
+
+API: [horizon/openui/API.md](horizon/openui/API.md). Support, conformance, stream cost and parity:
+[docs/OpenUI.md](docs/OpenUI.md).
+
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `horizon/` | the library (the only folder an app vendors): `init.luau`, `tokens.luau`, `icons.luau` and `themes/` (generated), `theme.luau` (HzTheme), `depth.luau` (hzDepth), `control.luau`, the components, `a2ui/` (the A2UI renderer) |
+| `horizon/` | the library (the only folder an app vendors): `init.luau`, `tokens.luau`, `icons.luau` and `themes/` (generated), `theme.luau` (HzTheme), `depth.luau` (hzDepth), `control.luau`, the components, `a2ui/` (the A2UI renderer), `openui/` (the OpenUI Lang renderer) |
 | `gallery/` | every story in both themes (`zgx run gallery/gallery.luau`); `gallery/stories/` one module per component |
 | `tests/` | the Luau behaviour tests (`zgx test .`) and their fixtures |
 | `harness/` | a Rust crate on zgx at the pinned rev: the rule tests, and every story shot headless to PNGs (no window) |
 | `tools/` | `generate.py` (tokens), `icons.py` (icons), `render-references.mjs` + `references/` (web references), `compare.py` (scores, sheets) |
-| `docs/` | `Gaps.md`, `Fidelity.md`, `A2UI.md`, and `reference/`: the web references (2x PNGs) and `manifest.json` |
+| `docs/` | `Gaps.md`, `Fidelity.md`, `A2UI.md`, `OpenUI.md`, and `reference/`: the web references (2x PNGs) and `manifest.json` |
 
 ## Develop
 
@@ -377,6 +400,7 @@ python3 tools/generate.py --check            # tokens and themes from ../horizon
 python3 tools/icons.py --check               # icons from ../horizon-ui's lucide-react
 python3 tools/a2ui_catalog.py --check        # horizon/a2ui's catalogs (Basic, ../horizon-ui's) and XID tables
 uv run tools/a2ui_suites.py --check          # A2UI conformance suites and fixtures as Luau (needs PyYAML)
+python3 tools/openui_suites.py --check       # ../horizon-ui's openui/ (spec 1.0 cases, fixtures, library) as Luau
 zgx run gallery/gallery.luau                 # the gallery, every story dark and light
 zgx lint horizon && zgx lint .               # the library alone, then with the gallery and tests
 zgx test .                                   # behaviour tests (tests/*.test.luau)

@@ -12,7 +12,7 @@ web | zgx | diff | horizon-gpui) are CI's `shots-macos` artifact.
 
 ## Summary (macOS, Metal)
 
-- **181 stories**, 362 shots (dark and light); v0.4.0 adds the seven A2UI fixture stories, v0.4.4 `question-tell-me-more`, all within the bar.
+- **191 stories**, 382 shots (dark and light); v0.4.0 adds the seven A2UI fixture stories, v0.4.4 `question-tell-me-more`, v0.4.5 the ten OpenUI stories (nine with web references: two over the bar, docs/Gaps.md).
 - **13 shots over the bar** (8 stories: `run-control`, `status-bar`, `editor-tabs`, `streamed-answer`, `caret`,
   `inline-suggestion`, `agent-live-view`, `agent-live-view-done`); every other story is within it in both themes.
 - **Mean score 1.05%** (v0.3.0's 173 stories; the seven added score 0.35–1.98%).
@@ -213,3 +213,12 @@ the 35 added since are macOS-only so far (Gaps.md's "not measured").
 | `a2ui-blueprint` | 1.12% | 1.03% | within the bar |
 | `a2ui-question` | 0.99% | 1.02% | within the bar |
 | `a2ui-review-finding` | 1.22% | 1.25% | within the bar |
+| `openui-basic-catalog-all` | 0.62% | 0.61% | within the bar; the same as `a2ui-basic-catalog-all` (docs/OpenUI.md) |
+| `openui-contact-form` | 8.75% | 9.01% | over: the web's OpenUI renderer draws `size: null` wells without height (Gaps) |
+| `openui-approval-card` | 1.74% | 1.78% | within the bar |
+| `openui-run-summary` | 1.44% | 1.55% | within the bar |
+| `openui-settings-form` | 4.73% | 5.75% | over: as `openui-contact-form` (Gaps) |
+| `openui-diff-review` | 2.65% | 2.79% | within the bar |
+| `openui-blueprint` | 1.12% | 1.03% | within the bar |
+| `openui-question` | 0.99% | 1.02% | within the bar |
+| `openui-review-finding` | 1.22% | 1.25% | within the bar |

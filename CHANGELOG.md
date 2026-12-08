@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.4.5 — 2026-12-09
+
+### Added
+
+- `horizon.openui`: OpenUI Lang 1.0 messages drawn with HorizonUI (horizon/openui/API.md, docs/OpenUI.md). A Luau port
+  of horizon-gpui's `horizon-openui` (from `@openuidev/lang-core` 1.3.0): the streaming parser, evaluator, state,
+  validation rules, queries and mutations through the app's `tools`, edit merge. `openui.session { on_action,
+  on_errors, on_state, tools, id }` takes the reply as it streams (`session:update(text, streaming)`);
+  `HzOpenUISurface` draws it with the A2UI renderers (the same views; components inside list items draw). A session
+  with an `id` keeps the user's edits across reloads. `openui.library()` is HorizonUI's library (horizon-ui
+  `openui/library.json`, generated into `horizon/openui/library_spec.luau`).
+- Conformance: `tests/openui.test.luau` runs OpenUI's spec 1.0 cases (59 programs, 12 interaction cases) and
+  HorizonUI's 36 fixtures, whole and streamed, from horizon-ui's `openui/` (`tools/openui_suites.py`, `--check`): all
+  pass. HorizonUI's three runtime fixes (thesysdev/openui #1880, #1881, #1883) have tests.
+- `tests/openui_stream.test.luau`: the largest fixture streamed one token per chunk; a chunk's parse must take less
+  than a 60 Hz frame (it takes 0.15 ms median, 0.44 ms worst).
+- Gallery: `openui-<fixture>` for HorizonUI's nine fixtures and `openui-streamed`; web references from horizon-ui's
+  `HorizonOpenUIRenderer` (`tools/references/openui.tsx`).
+
+### Changed
+
+- A2UI Row: a row none of whose children has a weight lays out as the web's, a single-line field 190 wide (24 more
+  with a leading icon, 28 with the clear button), as horizon-native and horizon-gpui do. Weighted rows are unchanged,
+  and so are the A2UI fixture shots.
+
 ## 0.4.4 — 2026-12-07
 
 ### Added
